@@ -1,0 +1,311 @@
+{
+ "format": "mobilya-material-library",
+ "version": 1,
+ "code": "eu",
+ "name": "Europe and international",
+ "note": "A small international set: Egger, Pfleiderer and Finsa boards with the sizes their own pages give, and a 4 × 8 ft plywood sheet. Prices are never shipped.",
+ "sources": [
+  {
+   "document": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)",
+   "edition": "2023-02-21",
+   "url": "https://support.egger.com/hc/en-us/articles/360001082138"
+  },
+  {
+   "document": "Egger UK support: Eurodekor faced MDF sizes (article 360001074117)",
+   "edition": "2023-02-21",
+   "url": "https://support.egger.com/hc/en-us/articles/360001074117"
+  },
+  {
+   "document": "Egger UK support: ABS edging sizes (article 360010655918)",
+   "edition": "2024-02-05",
+   "url": "https://support.egger.com/hc/en-us/articles/360010655918"
+  },
+  {
+   "document": "Pfleiderer melamine-faced boards (DecoBoard) product page",
+   "edition": "accessed 2026",
+   "url": "https://www.pfleiderer.com/dach-en/products/coated-panels/melamine-faced-boards"
+  },
+  {
+   "document": "Finsa Superpan Evo technical sheet (English)",
+   "edition": "2023",
+   "url": "https://finsa.com/documents/d/guest/superpan-evo-english-pdf"
+  },
+  {
+   "document": "Home Depot listing: sanded plywood, common 23/32 in. × 4 ft. × 8 ft. (actual 0.703 in × 48 × 96 in)",
+   "edition": "",
+   "url": "https://www.homedepot.com/p/100000837"
+  }
+ ],
+ "bands": [
+  0.4,
+  0.8,
+  1.5,
+  2
+ ],
+ "sheets": [
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 8,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 12,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 15,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 16,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 19,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 22,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 25,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 28,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 30,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor chipboard",
+   "thickness": 38,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "melamine_particleboard",
+   "product": "Egger Eurodekor chipboard",
+   "source": "Egger UK support: Eurodekor faced chipboard sizes (article 360001082138)"
+  },
+  {
+   "material": "Egger Eurodekor MDF",
+   "thickness": 15,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "mdf_lam",
+   "product": "Egger Eurodekor MDF",
+   "source": "Egger UK support: Eurodekor faced MDF sizes (article 360001074117)"
+  },
+  {
+   "material": "Egger Eurodekor MDF",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "mdf_lam",
+   "product": "Egger Eurodekor MDF",
+   "source": "Egger UK support: Eurodekor faced MDF sizes (article 360001074117)"
+  },
+  {
+   "material": "Egger Eurodekor MDF",
+   "thickness": 19,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "mdf_lam",
+   "product": "Egger Eurodekor MDF",
+   "source": "Egger UK support: Eurodekor faced MDF sizes (article 360001074117)"
+  },
+  {
+   "material": "Egger Eurodekor MDF",
+   "thickness": 25,
+   "length": 2800,
+   "width": 2070,
+   "grain": false,
+   "brand": "Egger",
+   "kind": "mdf_lam",
+   "product": "Egger Eurodekor MDF",
+   "source": "Egger UK support: Eurodekor faced MDF sizes (article 360001074117)"
+  },
+  {
+   "material": "Pfleiderer DecoBoard",
+   "thickness": 16,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Pfleiderer",
+   "kind": "melamine_particleboard",
+   "product": "Pfleiderer DecoBoard",
+   "source": "Pfleiderer melamine-faced boards (DecoBoard) product page"
+  },
+  {
+   "material": "Pfleiderer DecoBoard",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Pfleiderer",
+   "kind": "melamine_particleboard",
+   "product": "Pfleiderer DecoBoard",
+   "source": "Pfleiderer melamine-faced boards (DecoBoard) product page"
+  },
+  {
+   "material": "Pfleiderer DecoBoard",
+   "thickness": 19,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Pfleiderer",
+   "kind": "melamine_particleboard",
+   "product": "Pfleiderer DecoBoard",
+   "source": "Pfleiderer melamine-faced boards (DecoBoard) product page"
+  },
+  {
+   "material": "Pfleiderer DecoBoard 5600×2100",
+   "thickness": 16,
+   "length": 5600,
+   "width": 2100,
+   "grain": false,
+   "brand": "Pfleiderer",
+   "kind": "melamine_particleboard",
+   "product": "Pfleiderer DecoBoard",
+   "source": "Pfleiderer melamine-faced boards (DecoBoard) product page"
+  },
+  {
+   "material": "Pfleiderer DecoBoard 5600×2100",
+   "thickness": 18,
+   "length": 5600,
+   "width": 2100,
+   "grain": false,
+   "brand": "Pfleiderer",
+   "kind": "melamine_particleboard",
+   "product": "Pfleiderer DecoBoard",
+   "source": "Pfleiderer melamine-faced boards (DecoBoard) product page"
+  },
+  {
+   "material": "Pfleiderer DecoBoard 5600×2100",
+   "thickness": 19,
+   "length": 5600,
+   "width": 2100,
+   "grain": false,
+   "brand": "Pfleiderer",
+   "kind": "melamine_particleboard",
+   "product": "Pfleiderer DecoBoard",
+   "source": "Pfleiderer melamine-faced boards (DecoBoard) product page"
+  },
+  {
+   "material": "Finsa Superpan Evo",
+   "thickness": 18,
+   "length": 2850,
+   "width": 2100,
+   "grain": false,
+   "brand": "Finsa",
+   "kind": "particleboard",
+   "product": "Finsa Superpan Evo",
+   "source": "Finsa Superpan Evo technical sheet (English)"
+  },
+  {
+   "material": "Finsa Superpan Evo",
+   "thickness": 19,
+   "length": 2850,
+   "width": 2100,
+   "grain": false,
+   "brand": "Finsa",
+   "kind": "particleboard",
+   "product": "Finsa Superpan Evo",
+   "source": "Finsa Superpan Evo technical sheet (English)"
+  },
+  {
+   "material": "Plywood 4×8 ft (23/32 in)",
+   "thickness": 18,
+   "length": 2438.4,
+   "width": 1219.2,
+   "grain": true,
+   "brand": "",
+   "kind": "plywood",
+   "product": "Plywood 4×8 ft (23/32 in)",
+   "source": "Home Depot listing: sanded plywood, common 23/32 in. × 4 ft. × 8 ft. (actual 0.703 in × 48 × 96 in)"
+  }
+ ]
+}

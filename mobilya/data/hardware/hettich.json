@@ -1,0 +1,731 @@
+{
+ "format": "mobilya-hardware-library",
+ "version": 1,
+ "name": "Hettich",
+ "note": "Values from Hettich's public catalogue Technology and Innovations 2025 (en_DE). Article numbers are the packs of 50 where Hettich lists several pack sizes.",
+ "sources": [
+  {
+   "document": "Hettich Technology and Innovations 2025 (en_DE)",
+   "edition": "2025 (page PDFs of 2024-10-17)",
+   "url": "https://catalog.hettich.com/General/TuI_2025/en_DE/catalogs/TuI_2025_en_DE/pdf/save/bk_24.pdf",
+   "pages": "pp. 22–27, 90–91, 738–758"
+  }
+ ],
+ "hinges": [
+  {
+   "key": "hettich_sensys_8645i_tb45_press",
+   "series": "Sensys 8645i 110°, TB 45 × 9.5, press-in",
+   "brand": "Hettich",
+   "angles": [
+    110
+   ],
+   "cup_diameter": 35,
+   "cup_depth": 12.8,
+   "arms": [
+    [
+     "full",
+     12.5
+    ],
+    [
+     "half",
+     3
+    ],
+    [
+     "inset",
+     -4
+    ]
+   ],
+   "boring_range": [
+    3,
+    7
+   ],
+   "plate_holes": [
+    [
+     37,
+     -16
+    ],
+    [
+     37,
+     16
+    ]
+   ],
+   "plate_hole": [
+    5,
+    12
+   ],
+   "door_thickness": [
+    15,
+    24
+   ],
+   "plates": [
+    {
+     "code": "9 075 055",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 0 mm (50 pcs)",
+     "spacing": 0
+    },
+    {
+     "code": "9 075 056",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 1.5 mm (50 pcs)",
+     "spacing": 1.5
+    },
+    {
+     "code": "9 075 057",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 3 mm (50 pcs)",
+     "spacing": 3
+    },
+    {
+     "code": "9 075 058",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 5 mm (50 pcs)",
+     "spacing": 5
+    },
+    {
+     "code": "9 075 059",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 8 mm (50 pcs)",
+     "spacing": 8
+    }
+   ],
+   "sources": [
+    {
+     "document": "Hettich Technology and Innovations 2025 (en_DE)",
+     "edition": "2025 (page PDFs of 2024-10-17)",
+     "url": "https://catalog.hettich.com/General/TuI_2025/en_DE/catalogs/TuI_2025_en_DE/pdf/save/bk_24.pdf",
+     "pages": "pp. 22–27, 90–91, 738–758"
+    }
+   ],
+   "fixing": [
+    45,
+    9.5
+   ],
+   "fixing_hole": [
+    8,
+    11
+   ],
+   "articles": [
+    {
+     "code": "9 073 620",
+     "text": "Sensys 8645i, full overlay, TB 45 × 9.5, press-in dowels Ø8 × 11",
+     "fit": "full",
+     "angle": 110
+    },
+    {
+     "code": "9 073 621",
+     "text": "Sensys 8645i, half overlay, TB 45 × 9.5, press-in dowels Ø8 × 11",
+     "fit": "half",
+     "angle": 110
+    },
+    {
+     "code": "9 073 622",
+     "text": "Sensys 8645i, inset, TB 45 × 9.5, press-in dowels Ø8 × 11",
+     "fit": "inset",
+     "angle": 110
+    }
+   ],
+   "note": "Boring distance and plate from Hettich's rule D = C + 12.5 − A (full overlay), C + 3 − A (half), C − 4 + reveal (inset); cup depth 12.8 mm; door 15–24 mm. Plates with pre-mounted Euro screws in Ø5 × 12 holes, 37 mm from the front edge, 32 mm apart. Press-in dowels in Ø8 × 11 holes, 45 mm apart, 9.5 mm from the cup centre."
+  },
+  {
+   "key": "hettich_sensys_8645i_th52_screw",
+   "series": "Sensys 8645i 110°, TH 52 × 5.5, screw-on",
+   "brand": "Hettich",
+   "angles": [
+    110
+   ],
+   "cup_diameter": 35,
+   "cup_depth": 12.8,
+   "arms": [
+    [
+     "full",
+     12.5
+    ],
+    [
+     "half",
+     3
+    ],
+    [
+     "inset",
+     -4
+    ]
+   ],
+   "boring_range": [
+    3,
+    7
+   ],
+   "plate_holes": [
+    [
+     37,
+     -16
+    ],
+    [
+     37,
+     16
+    ]
+   ],
+   "plate_hole": [
+    5,
+    12
+   ],
+   "door_thickness": [
+    15,
+    24
+   ],
+   "plates": [
+    {
+     "code": "9 075 055",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 0 mm (50 pcs)",
+     "spacing": 0
+    },
+    {
+     "code": "9 075 056",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 1.5 mm (50 pcs)",
+     "spacing": 1.5
+    },
+    {
+     "code": "9 075 057",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 3 mm (50 pcs)",
+     "spacing": 3
+    },
+    {
+     "code": "9 075 058",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 5 mm (50 pcs)",
+     "spacing": 5
+    },
+    {
+     "code": "9 075 059",
+     "text": "Cross mounting plate, pre-mounted Euro screws, LR 37, D 8 mm (50 pcs)",
+     "spacing": 8
+    }
+   ],
+   "sources": [
+    {
+     "document": "Hettich Technology and Innovations 2025 (en_DE)",
+     "edition": "2025 (page PDFs of 2024-10-17)",
+     "url": "https://catalog.hettich.com/General/TuI_2025/en_DE/catalogs/TuI_2025_en_DE/pdf/save/bk_24.pdf",
+     "pages": "pp. 22–27, 90–91, 738–758"
+    }
+   ],
+   "fixing": [
+    52,
+    5.5
+   ],
+   "fixing_hole": [],
+   "articles": [
+    {
+     "code": "9 073 605",
+     "text": "Sensys 8645i, full overlay, TH 52 × 5.5, screw-on",
+     "fit": "full",
+     "angle": 110
+    },
+    {
+     "code": "9 073 606",
+     "text": "Sensys 8645i, half overlay, TH 52 × 5.5, screw-on",
+     "fit": "half",
+     "angle": 110
+    },
+    {
+     "code": "9 073 607",
+     "text": "Sensys 8645i, inset, TH 52 × 5.5, screw-on",
+     "fit": "inset",
+     "angle": 110
+    }
+   ],
+   "note": "Boring distance and plate from Hettich's rule D = C + 12.5 − A (full overlay), C + 3 − A (half), C − 4 + reveal (inset); cup depth 12.8 mm; door 15–24 mm. Plates with pre-mounted Euro screws in Ø5 × 12 holes, 37 mm from the front edge, 32 mm apart. Screw-on: no holes for the cup's screws."
+  }
+ ],
+ "runners": [
+  {
+   "key": "hettich_actro_5d_l",
+   "brand": "Hettich",
+   "series": "Actro 5D L, 40 kg, Silent System",
+   "mount": "under",
+   "lengths": [
+    250,
+    270,
+    300,
+    320,
+    350,
+    380,
+    400,
+    420,
+    450,
+    480,
+    500,
+    520,
+    550,
+    600
+   ],
+   "depth_extra": 3,
+   "play": 42,
+   "box_length": -10,
+   "max_side": 16,
+   "bottom_recess": 13,
+   "load": 40,
+   "articles": [
+    {
+     "code": "9 318 268",
+     "text": "Actro 5D L full extension, NL 250, pair",
+     "length": 250
+    },
+    {
+     "code": "9 318 269",
+     "text": "Actro 5D L full extension, NL 270, pair",
+     "length": 270
+    },
+    {
+     "code": "9 318 270",
+     "text": "Actro 5D L full extension, NL 300, pair",
+     "length": 300
+    },
+    {
+     "code": "9 318 281",
+     "text": "Actro 5D L full extension, NL 320, pair",
+     "length": 320
+    },
+    {
+     "code": "9 318 282",
+     "text": "Actro 5D L full extension, NL 350, pair",
+     "length": 350
+    },
+    {
+     "code": "9 318 283",
+     "text": "Actro 5D L full extension, NL 380, pair",
+     "length": 380
+    },
+    {
+     "code": "9 318 284",
+     "text": "Actro 5D L full extension, NL 400, pair",
+     "length": 400
+    },
+    {
+     "code": "9 318 285",
+     "text": "Actro 5D L full extension, NL 420, pair",
+     "length": 420
+    },
+    {
+     "code": "9 318 286",
+     "text": "Actro 5D L full extension, NL 450, pair",
+     "length": 450
+    },
+    {
+     "code": "9 318 287",
+     "text": "Actro 5D L full extension, NL 480, pair",
+     "length": 480
+    },
+    {
+     "code": "9 318 288",
+     "text": "Actro 5D L full extension, NL 500, pair",
+     "length": 500
+    },
+    {
+     "code": "9 318 289",
+     "text": "Actro 5D L full extension, NL 520, pair",
+     "length": 520
+    },
+    {
+     "code": "9 318 290",
+     "text": "Actro 5D L full extension, NL 550, pair",
+     "length": 550
+    },
+    {
+     "code": "9 318 291",
+     "text": "Actro 5D L full extension, NL 600, pair",
+     "length": 600
+    }
+   ],
+   "sources": [
+    {
+     "document": "Hettich assembly instructions Actro 5D (MTA 9 257 830 04)",
+     "edition": "20.10.2025",
+     "url": "https://web2.hettich.com/hbh/addon/montage/MTA_925783004_Actro_5D_SD_EB23.pdf",
+     "pages": "p. 1"
+    },
+    {
+     "document": "Hettich Technology and Innovations 2025 (en_DE)",
+     "edition": "2025",
+     "url": "https://catalog.hettich.com/General/TuI_2025/en_DE/catalogs/TuI_2025_en_DE/pdf/save/bk_24.pdf",
+     "pages": "pp. 738–758"
+    }
+   ],
+   "note": "Inside depth at least NL + 3 mm, drawer length NL − 10 mm, inside drawer width = inside cabinet width − 42 mm, drawer sides up to 16 mm, drawer bottom 12–15 mm up from the sides' lower edges (13 mm used). Carcass screws as in the assembly instructions (37, 69 and two at the rear by the nominal length), 9.5 mm above the drawer bottom's underside (38 mm above the cabinet base): drilled 22.5 mm above the drawer box's underside. The runner hooks into the drawer back: a Ø6 × 10 hole 7 mm from each side's inner face, 11 mm above the drawer bottom's underside. Screws Ø4 × 16 or Ø6.3 × 14 (Hettich gives no pilot: Ø3 × 10 drilled). Catches 9 320 333 (pair) under the drawer bottom.",
+   "carcass_holes": [
+    [
+     250,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     270,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     300,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     320,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     350,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     380,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     400,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     420,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     450,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     480,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     500,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     520,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     550,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     600,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ]
+   ],
+   "hole_height": 22.5,
+   "rear_hole": [
+    6,
+    7,
+    11,
+    10
+   ],
+   "rear_hole_in": "back"
+  },
+  {
+   "key": "hettich_quadro_v6_you_m",
+   "brand": "Hettich",
+   "series": "Quadro V6 YOU M, 30 kg, Silent System",
+   "mount": "under",
+   "lengths": [
+    250,
+    270,
+    300,
+    320,
+    350,
+    380,
+    400,
+    420,
+    450,
+    480,
+    500,
+    520,
+    550,
+    600
+   ],
+   "depth_extra": 3,
+   "play": 42,
+   "box_length": -10,
+   "max_side": 16,
+   "bottom_recess": 13,
+   "load": 30,
+   "articles": [
+    {
+     "code": "9 256 882",
+     "text": "Quadro V6 YOU M full extension, NL 250, pair",
+     "length": 250
+    },
+    {
+     "code": "9 256 883",
+     "text": "Quadro V6 YOU M full extension, NL 270, pair",
+     "length": 270
+    },
+    {
+     "code": "9 256 884",
+     "text": "Quadro V6 YOU M full extension, NL 300, pair",
+     "length": 300
+    },
+    {
+     "code": "9 256 885",
+     "text": "Quadro V6 YOU M full extension, NL 320, pair",
+     "length": 320
+    },
+    {
+     "code": "9 256 886",
+     "text": "Quadro V6 YOU M full extension, NL 350, pair",
+     "length": 350
+    },
+    {
+     "code": "9 256 887",
+     "text": "Quadro V6 YOU M full extension, NL 380, pair",
+     "length": 380
+    },
+    {
+     "code": "9 256 888",
+     "text": "Quadro V6 YOU M full extension, NL 400, pair",
+     "length": 400
+    },
+    {
+     "code": "9 256 889",
+     "text": "Quadro V6 YOU M full extension, NL 420, pair",
+     "length": 420
+    },
+    {
+     "code": "9 256 890",
+     "text": "Quadro V6 YOU M full extension, NL 450, pair",
+     "length": 450
+    },
+    {
+     "code": "9 256 891",
+     "text": "Quadro V6 YOU M full extension, NL 480, pair",
+     "length": 480
+    },
+    {
+     "code": "9 256 892",
+     "text": "Quadro V6 YOU M full extension, NL 500, pair",
+     "length": 500
+    },
+    {
+     "code": "9 256 893",
+     "text": "Quadro V6 YOU M full extension, NL 520, pair",
+     "length": 520
+    },
+    {
+     "code": "9 256 894",
+     "text": "Quadro V6 YOU M full extension, NL 550, pair",
+     "length": 550
+    },
+    {
+     "code": "9 256 896",
+     "text": "Quadro V6 YOU M full extension, NL 600, pair",
+     "length": 600
+    }
+   ],
+   "sources": [
+    {
+     "document": "Hettich assembly instructions Quadro V6 YOU (MTA 9 268 523 05)",
+     "edition": "21.10.2025",
+     "url": "https://web2.hettich.com/hbh/addon/montage/MTA_926852305_Q25_QV6_YOU_SD_SP_EB21.pdf",
+     "pages": "p. 1 (b1: 250–300 160, 320–420 224, 450–600 256)"
+    }
+   ],
+   "note": "Inside depth at least NL + 3 mm, drawer length NL − 10 mm, inside drawer width = inside cabinet width − 42 mm, drawer sides up to 16 mm, drawer bottom 12–13 mm up from the sides' lower edges (13 mm used). Carcass screws as in the assembly instructions (37, 69 and two at the rear by the nominal length), 9.5 mm above the drawer bottom's underside (38 mm above the cabinet base): drilled 22.5 mm above the drawer box's underside. The runner hooks into the drawer back: a Ø6 × 10 hole 7 mm from each side's inner face, 11 mm above the drawer bottom's underside. Screws Ø4 × 16 or Ø6.3 × 14 (Hettich gives no pilot: Ø3 × 10 drilled). Catches 9 257 262 (pair) under the drawer bottom.",
+   "carcass_holes": [
+    [
+     250,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     270,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     300,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     320,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     350,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     380,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     400,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     420,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     450,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     480,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     500,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     520,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     550,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ],
+    [
+     600,
+     [
+      37,
+      69,
+      261,
+      293
+     ]
+    ]
+   ],
+   "hole_height": 22.5,
+   "rear_hole": [
+    6,
+    7,
+    11,
+    10
+   ],
+   "rear_hole_in": "back"
+  }
+ ]
+}

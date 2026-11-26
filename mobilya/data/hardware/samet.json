@@ -1,0 +1,1046 @@
+{
+ "format": "mobilya-hardware-library",
+ "version": 1,
+ "name": "Samet",
+ "note": "Values from Samet's English brochures (Master, Star & Star Track, SO Class, SmartFull, Smartbox) on sametglobal.com. Starax, also asked for, sells kitchen and wardrobe accessories but lists no hinges or runners.",
+ "sources": [
+  {
+   "document": "Samet Master hinge brochure 84312100",
+   "edition": "03.04.2023",
+   "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/brochure-en-14.pdf",
+   "pages": "pp. 8–10"
+  },
+  {
+   "document": "Samet Menteşe Montajı / Hinge Assembly sheet",
+   "edition": "2020 (PDF of 2020-07-03)",
+   "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/f7d7719abf82a64a905c26fe8c770049ec84fece.pdf"
+  },
+  {
+   "document": "Samet Star & Star Track brochure 84314630",
+   "edition": "04.03.2024",
+   "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/84314630-star-star-track-z-brochure-en-web.pdf",
+   "pages": "pp. 5, 8–10"
+  },
+  {
+   "document": "Samet SO Class ball-bearing slide brochure 84310600",
+   "edition": "03.09.2025",
+   "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/84310600-so-class-z-brochure-en-web.pdf",
+   "pages": "pp. 8–11"
+  },
+  {
+   "document": "Samet SmartFull undermount slide brochure 84312140",
+   "edition": "16.09.2023",
+   "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/brochure-en-12.pdf",
+   "pages": "pp. 5–10"
+  },
+  {
+   "document": "Samet general catalogue (EN), Smartbox",
+   "edition": "undated (file of 04.02.2026)",
+   "url": "https://sametglobal.com/pdf/catalog_en.pdf",
+   "pages": "pp. 290–295, 310"
+  },
+  {
+   "document": "Samet Smartbox drawer systems manual 25390660/12",
+   "edition": "07.04.2022",
+   "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/smartbox-drawer-system-manual.pdf",
+   "pages": "pp. 2–6"
+  },
+  {
+   "document": "Samet Smart drilling jig with ruler manual 25306900/02",
+   "edition": "11.04.2022",
+   "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/drilling-jig-with-ruler-manual.pdf",
+   "pages": "pp. 3–4"
+  }
+ ],
+ "hinges": [
+  {
+   "key": "samet_master_110_45",
+   "series": "Master Soft-Close 110°, 45 axis",
+   "brand": "Samet",
+   "angles": [
+    110
+   ],
+   "cup_diameter": 35,
+   "cup_depth": 13,
+   "plate_holes": [
+    [
+     37,
+     -16
+    ],
+    [
+     37,
+     16
+    ]
+   ],
+   "plate_hole": [
+    5,
+    12
+   ],
+   "plates": [
+    {
+     "code": "10265841Y",
+     "text": "Master/Star Track mounting plate, 4 holes, 5 mm",
+     "spacing": 5
+    },
+    {
+     "code": "10265861Y",
+     "text": "Master/Star Track mounting plate, 4 holes, 7 mm",
+     "spacing": 7
+    },
+    {
+     "code": "10265881Y",
+     "text": "Master/Star Track mounting plate, 4 holes, 9 mm",
+     "spacing": 9
+    }
+   ],
+   "fixing_hole": [],
+   "sources": [
+    {
+     "document": "Samet Master hinge brochure 84312100",
+     "edition": "03.04.2023",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/brochure-en-14.pdf",
+     "pages": "pp. 8–10"
+    },
+    {
+     "document": "Samet Menteşe Montajı / Hinge Assembly sheet",
+     "edition": "2020 (PDF of 2020-07-03)",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/f7d7719abf82a64a905c26fe8c770049ec84fece.pdf"
+    }
+   ],
+   "fixing": [
+    45,
+    9.5
+   ],
+   "articles": [
+    {
+     "code": "10100411Y",
+     "text": "Master Soft-Close 110°, 45 axis, crank 0",
+     "fit": "full",
+     "angle": 110
+    },
+    {
+     "code": "10100421Y",
+     "text": "Master Soft-Close 110°, 45 axis, crank 9",
+     "fit": "half",
+     "angle": 110
+    },
+    {
+     "code": "10100431Y",
+     "text": "Master Soft-Close 110°, 45 axis, crank 18",
+     "fit": "inset",
+     "angle": 110
+    }
+   ],
+   "note": "Samet gives no boring distance and no overlay table in these brochures: Freeniture's boring distance for the angle is used and the plate height (5, 7 or 9 mm) is the workshop's choice — check both against Samet's full catalogue. The codes are the hinges as listed in the code table; Samet adds a digit for the fixing (1 = Ø8 dowel, 2 = Ø10 dowel, 3 = euro screw, 7 = Easy Fit, 8 = tool-less)."
+  },
+  {
+   "key": "samet_master_110_48",
+   "series": "Master Soft-Close 110°, 48 axis",
+   "brand": "Samet",
+   "angles": [
+    110
+   ],
+   "cup_diameter": 35,
+   "cup_depth": 13,
+   "plate_holes": [
+    [
+     37,
+     -16
+    ],
+    [
+     37,
+     16
+    ]
+   ],
+   "plate_hole": [
+    5,
+    12
+   ],
+   "plates": [
+    {
+     "code": "10265841Y",
+     "text": "Master/Star Track mounting plate, 4 holes, 5 mm",
+     "spacing": 5
+    },
+    {
+     "code": "10265861Y",
+     "text": "Master/Star Track mounting plate, 4 holes, 7 mm",
+     "spacing": 7
+    },
+    {
+     "code": "10265881Y",
+     "text": "Master/Star Track mounting plate, 4 holes, 9 mm",
+     "spacing": 9
+    }
+   ],
+   "fixing_hole": [],
+   "sources": [
+    {
+     "document": "Samet Master hinge brochure 84312100",
+     "edition": "03.04.2023",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/brochure-en-14.pdf",
+     "pages": "pp. 8–10"
+    },
+    {
+     "document": "Samet Menteşe Montajı / Hinge Assembly sheet",
+     "edition": "2020 (PDF of 2020-07-03)",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/f7d7719abf82a64a905c26fe8c770049ec84fece.pdf"
+    }
+   ],
+   "fixing": [
+    48,
+    6
+   ],
+   "articles": [
+    {
+     "code": "10100412Y",
+     "text": "Master Soft-Close 110°, 48 axis, crank 0",
+     "fit": "full",
+     "angle": 110
+    },
+    {
+     "code": "10100422Y",
+     "text": "Master Soft-Close 110°, 48 axis, crank 9",
+     "fit": "half",
+     "angle": 110
+    },
+    {
+     "code": "10100432Y",
+     "text": "Master Soft-Close 110°, 48 axis, crank 18",
+     "fit": "inset",
+     "angle": 110
+    }
+   ],
+   "note": "Samet gives no boring distance and no overlay table in these brochures: Freeniture's boring distance for the angle is used and the plate height (5, 7 or 9 mm) is the workshop's choice — check both against Samet's full catalogue. The codes are the hinges as listed in the code table; Samet adds a digit for the fixing (1 = Ø8 dowel, 2 = Ø10 dowel, 3 = euro screw, 7 = Easy Fit, 8 = tool-less)."
+  },
+  {
+   "key": "samet_star_110_48",
+   "brand": "Samet",
+   "series": "Star 110°, 48 axis",
+   "angles": [
+    110
+   ],
+   "cup_diameter": 35,
+   "cup_depth": 11.2,
+   "fixing": [
+    48,
+    6
+   ],
+   "fixing_hole": [],
+   "plate_holes": [
+    [
+     37,
+     -16
+    ],
+    [
+     37,
+     16
+    ]
+   ],
+   "plate_hole": [
+    5,
+    12
+   ],
+   "articles": [
+    {
+     "code": "101731Y",
+     "text": "Star 110°, 48 axis, crank 0",
+     "fit": "full",
+     "angle": 110
+    },
+    {
+     "code": "101732Y",
+     "text": "Star 110°, 48 axis, crank 9",
+     "fit": "half",
+     "angle": 110
+    },
+    {
+     "code": "101733Y",
+     "text": "Star 110°, 48 axis, crank 18",
+     "fit": "inset",
+     "angle": 110
+    }
+   ],
+   "plates": [
+    {
+     "code": "102411Y",
+     "text": "Star mounting plate, L 37 mm, 5 mm",
+     "spacing": 5
+    },
+    {
+     "code": "102412Y",
+     "text": "Star mounting plate, L 37 mm, 7 mm",
+     "spacing": 7
+    },
+    {
+     "code": "102413Y",
+     "text": "Star mounting plate, L 37 mm, 9 mm",
+     "spacing": 9
+    }
+   ],
+   "sources": [
+    {
+     "document": "Samet Star & Star Track brochure 84314630",
+     "edition": "04.03.2024",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/84314630-star-star-track-z-brochure-en-web.pdf",
+     "pages": "pp. 5, 8–10"
+    },
+    {
+     "document": "Samet Menteşe Montajı / Hinge Assembly sheet",
+     "edition": "2020 (PDF of 2020-07-03)",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/f7d7719abf82a64a905c26fe8c770049ec84fece.pdf"
+    }
+   ],
+   "note": "Without soft-close; cup 11.2 mm deep. Samet gives no boring distance and no overlay table in these brochures: Freeniture's boring distance for the angle is used and the plate height (5, 7 or 9 mm) is the workshop's choice — check both against Samet's full catalogue. The codes are the hinges as listed in the code table; Samet adds a digit for the fixing (1 = Ø8 dowel, 2 = Ø10 dowel, 3 = euro screw, 7 = Easy Fit, 8 = tool-less)."
+  }
+ ],
+ "runners": [
+  {
+   "key": "samet_so_class_46_soft",
+   "brand": "Samet",
+   "series": "SO Class 46 mm full extension soft-close, 30 kg",
+   "mount": "side",
+   "lengths": [
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    650,
+    700
+   ],
+   "depth_extra": 3,
+   "play": 26,
+   "box_length": 0,
+   "setback": 2,
+   "load": 30,
+   "pilot": [
+    3,
+    10
+   ],
+   "articles": [
+    {
+     "code": "11662152000",
+     "text": "SO Class 46 mm full extension soft-close, 300 mm, clear zinc",
+     "length": 300
+    },
+    {
+     "code": "11662153000",
+     "text": "SO Class 46 mm full extension soft-close, 350 mm, clear zinc",
+     "length": 350
+    },
+    {
+     "code": "11662154000",
+     "text": "SO Class 46 mm full extension soft-close, 400 mm, clear zinc",
+     "length": 400
+    },
+    {
+     "code": "11662155000",
+     "text": "SO Class 46 mm full extension soft-close, 450 mm, clear zinc",
+     "length": 450
+    },
+    {
+     "code": "11662156000",
+     "text": "SO Class 46 mm full extension soft-close, 500 mm, clear zinc",
+     "length": 500
+    },
+    {
+     "code": "11662157000",
+     "text": "SO Class 46 mm full extension soft-close, 550 mm, clear zinc",
+     "length": 550
+    },
+    {
+     "code": "11662158000",
+     "text": "SO Class 46 mm full extension soft-close, 600 mm, clear zinc",
+     "length": 600
+    },
+    {
+     "code": "11662159000",
+     "text": "SO Class 46 mm full extension soft-close, 650 mm, clear zinc",
+     "length": 650
+    },
+    {
+     "code": "11662160000",
+     "text": "SO Class 46 mm full extension soft-close, 700 mm, clear zinc",
+     "length": 700
+    }
+   ],
+   "sources": [
+    {
+     "document": "Samet general catalogue (EN)",
+     "edition": "undated (2025)",
+     "url": "https://sametglobal.com/pdf/catalog_en.pdf",
+     "pages": "pp. 160, 168"
+    },
+    {
+     "document": "Samet SO Class ball-bearing slide brochure 84310600",
+     "edition": "03.09.2025",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/84310600-so-class-z-brochure-en-web.pdf",
+     "pages": "pp. 8–11"
+    }
+   ],
+   "note": "Drawer width = inside cabinet width − 26 mm, drawer depth = nominal length, inside depth at least nominal length + 3 mm, the slide 2 mm behind the front on the carcass and on the drawer, screws Ø3.5 × 16. Screw positions from the catalogue's table (p. 160: the first hole 35 mm from the slide's front, 37 mm from the front edge); 650 and 700 mm take Freeniture's 32 mm pattern. The holes' height is not dimensioned: they are drilled on Freeniture's line (35 mm above the drawer box's underside, at most half the box).",
+   "carcass_holes": [
+    [
+     300,
+     [
+      37
+     ]
+    ],
+    [
+     350,
+     [
+      37,
+      165
+     ]
+    ],
+    [
+     400,
+     [
+      37,
+      165
+     ]
+    ],
+    [
+     450,
+     [
+      37,
+      165,
+      261
+     ]
+    ],
+    [
+     500,
+     [
+      37,
+      165,
+      261
+     ]
+    ],
+    [
+     550,
+     [
+      37,
+      165,
+      261,
+      357
+     ]
+    ],
+    [
+     600,
+     [
+      37,
+      165,
+      261,
+      389
+     ]
+    ]
+   ],
+   "drawer_holes": [
+    [
+     300,
+     [
+      37
+     ]
+    ],
+    [
+     350,
+     [
+      37,
+      133
+     ]
+    ],
+    [
+     400,
+     [
+      37,
+      133,
+      261
+     ]
+    ],
+    [
+     450,
+     [
+      37,
+      133,
+      229
+     ]
+    ],
+    [
+     500,
+     [
+      37,
+      133,
+      229,
+      357
+     ]
+    ],
+    [
+     550,
+     [
+      37,
+      133,
+      229,
+      389
+     ]
+    ],
+    [
+     600,
+     [
+      37,
+      133,
+      229,
+      421
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "samet_smartfull_soft_lockfix",
+   "brand": "Samet",
+   "series": "SmartFull soft-close, lock-fix",
+   "mount": "under",
+   "lengths": [
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600
+   ],
+   "depth_extra": 3,
+   "play": 45,
+   "box_length": -10,
+   "setback": 2,
+   "max_side": 18,
+   "bottom_recess": 12,
+   "rear_hole": [
+    6,
+    7,
+    11,
+    10
+   ],
+   "articles": [
+    {
+     "code": "127240231",
+     "text": "SmartFull soft-close lock-fix, 250 mm",
+     "length": 250
+    },
+    {
+     "code": "127240232",
+     "text": "SmartFull soft-close lock-fix, 300 mm",
+     "length": 300
+    },
+    {
+     "code": "127240233",
+     "text": "SmartFull soft-close lock-fix, 350 mm",
+     "length": 350
+    },
+    {
+     "code": "127240234",
+     "text": "SmartFull soft-close lock-fix, 400 mm",
+     "length": 400
+    },
+    {
+     "code": "127240235",
+     "text": "SmartFull soft-close lock-fix, 450 mm",
+     "length": 450
+    },
+    {
+     "code": "127240236",
+     "text": "SmartFull soft-close lock-fix, 500 mm",
+     "length": 500
+    },
+    {
+     "code": "127240237",
+     "text": "SmartFull soft-close lock-fix, 550 mm",
+     "length": 550
+    },
+    {
+     "code": "127240238",
+     "text": "SmartFull soft-close lock-fix, 600 mm",
+     "length": 600
+    }
+   ],
+   "sources": [
+    {
+     "document": "Samet general catalogue (EN)",
+     "edition": "undated (2025)",
+     "url": "https://sametglobal.com/pdf/catalog_en.pdf",
+     "pages": "pp. 176–177, 203, 205"
+    },
+    {
+     "document": "Samet SmartFull undermount slide brochure 84312140",
+     "edition": "16.09.2023",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/brochure-en-12.pdf",
+     "pages": "pp. 5–10"
+    }
+   ],
+   "note": "Inside drawer width = inside cabinet width − 45 mm (sides up to 18 mm; 19 mm sides: − 46 mm), drawer depth = nominal length − 10 mm, inside depth at least nominal length + 3 mm, at least 7 mm above the drawer, slide 2 mm behind the front. Rear hole Ø6, 7 mm in from the side's outer face, 11 mm up, 10 mm deep. Carcass screw positions from the catalogue (p. 177); their height is drawn ambiguously (\"10–12\" to a line through the lower screw row and the drawer bottom's underside), so they are not drilled: use Samet's template. The drawer-bottom recess (12 mm used) is read from the 10–12 mm; check it.",
+   "carcass_holes": [
+    [
+     250,
+     [
+      37,
+      69,
+      165
+     ]
+    ],
+    [
+     300,
+     [
+      37,
+      69,
+      165
+     ]
+    ],
+    [
+     350,
+     [
+      37,
+      69,
+      165,
+      261
+     ]
+    ],
+    [
+     400,
+     [
+      37,
+      69,
+      165,
+      261
+     ]
+    ],
+    [
+     450,
+     [
+      37,
+      69,
+      165,
+      261,
+      293
+     ]
+    ],
+    [
+     500,
+     [
+      37,
+      69,
+      165,
+      261,
+      293
+     ]
+    ],
+    [
+     550,
+     [
+      37,
+      69,
+      165,
+      261,
+      293
+     ]
+    ],
+    [
+     600,
+     [
+      37,
+      69,
+      165,
+      261,
+      293
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "samet_smartbox",
+   "brand": "Samet",
+   "series": "Smartbox",
+   "mount": "box",
+   "lengths": [
+    270,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    650
+   ],
+   "depth_extra": 3,
+   "play": 0,
+   "box_length": 0,
+   "carcass_holes": [
+    [
+     270,
+     [
+      37,
+      69,
+      261
+     ]
+    ],
+    [
+     300,
+     [
+      37,
+      69,
+      261
+     ]
+    ],
+    [
+     350,
+     [
+      37,
+      69,
+      325
+     ]
+    ],
+    [
+     400,
+     [
+      37,
+      69,
+      325
+     ]
+    ],
+    [
+     450,
+     [
+      37,
+      69,
+      389
+     ]
+    ],
+    [
+     500,
+     [
+      37,
+      69,
+      453
+     ]
+    ],
+    [
+     550,
+     [
+      37,
+      69,
+      453
+     ]
+    ],
+    [
+     600,
+     [
+      37,
+      69,
+      325,
+      517
+     ]
+    ],
+    [
+     650,
+     [
+      37,
+      69,
+      357,
+      549
+     ]
+    ]
+   ],
+   "pilot": [
+    3,
+    10
+   ],
+   "load": 40,
+   "sources": [
+    {
+     "document": "Samet general catalogue (EN), Smartbox",
+     "edition": "undated (file of 04.02.2026)",
+     "url": "https://sametglobal.com/pdf/catalog_en.pdf",
+     "pages": "pp. 290–295, 310"
+    },
+    {
+     "document": "Samet Smartbox drawer systems manual 25390660/12",
+     "edition": "07.04.2022",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/smartbox-drawer-system-manual.pdf",
+     "pages": "pp. 2–6"
+    },
+    {
+     "document": "Samet Smart drilling jig with ruler manual 25306900/02",
+     "edition": "11.04.2022",
+     "url": "https://omnikit-2030a.kxcdn.com/storage/uploads/product-files/drilling-jig-with-ruler-manual.pdf",
+     "pages": "pp. 3–4"
+    }
+   ],
+   "note": "Metal sides carry the runners; the workshop cuts the bottom (W − 81 × NL − 5, 16 or 18 mm) and the back (W − 90, 68/116/180 mm high) and fits its own front. Inside depth ≥ NL + 3. Heights over the runner's underside (the carcass bottom for the lowest drawer): carcass screws 32 mm, bottom underside 13, sides 99/155/219 (no, single, double gallery), front holes 51.5 and 83.5 (W − 35 apart), gallery holes Ø10×12 at 147.5 and 211.5 (W − 29 apart). Screws: 40 kg the front bracket's holes 2 and 5 and the rear (and middle) bracket's hole 5; 65 kg also the front's hole 1 and hole 2 of the bracket behind (manual p. 5, read from its screw pictures). Ø3 pilots for Ø3.5×16 screws (Euro screws need Ø5). From 600 mm a front stabiliser: its Ø10×10 holes (front centre ± 16 mm) are not drilled, the manual leaves their height unclear: mark them with it.",
+   "box": {
+    "side_width": 40.5,
+    "bottom_width": 81,
+    "bottom_length": 5,
+    "bottom_z": 13,
+    "back_width": 90,
+    "thickness": [
+     16,
+     18
+    ],
+    "carcass_row": 32,
+    "heavy_holes": [
+     [
+      450,
+      [
+       28,
+       357
+      ]
+     ],
+     [
+      500,
+      [
+       28,
+       421
+      ]
+     ],
+     [
+      550,
+      [
+       28,
+       421
+      ]
+     ],
+     [
+      600,
+      [
+       28,
+       293
+      ]
+     ],
+     [
+      650,
+      [
+       28,
+       325
+      ]
+     ]
+    ],
+    "front_holes": [
+     51.5,
+     83.5
+    ],
+    "front_spacing": 35,
+    "front_hole": [
+     2,
+     10
+    ],
+    "gallery_spacing": 29,
+    "gallery_hole": [
+     10,
+     12
+    ],
+    "back_holes": [
+     19,
+     51
+    ],
+    "back_hole_in": 9,
+    "back_hole": [
+     2,
+     10
+    ],
+    "min_room": 3,
+    "stabiliser_from": 600,
+    "packages": [
+     [
+      40,
+      0,
+      "127140{t}{n}{c}"
+     ],
+     [
+      65,
+      450,
+      "127142{t}{n}{c}"
+     ]
+    ],
+    "gallery_code": "1279014{n}{c}",
+    "thickness_codes": [
+     [
+      16,
+      "2"
+     ],
+     [
+      18,
+      "5"
+     ]
+    ],
+    "colours": [
+     [
+      "white",
+      "White",
+      "1",
+      "#f1f1ee"
+     ],
+     [
+      "grey",
+      "Grey",
+      "3",
+      "#8e9195"
+     ]
+    ],
+    "heights": [
+     {
+      "key": "none",
+      "name": "Without gallery rails",
+      "side": 99,
+      "back": 68,
+      "holders": [
+       [
+        16,
+        "1279181{c}"
+       ],
+       [
+        18,
+        "1279185{c}"
+       ]
+      ]
+     },
+     {
+      "key": "single",
+      "name": "Single gallery rail",
+      "side": 155,
+      "back": 116,
+      "gallery": [
+       147.5
+      ],
+      "gallery_sets": 1,
+      "holders": [
+       [
+        16,
+        "1279182{c}"
+       ],
+       [
+        18,
+        "1279186{c}"
+       ]
+      ]
+     },
+     {
+      "key": "double",
+      "name": "Double gallery rails",
+      "side": 219,
+      "back": 180,
+      "gallery": [
+       147.5,
+       211.5
+      ],
+      "gallery_sets": 2,
+      "holders": [
+       [
+        16,
+        "1279183{c}"
+       ],
+       [
+        18,
+        "1279187{c}"
+       ]
+      ]
+     }
+    ]
+   },
+   "articles": [
+    {
+     "code": "12714311",
+     "text": "Smartbox slide right, 270 mm, 40 kg (industrial code)",
+     "length": 270
+    },
+    {
+     "code": "12714312",
+     "text": "Smartbox slide left, 270 mm, 40 kg (industrial code)",
+     "length": 270
+    },
+    {
+     "code": "12714321",
+     "text": "Smartbox slide right, 300 mm, 40 kg (industrial code)",
+     "length": 300
+    },
+    {
+     "code": "12714322",
+     "text": "Smartbox slide left, 300 mm, 40 kg (industrial code)",
+     "length": 300
+    },
+    {
+     "code": "12714331",
+     "text": "Smartbox slide right, 350 mm, 40 kg (industrial code)",
+     "length": 350
+    },
+    {
+     "code": "12714332",
+     "text": "Smartbox slide left, 350 mm, 40 kg (industrial code)",
+     "length": 350
+    },
+    {
+     "code": "12714341",
+     "text": "Smartbox slide right, 400 mm, 40 kg (industrial code)",
+     "length": 400
+    },
+    {
+     "code": "12714342",
+     "text": "Smartbox slide left, 400 mm, 40 kg (industrial code)",
+     "length": 400
+    },
+    {
+     "code": "12714351",
+     "text": "Smartbox slide right, 450 mm, 40 kg (industrial code)",
+     "length": 450
+    },
+    {
+     "code": "12714352",
+     "text": "Smartbox slide left, 450 mm, 40 kg (industrial code)",
+     "length": 450
+    },
+    {
+     "code": "12714361",
+     "text": "Smartbox slide right, 500 mm, 40 kg (industrial code)",
+     "length": 500
+    },
+    {
+     "code": "12714362",
+     "text": "Smartbox slide left, 500 mm, 40 kg (industrial code)",
+     "length": 500
+    },
+    {
+     "code": "12714371",
+     "text": "Smartbox slide right, 550 mm, 40 kg (industrial code)",
+     "length": 550
+    },
+    {
+     "code": "12714372",
+     "text": "Smartbox slide left, 550 mm, 40 kg (industrial code)",
+     "length": 550
+    },
+    {
+     "code": "12714381",
+     "text": "Smartbox slide right, 600 mm, 40 kg (industrial code)",
+     "length": 600
+    },
+    {
+     "code": "12714382",
+     "text": "Smartbox slide left, 600 mm, 40 kg (industrial code)",
+     "length": 600
+    },
+    {
+     "code": "12714391",
+     "text": "Smartbox slide right, 650 mm, 40 kg (industrial code)",
+     "length": 650
+    },
+    {
+     "code": "12714392",
+     "text": "Smartbox slide left, 650 mm, 40 kg (industrial code)",
+     "length": 650
+    }
+   ]
+  }
+ ]
+}

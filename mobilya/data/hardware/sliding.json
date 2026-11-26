@@ -1,0 +1,335 @@
+{
+ "format": "mobilya-hardware-library",
+ "version": 1,
+ "name": "Sliding door systems",
+ "note": "October 2026. Values read from the makers' public catalogues and planning pages listed with each system; a value a document does not give is left out (Freeniture's generic value is then used and the cabinet says so). Derived values (read off a section drawing, not printed as a formula) are said so in the system's note: check them on a sample before cutting. No article numbers: ask the supplier.",
+ "sources": [
+  {
+   "document": "Häfele UK catalogue 2016, Slido Classic",
+   "edition": "2016 (pages amended 2018)",
+   "url": "https://files.hafele.co.uk/catalogfiles/www/16a10-54.pdf"
+  },
+  {
+   "document": "Häfele UK catalogue 2025, HAWA-Combino",
+   "edition": "2025",
+   "url": "https://files.hafele.co.uk/CatalogFiles/www/25S1-50.pdf"
+  },
+  {
+   "document": "Hettich Sliding & Folding catalogue",
+   "edition": "NZ edition 02/25",
+   "url": "https://www.eboss.co.nz/assets/literature/371/53301/00_Sliding-Folding-Catalogue_MAR-25-Issue.pdf"
+  },
+  {
+   "document": "Samet SMT 100 brochure",
+   "url": "https://samet.com.tr/uploads/products/files/14488692638afa.pdf",
+   "edition": "undated, read October 2026"
+  }
+ ],
+ "hinges": [],
+ "runners": [],
+ "sliding": [
+  {
+   "key": "hafele_slido_classic_40_if_c",
+   "brand": "Häfele",
+   "series": "Slido Classic 40 IF C (inset, top-hung)",
+   "carrier": "top",
+   "mounting": "inside",
+   "door": "board",
+   "thickness": [
+    16,
+    19
+   ],
+   "tracks": 2,
+   "track_depth": 57,
+   "setback": 9,
+   "pitch": 26,
+   "height_deduction": 23.5,
+   "height_reference": "clear",
+   "overlap": 20,
+   "width": [
+    390,
+    1250
+   ],
+   "max_height": 2200,
+   "max_weight": 40,
+   "door_grooves": [
+    [
+     "bottom",
+     6,
+     9.5
+    ]
+   ],
+   "soft_close": true,
+   "sources": [
+    {
+     "document": "Häfele UK catalogue 2016, Slido Classic 40 IF C",
+     "edition": "2016 (amended 2018)",
+     "url": "https://files.hafele.co.uk/catalogfiles/www/16a10-54.pdf"
+    }
+   ],
+   "note": "Door height = clear inside height − 23.5 with the top track screwed under the top (− 10 when the track is let into a groove of the top). Overlap 20 (printed); the door width (clear + 20) / 2 is derived from it. The front door stands 11 mm (16 mm doors) or 8 mm (19 mm doors) behind the carcass front: 9 mm taken for 18 mm doors; the doors are 26 mm apart face to face. The bottom guide runs in a 12 mm deep groove of the bottom (not cut by Freeniture). The Ø35 hanger cup at the top of each door is not drilled: its position could not be read fully from the page; drill it by the maker's template."
+  },
+  {
+   "key": "hafele_hawa_combino_35_if",
+   "brand": "Häfele",
+   "series": "HAWA-Combino 35 IF (inset, top-running)",
+   "carrier": "top",
+   "mounting": "inside",
+   "door": "board",
+   "thickness": [
+    19,
+    19
+   ],
+   "tracks": 2,
+   "height_deduction": 74,
+   "height_reference": "outside",
+   "overlap": 30,
+   "side_gap": 2,
+   "width": [
+    0,
+    1200
+   ],
+   "max_height": 2200,
+   "max_weight": 35,
+   "door_grooves": [
+    [
+     "bottom",
+     10,
+     10
+    ]
+   ],
+   "soft_close": true,
+   "sources": [
+    {
+     "document": "Häfele UK catalogue 2025, HAWA-Combino 35 IF",
+     "edition": "2025",
+     "url": "https://files.hafele.co.uk/CatalogFiles/www/25S1-50.pdf"
+    }
+   ],
+   "note": "Door height = the outside height over the top and the bottom − 74 (printed). Door width (printed): 2 doors (clear width + 26) / 2, 3 doors (clear width + 56) / 3, i.e. a 30 mm overlap and 2 mm at each side. 19 mm board doors (also an aluminium clip frame, not built by Freeniture). The bottom guide (Ø16, pressed into the bottom) and the Ø25 cup with its Ø3 pilots are not drilled: their rows could not be read fully; drill them by the maker's template."
+  },
+  {
+   "key": "hettich_slideline_m_inset_2",
+   "brand": "Hettich",
+   "series": "SlideLine M, inset, 2 tracks (bottom-running)",
+   "carrier": "bottom",
+   "mounting": "inside",
+   "door": "board",
+   "thickness": [
+    16,
+    20
+   ],
+   "tracks": 2,
+   "track_depth": 72,
+   "pitch": 32,
+   "height_deduction": 27,
+   "height_reference": "clear",
+   "bottom_gap": 12,
+   "side_gap": 2,
+   "width": [
+    300,
+    1800
+   ],
+   "max_height": 2000,
+   "max_weight": 30,
+   "door_holes": [
+    [
+     "top fitting",
+     "top",
+     "back",
+     11.5,
+     27,
+     2,
+     3
+    ],
+    [
+     "top fitting",
+     "top",
+     "back",
+     11.5,
+     59,
+     2,
+     3
+    ],
+    [
+     "top fitting",
+     "top",
+     "back",
+     11.5,
+     91,
+     2,
+     3
+    ],
+    [
+     "bottom fitting",
+     "bottom",
+     "back",
+     11.5,
+     11.5,
+     2,
+     3
+    ],
+    [
+     "bottom fitting",
+     "bottom",
+     "back",
+     11.5,
+     43.5,
+     2,
+     3
+    ],
+    [
+     "bottom fitting",
+     "bottom",
+     "back",
+     11.5,
+     75.5,
+     2,
+     3
+    ]
+   ],
+   "track_screw_pitch": 288,
+   "soft_close": true,
+   "sources": [
+    {
+     "document": "Hettich Sliding & Folding catalogue, SlideLine M inset",
+     "edition": "NZ edition 02/25",
+     "url": "https://www.eboss.co.nz/assets/literature/371/53301/00_Sliding-Folding-Catalogue_MAR-25-Issue.pdf",
+     "pages": "pp. 56–58"
+    }
+   ],
+   "note": "Door height = clear inside height − 27 is derived from the section (12 mm bottom profile under the door, 12 mm top profile and a 3 mm gap above it): check it on a sample. Doors 19 + 13 + 19 mm (door at most 20 mm on two tracks), 2 mm from the sides; the double profile is 65 mm wide, at least 7 mm from the front. The fittings' screw rows (27/59/91 mm from the top, 11.5/43.5/75.5 mm from the bottom, 11.5 mm from the side edges) are marked as Ø2 × 3 mm holes: the document gives no hole diameter. Doors up to 2000 mm, not taller than twice their width. The overlap is not printed: Freeniture's 30 mm is used."
+  },
+  {
+   "key": "samet_smt_100",
+   "brand": "Samet",
+   "series": "SMT 100 (top-guided, inside)",
+   "carrier": "top",
+   "mounting": "inside",
+   "door": "board",
+   "thickness": [
+    18,
+    50
+   ],
+   "tracks": 2,
+   "track_depth": 58,
+   "setback": 6,
+   "pitch": 34,
+   "max_weight": 80,
+   "soft_close": true,
+   "sources": [
+    {
+     "document": "Samet SMT 100 brochure",
+     "url": "https://samet.com.tr/uploads/products/files/14488692638afa.pdf",
+     "pages": "pp. 2–4",
+     "edition": "undated, read October 2026"
+    }
+   ],
+   "note": "Depth (printed for the inside mounting): front door 6 mm, rear door 16 mm, both doors 2 × door thickness + 22 mm (58 mm for 18 mm doors); 16 mm between the doors. The door height H + 44 of the brochure could not be tied to a carcass size from its drawing, and its hole drawing is not to scale: Freeniture's generic height and no fitting holes are used. Check both on a real set before cutting."
+  },
+  {
+   "key": "hettich_topline_l",
+   "brand": "Hettich",
+   "series": "TopLine L (overlay, top-running)",
+   "carrier": "top",
+   "mounting": "front",
+   "door": "board",
+   "thickness": [
+    18,
+    30
+   ],
+   "tracks": 2,
+   "width": [
+    550,
+    1500
+   ],
+   "max_height": 2600,
+   "max_weight": 50,
+   "door_holes": [
+    [
+     "running fitting",
+     "top",
+     "back",
+     68,
+     10,
+     5,
+     12
+    ],
+    [
+     "running fitting",
+     "top",
+     "back",
+     132,
+     10,
+     5,
+     12
+    ],
+    [
+     "running fitting",
+     "top",
+     "back",
+     68,
+     42,
+     5,
+     12
+    ],
+    [
+     "running fitting",
+     "top",
+     "back",
+     132,
+     42,
+     5,
+     12
+    ],
+    [
+     "guide fitting",
+     "bottom",
+     "back",
+     68,
+     10,
+     5,
+     12
+    ],
+    [
+     "guide fitting",
+     "bottom",
+     "back",
+     132,
+     10,
+     5,
+     12
+    ],
+    [
+     "guide fitting",
+     "bottom",
+     "back",
+     68,
+     42,
+     5,
+     12
+    ],
+    [
+     "guide fitting",
+     "bottom",
+     "back",
+     132,
+     42,
+     5,
+     12
+    ]
+   ],
+   "track_screw_pitch": 288,
+   "soft_close": true,
+   "sources": [
+    {
+     "document": "Hettich Sliding & Folding catalogue, TopLine L",
+     "edition": "NZ edition 02/25",
+     "url": "https://www.eboss.co.nz/assets/literature/371/53301/00_Sliding-Folding-Catalogue_MAR-25-Issue.pdf",
+     "pages": "pp. 8–19"
+    }
+   ],
+   "note": "Doors in front of the carcass (overlay), 2–4 doors, up to 50 kg, 2600 mm high, 550–1500 mm wide; Ø5 × 12 holes for the fittings 10 and 42 mm from the top and the bottom edge, 68 and 132 mm from each side edge (printed). The catalogue gives no door height formula. Not built by Freeniture yet (only sliding doors between the sides)."
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+[project]
+name = "mobilya"
+version = "0.6.0"
+description = "Freeniture: parametric furniture design workbench for FreeCAD"
+requires-python = ">=3.12"
+dependencies = ["PySide6>=6.8,<7"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m 'not integration'"
+markers = ["integration: runs inside a real FreeCAD (tools/run_freecad_tests.py)"]

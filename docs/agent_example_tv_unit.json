@@ -1,0 +1,35 @@
+{
+ "format": "mobilya-batch",
+ "_siparis": "Örnek: TV ünitesi 1800 x 450 x 500, 2 kapak (çerçeveli, gönye birleşim), 1 bağlı raf. docs/AJAN_TARIFI.md",
+ "stop_on_error": true,
+ "steps": [
+  {"command": "project_new", "args": {"label": "TV ünitesi - Örnek", "code": "TV1"}},
+  {"command": "cabinet_create", "args": {"preset": "tv_unit", "label": "TV ünitesi", "spec": {
+    "width": 1800, "height": 450, "depth": 500,
+    "door_count": 2, "shelf_count": 0,
+    "door_style": "framed", "frame_joint": "mitre", "frame_width": 60,
+    "material": "Suntalam", "front_material": "Suntalam", "handle_type": "bar"}}},
+  {"command": "bound_create", "args": {"label": "Raf", "spec": {
+    "layout": {"mode": "spread", "count": 1,
+               "start": {"face": {"object": "Cabinet", "role": "bottom", "side": "+z"}},
+               "end": {"face": {"object": "Cabinet", "role": "top", "side": "-z"}}},
+    "a": {"first": {"face": {"object": "Cabinet", "role": "left", "side": "+x"}},
+          "second": {"face": {"object": "Cabinet", "role": "right", "side": "-x"}}},
+    "b": {"first": {"face": {"object": "Cabinet", "role": "left", "side": "-y"}, "gap": 20},
+          "second": {"face": {"object": "Cabinet", "role": "back", "side": "-y"}}},
+    "joints": {"set": "standard"}}}},
+  {"command": "checks_run"},
+  {"command": "cabinet_explode", "args": {"name": "Cabinet", "settings": {"factor": 1.0}}},
+  {"command": "export_cutlist_csv", "args": {"path": "TV1_kesim_listesi.csv", "profile": "generic"}},
+  {"command": "export_banding_csv", "args": {"path": "TV1_bant_listesi.csv"}},
+  {"command": "export_drilling_pdf", "args": {"path": "TV1_delik_plani.pdf"}},
+  {"command": "export_hole_csv", "args": {"path": "TV1_delik_listesi.csv"}},
+  {"command": "export_labels_pdf", "args": {"path": "TV1_etiketler.pdf", "layout": "a4_3x8"}},
+  {"command": "export_drawing_pdf", "args": {"path": "TV1_cizimler.pdf", "inside_view": true}},
+  {"command": "export_exploded_pdf", "args": {"path": "TV1_patlatilmis.pdf"}},
+  {"command": "export_cnc", "args": {"folder": "TV1_CNC", "formats": ["dxf", "sheet"]}},
+  {"command": "export_report_pdf", "args": {"path": "TV1_uretim_raporu.pdf"}},
+  {"command": "export_json", "args": {"path": "TV1_proje.json"}},
+  {"command": "project_save", "args": {"path": "TV1.FCStd"}}
+ ]
+}

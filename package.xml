@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>Freeniture</name>
+  <description>Parametric furniture design for everyone: cabinets, shelves, plinths, doors, drawers, connectors and holes, with cut lists, sheet plans, hardware, costs, technical drawings, drilling plans and CNC files. English and Turkish.</description>
+  <version>0.6.0</version>
+  <date>2026-11-18</date>
+  <maintainer email="mustafakorkmaz@duzce.edu.tr">Mustafa Korkmaz</maintainer>
+  <license file="LICENSE">GPL-3.0-or-later</license>
+  <icon>resources/icons/mobilya.svg</icon>
+  <tag>furniture</tag>
+  <tag>woodworking</tag>
+  <tag>cabinet</tag>
+  <tag>kitchen</tag>
+  <tag>cut list</tag>
+  <tag>CNC</tag>
+  <tag>mobilya</tag>
+  <content>
+    <workbench>
+      <name>Freeniture</name>
+      <classname>MobilyaWorkbench</classname>
+      <subdirectory>./</subdirectory>
+      <icon>resources/icons/mobilya.svg</icon>
+      <freecadmin>1.0.0</freecadmin>
+      <pythonmin>3.10</pythonmin>
+    </workbench>
+    <workbench>
+      <name>Formniture</name>
+      <classname>FormnitureWorkbench</classname>
+      <subdirectory>./</subdirectory>
+      <icon>resources/icons/formniture.svg</icon>
+      <freecadmin>1.0.0</freecadmin>
+      <pythonmin>3.10</pythonmin>
+    </workbench>
+  </content>
+</package>

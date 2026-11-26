@@ -1,0 +1,670 @@
+{
+ "format": "mobilya-hardware-library",
+ "version": 1,
+ "name": "Blum",
+ "note": "Values from Blum's public catalogue 2024/2025, assembly instruction MD-029/3 and data sheets TD-151 and TD-127. Blum makes no carcass connectors. Blum now presents the 105° CLIP top BLUMOTION as its new standard hinge; the 110° is still in the 2024/2025 catalogue.",
+ "sources": [
+  {
+   "document": "Blum Catalogue and technical manual 2024/2025",
+   "edition": "2024/2025",
+   "url": "https://publications.blum.com/2024/catalogue/en/76/",
+   "pages": "pp. 74–90, 150–152, 431"
+  },
+  {
+   "document": "Blum CLIP top BLUMOTION, CLIP top, CLIP – assembly instruction MD-029/3",
+   "edition": "11.24",
+   "url": "https://www.blum.com/file/me164570_md_dok_bau?country=gb&language=en",
+   "pages": "pp. 3–5"
+  },
+  {
+   "document": "Blum CLIP top BLUMOTION flyer LIT.HNG2100.08.10 (Blum Inc.)",
+   "edition": "2010",
+   "url": "https://www.blum.com/file/cliptopbmn_fl_dok_bus?country=us&language=en"
+  },
+  {
+   "document": "Blum CLIP top BLUMOTION 105° – technical data sheet TD-151/1 EN",
+   "edition": "04.24",
+   "url": "https://www.blum.com/file/cme101332_td_dok_bau?country=gb&language=en"
+  },
+  {
+   "document": "Blum TANDEM 16 mm – technical data sheet TD-127/3 EN",
+   "edition": "07.23",
+   "url": "https://www.blum.com/file/me12694698_td_dok_bau?country=gb&language=en",
+   "pages": "p. 24"
+  }
+ ],
+ "hinges": [
+  {
+   "key": "blum_clip_top_blumotion_110_inserta",
+   "series": "CLIP top BLUMOTION 110° INSERTA",
+   "brand": "Blum",
+   "angles": [
+    110
+   ],
+   "cup_diameter": 35,
+   "cup_depth": 13,
+   "arms": [
+    [
+     "full",
+     11
+    ],
+    [
+     "half",
+     1.5
+    ],
+    [
+     "inset",
+     -7
+    ]
+   ],
+   "boring_range": [
+    3,
+    6
+   ],
+   "plate_holes": [
+    [
+     37,
+     -16
+    ],
+    [
+     37,
+     16
+    ]
+   ],
+   "plate_hole": [
+    5,
+    12
+   ],
+   "door_thickness": [
+    16,
+    26
+   ],
+   "plates": [
+    {
+     "code": "173H7100",
+     "text": "CLIP cruciform mounting plate 37/32, 0 mm (H 8.5)",
+     "spacing": 0
+    },
+    {
+     "code": "173H7130",
+     "text": "CLIP cruciform mounting plate 37/32, 3 mm (H 11.5)",
+     "spacing": 3
+    }
+   ],
+   "sources": [
+    {
+     "document": "Blum Catalogue and technical manual 2024/2025",
+     "edition": "2024/2025",
+     "url": "https://publications.blum.com/2024/catalogue/en/76/",
+     "pages": "pp. 74–90, 150–152, 431"
+    },
+    {
+     "document": "Blum CLIP top BLUMOTION, CLIP top, CLIP – assembly instruction MD-029/3",
+     "edition": "11.24",
+     "url": "https://www.blum.com/file/me164570_md_dok_bau?country=gb&language=en",
+     "pages": "pp. 3–5"
+    },
+    {
+     "document": "Blum CLIP top BLUMOTION flyer LIT.HNG2100.08.10 (Blum Inc.)",
+     "edition": "2010",
+     "url": "https://www.blum.com/file/cliptopbmn_fl_dok_bus?country=us&language=en"
+    }
+   ],
+   "fixing": [
+    45,
+    9.5
+   ],
+   "fixing_hole": [
+    8,
+    12
+   ],
+   "articles": [
+    {
+     "code": "71B3590",
+     "text": "CLIP top BLUMOTION 110°, straight arm, INSERTA",
+     "fit": "full",
+     "angle": 110
+    },
+    {
+     "code": "71B3690",
+     "text": "CLIP top BLUMOTION 110°, half-cranked arm, INSERTA",
+     "fit": "half",
+     "angle": 110
+    },
+    {
+     "code": "71B3790",
+     "text": "CLIP top BLUMOTION 110°, full-cranked arm, INSERTA",
+     "fit": "inset",
+     "angle": 110
+    },
+    {
+     "code": "70T3590.TL",
+     "text": "CLIP top 110° without spring (TIP-ON), straight arm, INSERTA",
+     "fit": "full",
+     "angle": 110,
+     "push": true
+    },
+    {
+     "code": "70T3690.TL",
+     "text": "CLIP top 110° without spring (TIP-ON), half-cranked arm, INSERTA",
+     "fit": "half",
+     "angle": 110,
+     "push": true
+    },
+    {
+     "code": "70T3790.TL",
+     "text": "CLIP top 110° without spring (TIP-ON), full-cranked arm, INSERTA",
+     "fit": "inset",
+     "angle": 110,
+     "push": true
+    }
+   ],
+   "note": "Boring distance and plate from Blum's overlay rule (overlay = 11 / 1.5 / −7 + boring distance − plate distance, straight / half-cranked / full-cranked arm). Cup depth: Blum gives 10.5–13 mm. The plate holes are Ø5 for system screws; their depth is Freeniture's, Blum gives none. INSERTA: Ø8 dowel holes 45 mm apart, 9.5 mm from the cup centre; Blum gives 10.5–13 mm for their depth."
+  },
+  {
+   "key": "blum_clip_top_blumotion_110_screw",
+   "series": "CLIP top BLUMOTION 110° screw-on",
+   "brand": "Blum",
+   "angles": [
+    110
+   ],
+   "cup_diameter": 35,
+   "cup_depth": 13,
+   "arms": [
+    [
+     "full",
+     11
+    ],
+    [
+     "half",
+     1.5
+    ],
+    [
+     "inset",
+     -7
+    ]
+   ],
+   "boring_range": [
+    3,
+    6
+   ],
+   "plate_holes": [
+    [
+     37,
+     -16
+    ],
+    [
+     37,
+     16
+    ]
+   ],
+   "plate_hole": [
+    5,
+    12
+   ],
+   "door_thickness": [
+    16,
+    26
+   ],
+   "plates": [
+    {
+     "code": "173H7100",
+     "text": "CLIP cruciform mounting plate 37/32, 0 mm (H 8.5)",
+     "spacing": 0
+    },
+    {
+     "code": "173H7130",
+     "text": "CLIP cruciform mounting plate 37/32, 3 mm (H 11.5)",
+     "spacing": 3
+    }
+   ],
+   "sources": [
+    {
+     "document": "Blum Catalogue and technical manual 2024/2025",
+     "edition": "2024/2025",
+     "url": "https://publications.blum.com/2024/catalogue/en/76/",
+     "pages": "pp. 74–90, 150–152, 431"
+    },
+    {
+     "document": "Blum CLIP top BLUMOTION, CLIP top, CLIP – assembly instruction MD-029/3",
+     "edition": "11.24",
+     "url": "https://www.blum.com/file/me164570_md_dok_bau?country=gb&language=en",
+     "pages": "pp. 3–5"
+    },
+    {
+     "document": "Blum CLIP top BLUMOTION flyer LIT.HNG2100.08.10 (Blum Inc.)",
+     "edition": "2010",
+     "url": "https://www.blum.com/file/cliptopbmn_fl_dok_bus?country=us&language=en"
+    }
+   ],
+   "fixing": [
+    45,
+    9.5
+   ],
+   "fixing_hole": [],
+   "articles": [
+    {
+     "code": "71B3550",
+     "text": "CLIP top BLUMOTION 110°, straight arm, screw-on",
+     "fit": "full",
+     "angle": 110
+    },
+    {
+     "code": "71B3650",
+     "text": "CLIP top BLUMOTION 110°, half-cranked arm, screw-on",
+     "fit": "half",
+     "angle": 110
+    },
+    {
+     "code": "71B3750",
+     "text": "CLIP top BLUMOTION 110°, full-cranked arm, screw-on",
+     "fit": "inset",
+     "angle": 110
+    },
+    {
+     "code": "70T3550.TL",
+     "text": "CLIP top 110° without spring (TIP-ON), straight arm, screw-on",
+     "fit": "full",
+     "angle": 110,
+     "push": true
+    },
+    {
+     "code": "70T3650.TL",
+     "text": "CLIP top 110° without spring (TIP-ON), half-cranked arm, screw-on",
+     "fit": "half",
+     "angle": 110,
+     "push": true
+    },
+    {
+     "code": "70T3750.TL",
+     "text": "CLIP top 110° without spring (TIP-ON), full-cranked arm, screw-on",
+     "fit": "inset",
+     "angle": 110,
+     "push": true
+    }
+   ],
+   "note": "Boring distance and plate from Blum's overlay rule (overlay = 11 / 1.5 / −7 + boring distance − plate distance, straight / half-cranked / full-cranked arm). Cup depth: Blum gives 10.5–13 mm. The plate holes are Ø5 for system screws; their depth is Freeniture's, Blum gives none. Screw-on: chipboard screws Ø3.5 × 15 (609.1500) or × 17 (609.1700) in the 45/9.5 pattern, no holes drilled."
+  },
+  {
+   "key": "blum_clip_top_blumotion_105_screw",
+   "series": "CLIP top BLUMOTION 105° screw-on",
+   "brand": "Blum",
+   "angles": [
+    105
+   ],
+   "cup_diameter": 35,
+   "cup_depth": 13,
+   "arms": [
+    [
+     "full",
+     11
+    ],
+    [
+     "half",
+     1.5
+    ],
+    [
+     "inset",
+     -7
+    ]
+   ],
+   "boring_range": [
+    3,
+    7
+   ],
+   "fixing": [
+    45,
+    9.5
+   ],
+   "fixing_hole": [],
+   "plate_holes": [
+    [
+     37,
+     -16
+    ],
+    [
+     37,
+     16
+    ]
+   ],
+   "plate_hole": [
+    5,
+    12
+   ],
+   "inset_back": 1.5,
+   "plates": [
+    {
+     "code": "173H7100",
+     "text": "CLIP cruciform mounting plate 37/32, 0 mm (H 8.5)",
+     "spacing": 0
+    },
+    {
+     "code": "173H7130",
+     "text": "CLIP cruciform mounting plate 37/32, 3 mm (H 11.5)",
+     "spacing": 3
+    }
+   ],
+   "articles": [
+    {
+     "code": "75B2550",
+     "text": "CLIP top BLUMOTION 105°, overlay, screw-on",
+     "fit": "full",
+     "angle": 105
+    },
+    {
+     "code": "75B2650",
+     "text": "CLIP top BLUMOTION 105°, half overlay, screw-on",
+     "fit": "half",
+     "angle": 105
+    },
+    {
+     "code": "75B2750",
+     "text": "CLIP top BLUMOTION 105°, inset, screw-on",
+     "fit": "inset",
+     "angle": 105
+    },
+    {
+     "code": "74T2550.TL",
+     "text": "CLIP top 105° without spring, overlay, screw-on",
+     "fit": "full",
+     "angle": 105,
+     "push": true
+    },
+    {
+     "code": "74T2650.TL",
+     "text": "CLIP top 105° without spring, half overlay, screw-on",
+     "fit": "half",
+     "angle": 105,
+     "push": true
+    },
+    {
+     "code": "74T2750.TL",
+     "text": "CLIP top 105° without spring, inset, screw-on",
+     "fit": "inset",
+     "angle": 105,
+     "push": true
+    }
+   ],
+   "sources": [
+    {
+     "document": "Blum CLIP top BLUMOTION 105° – technical data sheet TD-151/1 EN",
+     "edition": "04.24",
+     "url": "https://www.blum.com/file/cme101332_td_dok_bau?country=gb&language=en"
+    },
+    {
+     "document": "Blum Catalogue and technical manual 2024/2025",
+     "edition": "2024/2025",
+     "url": "https://publications.blum.com/2024/catalogue/en/76/",
+     "pages": "pp. 74–90, 150–152, 431"
+    }
+   ],
+   "note": "Blum's new standard hinge. Overlay rule from TD-151 (overlay 14–18 mm with a 0 mm plate at a boring distance of 3–7 mm); inset: the plate moves back by the door thickness + 1.5 mm. The mounting plates are the CLIP plates of the catalogue; check them against TD-151."
+  }
+ ],
+ "runners": [
+  {
+   "key": "blum_tandem_plus_blumotion_560h",
+   "brand": "Blum",
+   "series": "TANDEM plus BLUMOTION 560H, 30 kg",
+   "mount": "under",
+   "lengths": [
+    250,
+    270,
+    300,
+    320,
+    350,
+    380,
+    400,
+    420,
+    450,
+    480,
+    500,
+    520,
+    550,
+    600
+   ],
+   "depth_extra": 3,
+   "play": 42,
+   "box_length": -10,
+   "max_side": 16,
+   "bottom_recess": 13,
+   "rear_hole": [
+    6,
+    7,
+    11,
+    10
+   ],
+   "load": 30,
+   "carcass_holes": [
+    [
+     250,
+     [
+      19,
+      37,
+      69,
+      133
+     ]
+    ],
+    [
+     270,
+     [
+      19,
+      37,
+      69,
+      133
+     ]
+    ],
+    [
+     300,
+     [
+      19,
+      37,
+      69,
+      165,
+      261
+     ]
+    ],
+    [
+     320,
+     [
+      19,
+      37,
+      69,
+      165,
+      261
+     ]
+    ],
+    [
+     350,
+     [
+      19,
+      37,
+      69,
+      165,
+      261
+     ]
+    ],
+    [
+     380,
+     [
+      19,
+      37,
+      69,
+      165,
+      261
+     ]
+    ],
+    [
+     400,
+     [
+      19,
+      37,
+      69,
+      165,
+      229
+     ]
+    ],
+    [
+     420,
+     [
+      19,
+      37,
+      69,
+      165,
+      229
+     ]
+    ],
+    [
+     450,
+     [
+      19,
+      37,
+      69,
+      165,
+      261
+     ]
+    ],
+    [
+     480,
+     [
+      19,
+      37,
+      69,
+      165,
+      261
+     ]
+    ],
+    [
+     500,
+     [
+      19,
+      37,
+      69,
+      243,
+      261,
+      284
+     ]
+    ],
+    [
+     520,
+     [
+      19,
+      37,
+      69,
+      243,
+      261,
+      284
+     ]
+    ],
+    [
+     550,
+     [
+      19,
+      37,
+      69,
+      243,
+      261,
+      284
+     ]
+    ],
+    [
+     600,
+     [
+      19,
+      37,
+      69,
+      243,
+      261,
+      325
+     ]
+    ]
+   ],
+   "articles": [
+    {
+     "code": "560H2500B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 250, 30 kg",
+     "length": 250
+    },
+    {
+     "code": "560H2700B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 270, 30 kg",
+     "length": 270
+    },
+    {
+     "code": "560H3000B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 300, 30 kg",
+     "length": 300
+    },
+    {
+     "code": "560H3200B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 320, 30 kg",
+     "length": 320
+    },
+    {
+     "code": "560H3500B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 350, 30 kg",
+     "length": 350
+    },
+    {
+     "code": "560H3800B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 380, 30 kg",
+     "length": 380
+    },
+    {
+     "code": "560H4000B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 400, 30 kg",
+     "length": 400
+    },
+    {
+     "code": "560H4200B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 420, 30 kg",
+     "length": 420
+    },
+    {
+     "code": "560H4500B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 450, 30 kg",
+     "length": 450
+    },
+    {
+     "code": "560H4800B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 480, 30 kg",
+     "length": 480
+    },
+    {
+     "code": "560H5000B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 500, 30 kg",
+     "length": 500
+    },
+    {
+     "code": "560H5200B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 520, 30 kg",
+     "length": 520
+    },
+    {
+     "code": "560H5500B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 550, 30 kg",
+     "length": 550
+    },
+    {
+     "code": "560H6000B",
+     "text": "TANDEM plus BLUMOTION full extension, NL 600, 30 kg",
+     "length": 600
+    }
+   ],
+   "sources": [
+    {
+     "document": "Blum Catalogue and technical manual 2024/2025 (EN)",
+     "edition": "2024/2025",
+     "url": "https://publications.blum.com/2024/catalogue/en/435/",
+     "pages": "pp. 435 (560H planning), 457, 460"
+    }
+   ],
+   "note": "Inside drawer width = inside cabinet width − 42 mm, drawer length = nominal length − 10 mm, inside depth at least nominal length + 3 mm, drawer sides up to 16 mm, drawer bottom 12–15 mm up from the sides' lower edges (13 mm used). Rear holes Ø6 × 10 in the end of each drawer side, 7 mm from its outer face and 11 mm up (template T65.1000.02). Carcass screws as in the catalogue (p. 460; 19, 165, 243, 284 mm take Ø4 × 15 chipboard screws only). Their height: 37 mm above the runner's underside, which lies 27.5 mm under the drawer bottom's underside (p. 435): 9.5 mm above the drawer bottom's underside, drilled 22.5 mm above the drawer box's underside with the 13 mm recess — the same 9.5 mm Hettich prints; check the first drawer against Blum's template. Pilot Ø2.7 × 8 for Ø3.5 chipboard screws (p. 457); system screws Ø6 go into Ø5 holes. Locking devices T51.1700.04.",
+   "hole_height": 22.5,
+   "pilot": [
+    2.7,
+    8
+   ]
+  }
+ ]
+}

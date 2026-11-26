@@ -1,0 +1,39 @@
+{
+ "format": "mobilya-batch",
+ "_doldur": "Kopyala, SIPKOD ve SIPARIS_ADI'nı değiştir, ölçüleri siparişten yaz. '_' ile başlayan anahtarlar yalnız nottur. Kurallar: docs/AJAN_TARIFI.md, alanlar: docs/agent_cheatsheet.json",
+ "stop_on_error": true,
+ "steps": [
+  {"command": "project_new", "args": {"label": "SIPARIS_ADI", "code": "SIPKOD"},
+   "_not": "code: A-Z ve 0-9, en çok 8 harf; parça kimliklerinin başı olur (SIPKOD-D1-01)."},
+  {"command": "cabinet_create", "args": {"preset": "carcass", "label": "Dolap 1", "spec": {
+    "width": 800, "height": 720, "depth": 560,
+    "door_count": 2, "shelf_count": 1, "drawer_count": 0, "partition_count": 0,
+    "door_style": "slab", "frame_joint": "butt",
+    "plinth_height": 0, "material": "Suntalam", "front_material": "Suntalam", "handle_type": "bar"}},
+   "_not": "Her dolap bir cabinet_create. İç adları sırayla Cabinet, Cabinet001, Cabinet002... Yan yana dizilir."},
+  {"command": "bound_create", "args": {"label": "Raf", "spec": {
+    "layout": {"mode": "spread", "count": 1,
+               "start": {"face": {"object": "Cabinet", "role": "bottom", "side": "+z"}},
+               "end": {"face": {"object": "Cabinet", "role": "top", "side": "-z"}}},
+    "a": {"first": {"face": {"object": "Cabinet", "role": "left", "side": "+x"}},
+          "second": {"face": {"object": "Cabinet", "role": "right", "side": "-x"}}},
+    "b": {"first": {"face": {"object": "Cabinet", "role": "left", "side": "-y"}, "gap": 20},
+          "second": {"face": {"object": "Cabinet", "role": "back", "side": "-y"}}},
+    "joints": {"set": "standard"}}},
+   "_not": "İSTEĞE BAĞLI: bağlı raf istenmediyse bu adımı sil. count = raf sayısı; object = dolabın iç adı."},
+  {"command": "checks_run"},
+  {"command": "cabinet_explode", "args": {"name": "Cabinet", "settings": {"factor": 1.0}},
+   "_not": "Patlatılmış görünüm ayarı projeye kaydedilir; PDF'i export_exploded_pdf bu ayarla yazar."},
+  {"command": "export_cutlist_csv", "args": {"path": "SIPKOD_kesim_listesi.csv", "profile": "generic"}},
+  {"command": "export_banding_csv", "args": {"path": "SIPKOD_bant_listesi.csv"}},
+  {"command": "export_drilling_pdf", "args": {"path": "SIPKOD_delik_plani.pdf"}},
+  {"command": "export_hole_csv", "args": {"path": "SIPKOD_delik_listesi.csv"}},
+  {"command": "export_labels_pdf", "args": {"path": "SIPKOD_etiketler.pdf", "layout": "a4_3x8"}},
+  {"command": "export_drawing_pdf", "args": {"path": "SIPKOD_cizimler.pdf", "inside_view": true}},
+  {"command": "export_exploded_pdf", "args": {"path": "SIPKOD_patlatilmis.pdf"}},
+  {"command": "export_cnc", "args": {"folder": "SIPKOD_CNC", "formats": ["dxf", "sheet"]}},
+  {"command": "export_report_pdf", "args": {"path": "SIPKOD_uretim_raporu.pdf"}},
+  {"command": "export_json", "args": {"path": "SIPKOD_proje.json"}},
+  {"command": "project_save", "args": {"path": "SIPKOD.FCStd"}}
+ ]
+}

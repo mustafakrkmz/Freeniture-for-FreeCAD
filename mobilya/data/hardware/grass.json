@@ -1,0 +1,396 @@
+{
+ "format": "mobilya-hardware-library",
+ "version": 1,
+ "name": "Grass",
+ "note": "Values from Grass's public catalogues (Hinge Systems, Status 2024; Dynapro). The overlay rule of the Tiomos hinge is fitted to the rows of Grass's printed overlay table; check it against the table.",
+ "sources": [
+  {
+   "document": "Grass Hinge Systems catalogue EN",
+   "edition": "Status 2024",
+   "url": "https://mediacenter.grass.eu/Produktkataloge/Hinges/EN/files-2409-3/assets/common/downloads/page0012.pdf",
+   "pages": "pp. 12–13, 76–77"
+  },
+  {
+   "document": "Grass Dynapro slide system catalogue EN",
+   "edition": "Status 2026 (pages of 03.2024)",
+   "url": "https://mediacenter.grass.eu/Produktkataloge/Dynapro/EN/files-2403-3/assets/common/downloads/page0012.pdf",
+   "pages": "pp. 12–14"
+  }
+ ],
+ "hinges": [
+  {
+   "key": "grass_tiomos_110_screw",
+   "brand": "Grass",
+   "series": "Tiomos 110° soft-close, click-on screw-on",
+   "angles": [
+    110
+   ],
+   "cup_diameter": 35,
+   "cup_depth": 12.6,
+   "arms": [
+    [
+     "full",
+     15
+    ],
+    [
+     "half",
+     5.5
+    ],
+    [
+     "inset",
+     -4
+    ]
+   ],
+   "boring_range": [
+    3,
+    7
+   ],
+   "fixing": [
+    45,
+    9.5
+   ],
+   "fixing_hole": [],
+   "plate_holes": [
+    [
+     37,
+     -16
+    ],
+    [
+     37,
+     16
+    ]
+   ],
+   "plate_hole": [
+    5,
+    12
+   ],
+   "inset_back": 1.5,
+   "door_thickness": [
+    16,
+    24
+   ],
+   "articles": [
+    {
+     "code": "F028138519",
+     "text": "Tiomos 110 soft-close, crank 0, click-on screw-on",
+     "fit": "full",
+     "angle": 110
+    },
+    {
+     "code": "F028138521",
+     "text": "Tiomos 110 soft-close, crank 9.5, click-on screw-on",
+     "fit": "half",
+     "angle": 110
+    },
+    {
+     "code": "F028138522",
+     "text": "Tiomos 110 soft-close, crank 19, click-on screw-on",
+     "fit": "inset",
+     "angle": 110
+    },
+    {
+     "code": "F046138579",
+     "text": "Tiomos 110 free-swinging (with a Tipmatic pin), crank 0, screw-on",
+     "fit": "full",
+     "angle": 110,
+     "push": true
+    },
+    {
+     "code": "F046138581",
+     "text": "Tiomos 110 free-swinging (with a Tipmatic pin), crank 9.5, screw-on",
+     "fit": "half",
+     "angle": 110,
+     "push": true
+    },
+    {
+     "code": "F046138582",
+     "text": "Tiomos 110 free-swinging (with a Tipmatic pin), crank 19, screw-on",
+     "fit": "inset",
+     "angle": 110,
+     "push": true
+    }
+   ],
+   "plates": [
+    {
+     "code": "F058139761",
+     "text": "1D cross mounting plate 37/32, pre-assembled Euro screws 6.3 × 13.5, 0 mm",
+     "spacing": 0
+    },
+    {
+     "code": "F058139762",
+     "text": "1D cross mounting plate 37/32, pre-assembled Euro screws 6.3 × 13.5, 2 mm",
+     "spacing": 2
+    },
+    {
+     "code": "F058139763",
+     "text": "1D cross mounting plate 37/32, pre-assembled Euro screws 6.3 × 13.5, 3 mm",
+     "spacing": 3
+    }
+   ],
+   "sources": [
+    {
+     "document": "Grass Hinge Systems catalogue EN",
+     "edition": "Status 2024",
+     "url": "https://mediacenter.grass.eu/Produktkataloge/Hinges/EN/files-2409-3/assets/common/downloads/page0012.pdf",
+     "pages": "pp. 12–13, 76–77"
+    }
+   ],
+   "note": "Overlay = 15 / 5.5 / −4 + boring distance − plate height (crank 0 / 9.5 / 19), fitted to Grass's table; boring distance 3–7 mm; cup at least 12.6 mm deep; inset: the plate moves back by the door thickness + 1.5 mm. Plate holes Ø5 for the Euro screws; their depth is Freeniture's."
+  }
+ ],
+ "runners": [
+  {
+   "key": "grass_dynapro_40_soft",
+   "brand": "Grass",
+   "series": "Dynapro soft-close, 40 kg",
+   "mount": "under",
+   "lengths": [
+    250,
+    270,
+    300,
+    320,
+    350,
+    380,
+    400,
+    420,
+    450,
+    480,
+    500,
+    520,
+    550,
+    600
+   ],
+   "depth_extra": 3,
+   "play": 42,
+   "box_length": -10,
+   "max_side": 16,
+   "bottom_recess": 13,
+   "load": 40,
+   "articles": [
+    {
+     "code": "F130107790",
+     "text": "Dynapro soft-close 40 kg, NL 250, pair",
+     "length": 250
+    },
+    {
+     "code": "F130107793",
+     "text": "Dynapro soft-close 40 kg, NL 270, pair",
+     "length": 270
+    },
+    {
+     "code": "F130107796",
+     "text": "Dynapro soft-close 40 kg, NL 300, pair",
+     "length": 300
+    },
+    {
+     "code": "F130107799",
+     "text": "Dynapro soft-close 40 kg, NL 320, pair",
+     "length": 320
+    },
+    {
+     "code": "F130107802",
+     "text": "Dynapro soft-close 40 kg, NL 350, pair",
+     "length": 350
+    },
+    {
+     "code": "F130107805",
+     "text": "Dynapro soft-close 40 kg, NL 380, pair",
+     "length": 380
+    },
+    {
+     "code": "F130107808",
+     "text": "Dynapro soft-close 40 kg, NL 400, pair",
+     "length": 400
+    },
+    {
+     "code": "F130107811",
+     "text": "Dynapro soft-close 40 kg, NL 420, pair",
+     "length": 420
+    },
+    {
+     "code": "F130107814",
+     "text": "Dynapro soft-close 40 kg, NL 450, pair",
+     "length": 450
+    },
+    {
+     "code": "F130107817",
+     "text": "Dynapro soft-close 40 kg, NL 480, pair",
+     "length": 480
+    },
+    {
+     "code": "F130107820",
+     "text": "Dynapro soft-close 40 kg, NL 500, pair",
+     "length": 500
+    },
+    {
+     "code": "F130107823",
+     "text": "Dynapro soft-close 40 kg, NL 520, pair",
+     "length": 520
+    },
+    {
+     "code": "F130107826",
+     "text": "Dynapro soft-close 40 kg, NL 550, pair",
+     "length": 550
+    },
+    {
+     "code": "F130107829",
+     "text": "Dynapro soft-close 40 kg, NL 600, pair",
+     "length": 600
+    }
+   ],
+   "sources": [
+    {
+     "document": "Grass Movement Systems catalogue 2026.27 (EN)",
+     "edition": "2026.27",
+     "url": "https://mediacenter.grass.eu/Katalog/EN/435/",
+     "pages": "pp. 435, 461"
+    },
+    {
+     "document": "Grass Dynapro drilling template manual 71955-00 (dealer copy)",
+     "edition": "09/2010",
+     "url": "https://rocheleau.ca/Public/pdf/GAB-DYNAPRO.pdf",
+     "pages": "p. 1"
+    }
+   ],
+   "note": "Inside depth at least NL + 3 mm, drawer length NL − 10 mm, inside drawer width = inside cabinet width − 42 mm (at least 180 mm), drawer sides up to 16 mm, at least 7 mm above the drawer, drawer bottom 10–13 mm up (13 mm used). Carcass screws as in the catalogue (p. 435), 10 mm above the drawer bottom's underside (at least 38 mm above the cabinet base): drilled 23 mm above the drawer box's underside. The runner hooks into the drawer back: a Ø6 × 10 hole 7 mm from each side's inner face, 11 mm above the drawer bottom's underside (drilling template 71955-00). Screws Ø4 × 16 or Ø6.3 × 14 Euro screws in Ø5 holes (the pilot is given as Ø2.7 in the catalogue and Ø3.5 in the template: Ø3 × 10 drilled).",
+   "carcass_holes": [
+    [
+     250,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     270,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     300,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     320,
+     [
+      37,
+      69,
+      165,
+      197
+     ]
+    ],
+    [
+     350,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     380,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     400,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     420,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     450,
+     [
+      37,
+      69,
+      229,
+      261
+     ]
+    ],
+    [
+     480,
+     [
+      37,
+      69,
+      293,
+      325
+     ]
+    ],
+    [
+     500,
+     [
+      37,
+      69,
+      293,
+      325
+     ]
+    ],
+    [
+     520,
+     [
+      37,
+      69,
+      293,
+      325
+     ]
+    ],
+    [
+     550,
+     [
+      37,
+      69,
+      261,
+      325,
+      389
+     ]
+    ],
+    [
+     600,
+     [
+      37,
+      69,
+      261,
+      389,
+      421
+     ]
+    ]
+   ],
+   "hole_height": 23,
+   "rear_hole": [
+    6,
+    7,
+    11,
+    10
+   ],
+   "rear_hole_in": "back"
+  }
+ ]
+}

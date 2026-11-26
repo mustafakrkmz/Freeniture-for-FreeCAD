@@ -1,0 +1,695 @@
+{
+ "format": "mobilya-material-library",
+ "version": 1,
+ "code": "tr",
+ "name": "Turkey",
+ "note": "Board products of Turkish makers with the sheet sizes and thicknesses their own documents give (Kastamonu Entegre, AGT, Yıldız Entegre, Starwood). Prices are never shipped: enter your dealer's. Which decors have a grain is not in the documents: tick 'grain' for wood decors yourself. Vezne, SFC and Çamsan were looked for but their documents could not be read.",
+ "sources": [
+  {
+   "document": "Kastamonu Entegre Glossmax presentation / Glossmax Pro catalogue",
+   "edition": "2022",
+   "url": "https://www.kastamonuentegre.com/uploads/2022/12/glossmax-pro-katalog.pdf"
+  },
+  {
+   "document": "Kastamonu Entegre Mattplus catalogue",
+   "edition": "2022-10-10",
+   "url": "https://www.kastamonuentegre.com/uploads/2022/12/mattplus-katalog.pdf"
+  },
+  {
+   "document": "Kastamonu Entegre Evogloss Reflections catalogue",
+   "edition": "2025",
+   "url": "https://www.kastamonuentegre.com/uploads/2025/01/evogloss-reflections-1.pdf"
+  },
+  {
+   "document": "Kastamonu Entegre Evosoft catalogue",
+   "edition": "2025",
+   "url": "https://www.kastamonuentegre.com/uploads/2025/01/evosoft-tr.pdf"
+  },
+  {
+   "document": "Kastamonu Entegre Acrylic Panel presentation",
+   "edition": "2022",
+   "url": "https://www.kastamonuentegre.com/uploads/2022/12/acrylic-panel-sunum.pdf"
+  },
+  {
+   "document": "Kastamonu Entegre Compactlam Panel catalogue",
+   "edition": "2026",
+   "url": "https://www.kastamonuentegre.com/uploads/2026/02/compactlam-panel-katalog-tr-en-2026.pdf"
+  },
+  {
+   "document": "Kastamonu Entegre: 0.8 mm PVC edge banding for its decorative panels (news)",
+   "edition": "",
+   "url": "https://www.kastamonuentegre.com/en/news-and-announcements/a-complementary-product-by-kastamonu-entegre-an-aesthetic-touch-to-decorative-panels"
+  },
+  {
+   "document": "AGT MDF LAM product pages (agt.com.tr)",
+   "edition": "accessed 2026",
+   "url": "https://www.agt.com.tr/urunler/agt-levha/mdf-lam"
+  },
+  {
+   "document": "AGT decorative furniture panels (agt.com.tr)",
+   "edition": "accessed 2026",
+   "url": "https://www.agt.com.tr/urunler/agt-levha/dekoratif-mobilya-paneli/3p-panel"
+  },
+  {
+   "document": "Yıldız Entegre product pages (yildizentegre.com)",
+   "edition": "site © 2026",
+   "url": "https://www.yildizentegre.com/urunler/mdflam-suntalam"
+  },
+  {
+   "document": "Starwood product pages (starwood.com.tr; sizes printed in cm)",
+   "edition": "accessed 2026",
+   "url": "https://www.starwood.com.tr/detay.php?PageName=urunler&sayfa=yongalevha"
+  },
+  {
+   "document": "Starwood product pages (starwood.com.tr; sizes printed in cm)",
+   "edition": "accessed 2026",
+   "url": "https://www.starwood.com.tr/detay.php?PageName=urunler&sayfa=melaminlilevha"
+  },
+  {
+   "document": "Starwood product pages (starwood.com.tr; sizes printed in cm)",
+   "edition": "accessed 2026",
+   "url": "https://www.starwood.com.tr/detay.php?PageName=urunler&sayfa=mdf"
+  }
+ ],
+ "bands": [
+  0.8
+ ],
+ "sheets": [
+  {
+   "material": "Kastamonu Glossmax",
+   "thickness": 8,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "high_gloss",
+   "product": "Kastamonu Glossmax",
+   "source": "Kastamonu Entegre Glossmax presentation / Glossmax Pro catalogue"
+  },
+  {
+   "material": "Kastamonu Glossmax",
+   "thickness": 16,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "high_gloss",
+   "product": "Kastamonu Glossmax",
+   "source": "Kastamonu Entegre Glossmax presentation / Glossmax Pro catalogue"
+  },
+  {
+   "material": "Kastamonu Glossmax",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "high_gloss",
+   "product": "Kastamonu Glossmax",
+   "source": "Kastamonu Entegre Glossmax presentation / Glossmax Pro catalogue"
+  },
+  {
+   "material": "Kastamonu Glossmax Pro",
+   "thickness": 8,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "high_gloss",
+   "product": "Kastamonu Glossmax Pro",
+   "source": "Kastamonu Entegre Glossmax presentation / Glossmax Pro catalogue"
+  },
+  {
+   "material": "Kastamonu Glossmax Pro",
+   "thickness": 16,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "high_gloss",
+   "product": "Kastamonu Glossmax Pro",
+   "source": "Kastamonu Entegre Glossmax presentation / Glossmax Pro catalogue"
+  },
+  {
+   "material": "Kastamonu Glossmax Pro",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "high_gloss",
+   "product": "Kastamonu Glossmax Pro",
+   "source": "Kastamonu Entegre Glossmax presentation / Glossmax Pro catalogue"
+  },
+  {
+   "material": "Kastamonu Mattplus",
+   "thickness": 8,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "matt_lacquer",
+   "product": "Kastamonu Mattplus",
+   "source": "Kastamonu Entegre Mattplus catalogue"
+  },
+  {
+   "material": "Kastamonu Mattplus",
+   "thickness": 16,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "matt_lacquer",
+   "product": "Kastamonu Mattplus",
+   "source": "Kastamonu Entegre Mattplus catalogue"
+  },
+  {
+   "material": "Kastamonu Mattplus",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "matt_lacquer",
+   "product": "Kastamonu Mattplus",
+   "source": "Kastamonu Entegre Mattplus catalogue"
+  },
+  {
+   "material": "Kastamonu Evogloss Reflections",
+   "thickness": 8,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "foil_mdf",
+   "product": "Kastamonu Evogloss Reflections",
+   "source": "Kastamonu Entegre Evogloss Reflections catalogue"
+  },
+  {
+   "material": "Kastamonu Evogloss Reflections",
+   "thickness": 18,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "foil_mdf",
+   "product": "Kastamonu Evogloss Reflections",
+   "source": "Kastamonu Entegre Evogloss Reflections catalogue"
+  },
+  {
+   "material": "Kastamonu Evosoft",
+   "thickness": 8,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "foil_mdf",
+   "product": "Kastamonu Evosoft",
+   "source": "Kastamonu Entegre Evosoft catalogue"
+  },
+  {
+   "material": "Kastamonu Evosoft",
+   "thickness": 18,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "foil_mdf",
+   "product": "Kastamonu Evosoft",
+   "source": "Kastamonu Entegre Evosoft catalogue"
+  },
+  {
+   "material": "Kastamonu Acrylic Panel",
+   "thickness": 18,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "acrylic",
+   "product": "Kastamonu Acrylic Panel",
+   "source": "Kastamonu Entegre Acrylic Panel presentation"
+  },
+  {
+   "material": "Kastamonu Compactlam 2440×1830",
+   "thickness": 12,
+   "length": 2440,
+   "width": 1830,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "compact",
+   "product": "Kastamonu Compactlam Panel",
+   "source": "Kastamonu Entegre Compactlam Panel catalogue"
+  },
+  {
+   "material": "Kastamonu Compactlam 2440×2100",
+   "thickness": 12,
+   "length": 2440,
+   "width": 2100,
+   "grain": false,
+   "brand": "Kastamonu Entegre",
+   "kind": "compact",
+   "product": "Kastamonu Compactlam Panel",
+   "source": "Kastamonu Entegre Compactlam Panel catalogue"
+  },
+  {
+   "material": "AGT MDF Lam",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "AGT",
+   "kind": "mdf_lam",
+   "product": "AGT MDF Lam",
+   "source": "AGT MDF LAM product pages (agt.com.tr)"
+  },
+  {
+   "material": "AGT 3P Premium Pet Panel",
+   "thickness": 18,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "AGT",
+   "kind": "foil_mdf",
+   "product": "AGT 3P Premium Pet Panel",
+   "source": "AGT decorative furniture panels (agt.com.tr)"
+  },
+  {
+   "material": "AGT Supramat",
+   "thickness": 18,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "AGT",
+   "kind": "matt_lacquer",
+   "product": "AGT Supramat",
+   "source": "AGT decorative furniture panels (agt.com.tr)"
+  },
+  {
+   "material": "AGT Trendy Panel",
+   "thickness": 18,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "AGT",
+   "kind": "high_gloss",
+   "product": "AGT Trendy Panel",
+   "source": "AGT decorative furniture panels (agt.com.tr)"
+  },
+  {
+   "material": "Yıldız MDFLAM / Suntalam",
+   "thickness": 8,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Yıldız Entegre",
+   "kind": "mdf_lam",
+   "product": "Yıldız MDFLAM / Suntalam",
+   "source": "Yıldız Entegre product pages (yildizentegre.com)"
+  },
+  {
+   "material": "Yıldız MDFLAM / Suntalam",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Yıldız Entegre",
+   "kind": "mdf_lam",
+   "product": "Yıldız MDFLAM / Suntalam",
+   "source": "Yıldız Entegre product pages (yildizentegre.com)"
+  },
+  {
+   "material": "Yıldız MDFLAM / Suntalam",
+   "thickness": 25,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Yıldız Entegre",
+   "kind": "mdf_lam",
+   "product": "Yıldız MDFLAM / Suntalam",
+   "source": "Yıldız Entegre product pages (yildizentegre.com)"
+  },
+  {
+   "material": "Yıldız Lak Panel",
+   "thickness": 8,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Yıldız Entegre",
+   "kind": "high_gloss",
+   "product": "Yıldız Lak Panel",
+   "source": "Yıldız Entegre product pages (yildizentegre.com)"
+  },
+  {
+   "material": "Yıldız Lak Panel",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Yıldız Entegre",
+   "kind": "high_gloss",
+   "product": "Yıldız Lak Panel",
+   "source": "Yıldız Entegre product pages (yildizentegre.com)"
+  },
+  {
+   "material": "Yıldız Kapak Panel",
+   "thickness": 8,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "Yıldız Entegre",
+   "kind": "matt_lacquer",
+   "product": "Yıldız Kapak Panel",
+   "source": "Yıldız Entegre product pages (yildizentegre.com)"
+  },
+  {
+   "material": "Yıldız Kapak Panel",
+   "thickness": 18,
+   "length": 2800,
+   "width": 1220,
+   "grain": false,
+   "brand": "Yıldız Entegre",
+   "kind": "matt_lacquer",
+   "product": "Yıldız Kapak Panel",
+   "source": "Yıldız Entegre product pages (yildizentegre.com)"
+  },
+  {
+   "material": "Yıldız Kompakt Lam Panel 2440×1830",
+   "thickness": 12,
+   "length": 2440,
+   "width": 1830,
+   "grain": false,
+   "brand": "Yıldız Entegre",
+   "kind": "compact",
+   "product": "Yıldız Kompakt Yoğunluklu Lam Panel",
+   "source": "Yıldız Entegre product pages (yildizentegre.com)"
+  },
+  {
+   "material": "Yıldız Kompakt Lam Panel 2440×2100",
+   "thickness": 12,
+   "length": 2440,
+   "width": 2100,
+   "grain": false,
+   "brand": "Yıldız Entegre",
+   "kind": "compact",
+   "product": "Yıldız Kompakt Yoğunluklu Lam Panel",
+   "source": "Yıldız Entegre product pages (yildizentegre.com)"
+  },
+  {
+   "material": "Starwood Yonga Levha",
+   "thickness": 8,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha",
+   "thickness": 10,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha",
+   "thickness": 12,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha",
+   "thickness": 16,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha",
+   "thickness": 25,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha",
+   "thickness": 30,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha 3660×1830",
+   "thickness": 8,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha 3660×1830",
+   "thickness": 12,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha 3660×1830",
+   "thickness": 16,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha 3660×1830",
+   "thickness": 18,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha 3660×1830",
+   "thickness": 25,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Yonga Levha 3660×1830",
+   "thickness": 30,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "particleboard",
+   "product": "Starwood Yonga Levha",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga",
+   "thickness": 8,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga",
+   "thickness": 12,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga",
+   "thickness": 16,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga",
+   "thickness": 25,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga",
+   "thickness": 30,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga 3660×1830",
+   "thickness": 8,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga 3660×1830",
+   "thickness": 12,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga 3660×1830",
+   "thickness": 16,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga 3660×1830",
+   "thickness": 18,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga 3660×1830",
+   "thickness": 25,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Melaminli Yonga 3660×1830",
+   "thickness": 30,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Melaminli Yonga",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Ultralam",
+   "thickness": 18,
+   "length": 2800,
+   "width": 2100,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Ultralam",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  },
+  {
+   "material": "Starwood Ultralam 3660×1830",
+   "thickness": 18,
+   "length": 3660,
+   "width": 1830,
+   "grain": false,
+   "brand": "Starwood",
+   "kind": "melamine_particleboard",
+   "product": "Starwood Ultralam",
+   "source": "Starwood product pages (starwood.com.tr; sizes printed in cm)"
+  }
+ ]
+}
