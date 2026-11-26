@@ -655,10 +655,19 @@ The lesson **Your own template** (Lessons…) goes through it in five steps. Com
 Needs **FreeCAD 1.0 or newer** (Windows, Linux or macOS). Nothing else: no other workbench and no
 extra Python packages.
 
-- **From this folder** (testers): on Windows, double-click **`Install.cmd`**. Elsewhere run
-  `python tools/install.py` with any Python 3.10+. Both ask first, then link this folder
-  into FreeCAD's `Mod` folder; `--uninstall` removes only the link. Restart FreeCAD.
-- **Addon Manager**: once published, search for *Freeniture* in *Tools → Addon manager*.
+1. Install [FreeCAD](https://www.freecad.org), start it once and close it.
+2. Download Freeniture: on this page **Code → Download ZIP**, then unzip it into a folder you keep (for example
+   `Documents\Freeniture`). FreeCAD runs Freeniture from that folder, so do not delete or move it afterwards.
+   With git: `git clone https://github.com/mustafakrkmz/Freeniture-for-FreeCAD.git`.
+3. On Windows double-click **`Install.cmd`** in that folder (if Windows warns about an unknown publisher:
+   *More info → Run anyway*). On Linux or macOS run `python3 tools/install.py` in that folder.
+   It asks first (type **y**, then Enter), then links the folder into the `Mod` folder of your FreeCAD; FreeCAD 1.1
+   and newer keep their add-ons per version and are found by themselves (`--mod-dir` names another folder).
+4. Restart FreeCAD and pick **Freeniture** in the workbench list.
+
+To update, download the ZIP again and unzip it over the same folder (with git: `git pull`), then restart FreeCAD.
+To remove, run the same command with `--uninstall`: it removes only the link, the folder and your data stay.
+Once published, Freeniture will also be found in *Tools → Addon manager*.
 
 ### Use
 
@@ -1382,10 +1391,19 @@ dersi adım adım gösterir.
 **FreeCAD 1.0 veya yenisi** yeterlidir (Windows, Linux, macOS); başka bir çalışma ortamı (workbench) ya da
 Python paketi gerekmez.
 
-- **Bu klasörden** (deneme): Windows'ta **`Install.cmd`** dosyasına çift tıklayın. Önce sorar,
-  sonra bu klasörü FreeCAD'in `Mod` klasörüne bağlar; `--uninstall` yalnız bağlantıyı kaldırır.
-  FreeCAD'i yeniden başlatın.
-- **Eklenti Yöneticisi**: yayımlandığında *Araçlar → Eklenti yöneticisi*nde *Freeniture* aratın.
+1. [FreeCAD](https://www.freecad.org)'i kurun, bir kez açıp kapatın.
+2. Freeniture'ı indirin: bu sayfada **Code → Download ZIP**, sonra ZIP'i saklayacağınız bir klasöre açın (örneğin
+   `Belgeler\Freeniture`). FreeCAD Freeniture'ı o klasörden çalıştırır; sonradan silmeyin, taşımayın.
+   git ile: `git clone https://github.com/mustafakrkmz/Freeniture-for-FreeCAD.git`.
+3. Windows'ta o klasördeki **`Install.cmd`** dosyasına çift tıklayın (Windows "bilinmeyen yayıncı" derse: *Ek bilgi →
+   Yine de çalıştır*). Linux ve macOS'ta o klasörde `python3 tools/install.py` çalıştırın. Önce sorar (**e** yazıp
+   Enter), sonra klasörü FreeCAD'inizin `Mod` klasörüne bağlar; eklentileri sürüm sürüm tutan FreeCAD 1.1 ve yenisi
+   kendiliğinden bulunur (`--mod-dir` başka bir klasör verir).
+4. FreeCAD'i yeniden başlatın, tezgâh listesinden **Freeniture**'ı seçin.
+
+Güncellemek için ZIP'i yeniden indirip aynı klasörün üzerine açın (git ile: `git pull`), FreeCAD'i yeniden başlatın.
+Kaldırmak için aynı komutu `--uninstall` ile çalıştırın: yalnız bağlantı silinir, klasör ve verileriniz kalır.
+Yayımlandığında Freeniture *Araçlar → Eklenti yöneticisi*nde de bulunacak.
 
 ### Kullanım
 
