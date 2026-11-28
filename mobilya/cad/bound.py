@@ -59,7 +59,9 @@ CHECK = 1e-6
 
 # ---------------------------------------------------------------------------------------------- reading
 def roots(doc: Any) -> list[Any]:
-    return [obj for obj in doc.Objects if obj.isDerivedFrom("App::Part") and getattr(obj, "FurnitureKind", "") == KIND]
+    # A board of a furniture canvas (removed in November 2026, ``CanvasOwner``) stays a plain FreeCAD object.
+    return [obj for obj in doc.Objects if obj.isDerivedFrom("App::Part") and getattr(obj, "FurnitureKind", "") == KIND
+            and not getattr(obj, "CanvasOwner", "")]
 
 
 def _root(doc: Any, name: str) -> Any:
@@ -154,13 +156,10 @@ def project_of(doc: Any) -> dict[str, Any]:
                                "spec": room_model.read(room_root).to_json()}
         except (ValueError, json.JSONDecodeError):
             LOG.exception("The room could not be read for the bound parts")
-    from . import canvas, face_box
+    from . import face_box
     boxes = face_box.inspect(doc)               # stage BP5: boxes of faces
     if boxes:
         project["face_boxes"] = boxes
-    canvases = canvas.inspect(doc)              # the furniture canvas: its semantic faces
-    if canvases:
-        project["canvases"] = canvases
     for root in pieces.roots(doc):
         try:
             project["solids"].append({"name": root.Name, "label": root.Label, "placement": pieces._placement(root),
@@ -468,7 +467,7 @@ def create_bound(document_name: str, spec: dict[str, Any], label: str | None = N
 
 def new_part(doc: Any, part: BoundPart, label: str | None = None, keep_role: bool = False) -> tuple[Any, BoundPart]:
     """A new bound part's container and parameter object, inside the caller's transaction (the boards come with the
-    transaction's ``sync``). Also what the furniture canvas makes its boards with."""
+    transaction's ``sync``)."""
     root = doc.addObject("App::Part", "BoundPart")
     params = doc.addObject("App::FeaturePython", "BoundPartParameters")
     params.addProperty("App::PropertyString", "FurnitureKind", "Furniture")
@@ -578,8 +577,6 @@ def inspect(doc: Any) -> list[dict[str, Any]]:
         params = root.Parameters
         base = {"document": doc.Name, "name": root.Name, "label": root.Label, "number": numbers.get(root.Name, 0),
                 "frame": frame_of(root).to_json()}
-        if getattr(root, "CanvasOwner", ""):         # a board of a furniture canvas (cad.canvas)
-            base.update(canvas=root.CanvasOwner, canvas_key=getattr(root, "CanvasKey", ""))
         spec = specs.get(root.Name)
         if spec is None:
             result.append({**base, "error": "; ".join(getattr(params, "BoundProblems", []) or [])

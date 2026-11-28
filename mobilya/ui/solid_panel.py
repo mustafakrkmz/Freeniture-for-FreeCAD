@@ -39,7 +39,7 @@ LOG = logging.getLogger("mobilya")
 SOLID_KINDS = ("solid_create", "solid_update", "solid_delete")
 # October 2026: the furniture types by what they are for (``group_types``) and the ways board furniture is designed.
 FAMILIES = (("board", "Board furniture"), ("solid", "Solid-wood furniture"), ("room", "Kitchen"))
-BOARD_MODES = ("cabinet", "canvas", "bound")
+BOARD_MODES = ("cabinet", "bound")
 PART_KIND = "solid_part_change"     # D+: exceptions of the selected piece's parts
 PIECE_GAP = 400.0          # between automatically placed pieces
 ROOM_SETBACK = 800.0       # their back edge stands this far in front of the cabinet fronts
@@ -124,7 +124,7 @@ class SolidController(QObject):
     def group_types(self) -> None:
         """October 2026: the furniture types in two rows by what they are for (called when every page has put its
         type in). First board furniture, solid wood or the room; under board furniture the way it is designed: a
-        cabinet by its numbers, a canvas split into spaces or a bound part between faces. ``type_choice`` keeps being the one choice every page follows; it is only not shown."""
+        cabinet by its numbers or a bound part between faces. ``type_choice`` keeps being the one choice every page follows; it is only not shown."""
         texts = {data: button.text() for data, button in zip(self.type_choice._data, self.type_choice.buttons())}
         tip = self.type_choice.toolTip()
         self.type_choice.hide()
@@ -136,8 +136,8 @@ class SolidController(QObject):
         for mode in BOARD_MODES:
             if mode in texts:
                 self.method_choice.addItem(texts[mode], mode)
-        self.method_choice.setToolTip(tr("How the board furniture is designed: a cabinet by its numbers, a canvas "
-                                         "split into spaces, a bound part between faces you choose."))
+        self.method_choice.setToolTip(tr("How the board furniture is designed: a cabinet by its numbers or a bound "
+                                         "part between faces you choose."))
         for button in self.method_choice.buttons():
             button.setMinimumHeight(28)
         self._board_mode = "cabinet"
@@ -181,7 +181,7 @@ class SolidController(QObject):
         self.apply_experimental()
 
     def apply_experimental(self) -> None:
-        """November 2026: solid-wood furniture, the canvas and bound parts are experimental and hidden unless shown
+        """November 2026: solid-wood furniture and bound parts are experimental and hidden unless shown
         (⚙ › Hidden menus). The type in use keeps its button (a bound part picked in 3D still opens its page); the
         solid-wood tab shows while the project has pieces."""
         from mobilya import experimental
@@ -398,7 +398,7 @@ class SolidController(QObject):
     # ------------------------------------------------------------------ mode
     def set_mode(self, mode: str) -> None:
         """Show the cabinet or the solid-wood part of the panel."""
-        if mode not in ("cabinet", "solid", "canvas"):
+        if mode not in ("cabinet", "solid"):
             return
         self.mode = mode
         if self.type_choice.currentData() != mode:

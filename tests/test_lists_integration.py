@@ -1,6 +1,4 @@
-"""Real FreeCAD, what the lists count (October 2026): a cabinet replaced by its canvas copy (hidden) is not made twice —
-the cut list, the CNC entries and the scene see the copy only, faces bound to the cabinet still hold, and the cabinet
-counts again once shown; a box of faces (a reference) never becomes a board of a canvas copy."""
+"""Real FreeCAD, what the lists count (October 2026): a board cut to a shape in no cabinet gets its own sheet."""
 from dataclasses import asdict
 
 import pytest
@@ -25,33 +23,6 @@ def _rows(session):
     project = session.project()
     return project, analyze(project["cabinets"], session.catalog, project.get("worktops"), "LS",
                             project.get("bound")).rows
-
-
-def test_a_cabinet_replaced_by_its_canvas_copy_is_not_counted_twice(session):
-    run = session.execute
-    spec = Cabinet(width=800, door_count=0, shelf_count=1)
-    cabinet = run("cabinet_create", {"spec": asdict(spec), "label": "Dolap"})["name"]
-    _, before = _rows(session)
-    own = sum(1 for r in before if r.part_id.startswith("LS-D"))
-    assert own == len(spec.parts())
-    run("canvas_import", {"sources": [cabinet], "place": "same", "hide_source": True})
-    project, rows = _rows(session)
-    assert not any(r.part_id.startswith("LS-D") for r in rows)                  # the cabinet is out of the list …
-    assert sum(1 for r in rows if r.part_id.startswith("LS-B")) >= own - 1     # … its canvas copy is in it
-    assert [r["name"] for r in project["replaced"]] == [cabinet] and not project["cabinets"]
-    from mobilya.domain.bound.scene import scene_of
-    assert any(owner == cabinet for owner, _ in scene_of(project).boxes)      # still a face to bind to
-    import FreeCAD
-    FreeCAD.getDocument(session.document).getObject(cabinet).Visibility = True   # shown again: it counts again
-    project, rows = _rows(session)
-    assert sum(1 for r in rows if r.part_id.startswith("LS-D")) == own and not project.get("replaced")
-
-
-def test_a_box_of_faces_is_never_a_board_of_a_canvas_copy(session):
-    run = session.execute
-    box = run("face_box_create", {"size": {"width": 600, "height": 700, "depth": 400}})["name"]
-    from mobilya.cad import canvas
-    assert canvas.board_boxes(session.document, [box]) == []
 
 
 def test_a_board_cut_to_a_shape_has_its_own_drawing_sheet_with_its_real_edges(session, tmp_path):

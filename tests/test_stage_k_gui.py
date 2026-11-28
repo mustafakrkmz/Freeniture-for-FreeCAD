@@ -66,7 +66,7 @@ def add_appliance(kitchen, kind, key=None, variant=None):
 def test_room_and_appliances_is_a_third_choice_that_stays_out_of_the_way(window):
     choice = window.solid.type_choice
     # Stage BP1 adds the bound parts as the fourth choice.
-    assert [choice._data[i] for i in range(choice.count())] == ["cabinet", "solid", "room", "bound", "canvas"]
+    assert [choice._data[i] for i in range(choice.count())] == ["cabinet", "solid", "room", "bound"]
     assert choice.buttons()[2].text() == "Mutfak"
     assert window.kitchen.page.isHidden() and not window.cabinet_page.isHidden()
     kitchen = room_mode(window)

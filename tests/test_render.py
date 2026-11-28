@@ -12,7 +12,25 @@ from mobilya.domain import render as model
 from mobilya.services import render as service
 from mobilya.settings import Settings
 from tests.api_fakes import ApiCad
-from tests.test_canvas_gui import qt_app, window  # noqa: F401 - the fixtures
+
+
+@pytest.fixture(scope="module")
+def qt_app():
+    from mobilya.ui.qt import QApplication
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def window(qt_app, tmp_path):
+    from mobilya.ui.app import MobilyaApp
+    w = MobilyaApp(Settings(output_dir=tmp_path, data_dir=tmp_path / "data"), cad=ApiCad())
+    w.panel.resize(420, 900)
+    w.new_project()
+    yield w
+    w._catalog_dirty = False
+    for widget in (w.panel, w.outputs):
+        widget.close()
+        widget.deleteLater()
 
 
 def _board(name, x0, x1, y0, y1, z0, z1, kind="board", material="Suntalam", owner="C1", banded=(True, False)):

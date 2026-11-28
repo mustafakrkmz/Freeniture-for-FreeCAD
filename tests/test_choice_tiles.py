@@ -125,8 +125,6 @@ def test_the_other_panels_choices_are_tiles(app):  # noqa: F811
                 "stretcher_tenon"):
         _all_tiles(app.solid.form.choices[key])
     _all_tiles(app.solid.form.rotation_input)
-    for choice in (app.canvas.fit, app.canvas.function, app.canvas.kind):
-        _all_tiles(choice)
     from mobilya.ui.bound_click import ClickBox
     box = ClickBox()
     for choice in (box.kind, box.back_type, box.placing, box.align, box.gap_front):

@@ -1364,7 +1364,7 @@ class KitchenController(QObject):
         splitter = getattr(self.app, "tree_splitter", None)
         if splitter is not None:
             splitter.setVisible(mode != "room")
-        if mode not in ("cabinet", "solid", "room", "canvas"):
+        if mode not in ("cabinet", "solid", "room"):
             return
         self.mode = mode
         room = mode == "room"

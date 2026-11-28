@@ -59,7 +59,6 @@ from mobilya.ui.report import money, write_pdf
 from mobilya.ui.solid_panel import SolidController, success_texts as solid_success_texts
 from mobilya.ui.bound_panel import BoundController, success_texts as bound_success_texts
 from mobilya.ui.own_templates import OwnTemplatesController, success_texts as own_template_success_texts
-from mobilya.ui.canvas_panel import success_texts as canvas_success_texts
 from mobilya.ui.tasks import run_task
 from mobilya.ui.widgets import CabinetDrawing, SheetPlan
 from mobilya.ui import fields
@@ -206,7 +205,6 @@ def _success_texts() -> dict[str, str]:
         "shape_take": tr("The drawing is the board's shape now; Edit ▸ Undo brings the old one back."),
         **solid_success_texts(), **production_success_texts(), **kitchen_success_texts(), **bound_success_texts(),
         **own_template_success_texts(),         # stage BP5
-        **canvas_success_texts(),               # the furniture canvas
     }
 
 
@@ -281,8 +279,6 @@ class MobilyaApp(QObject):
         self.quote_panel = QuoteController(self)       # stage E4: labour and quote in the Cost tab
         self.kitchen = KitchenController(self)         # stage K: room, walls, openings and appliances
         self.bound = BoundController(self)             # stage BP1: bound parts (boards bound to faces)
-        from mobilya.ui.canvas_panel import CanvasController
-        self.canvas = CanvasController(self)           # the furniture canvas: design without a template
         self.solid.group_types()                       # the types in two rows: what for, then how (October 2026)
         self.own_templates = OwnTemplatesController(self)     # stage BP5: the workshop's own templates
         from mobilya.ui.reference_volume import ReferenceVolumes
@@ -663,10 +659,6 @@ class MobilyaApp(QObject):
         drawing_layout = QVBoxLayout(drawing_tab)
         self.drawing = CabinetDrawing()
         drawing_layout.addWidget(self.drawing, 1)
-        from mobilya.ui.canvas_view import CanvasView
-        self.canvas_drawing = CanvasView(editable=False)     # a canvas chosen: its front view, as on its page
-        self.canvas_drawing.hide()
-        drawing_layout.addWidget(self.canvas_drawing, 1)
         drawing_row = QHBoxLayout()
         self.draw_fronts = QCheckBox(tr("Draw doors and drawer fronts"))
         self.draw_fronts.setChecked(True)
@@ -709,7 +701,7 @@ class MobilyaApp(QObject):
         cut_layout = QVBoxLayout(cut_tab)
         cut_row = QHBoxLayout()
         self.cut_scope = NoWheelCombo()
-        self.cut_scope.addItem(tr("Selected cabinet or canvas"), "cabinet")
+        self.cut_scope.addItem(tr("Selected cabinet"), "cabinet")
         self.cut_scope.addItem(tr("Whole project"), "project")
         self.cut_scope.currentIndexChanged.connect(self._fill_cutlist)
         self.group_parts = QCheckBox(tr("Group identical parts"))
@@ -907,7 +899,7 @@ class MobilyaApp(QObject):
         self.drill_summary.setWordWrap(True)
         top.addWidget(self.drill_summary, 1)
         self.drill_scope = NoWheelCombo()
-        self.drill_scope.addItem(tr("Cabinet in the form or the chosen canvas"), "form")
+        self.drill_scope.addItem(tr("Cabinet in the form"), "form")
         self.drill_scope.addItem(tr("All cabinets of the project"), "project")
         self.drill_scope.setToolTip(tr("Which cabinets the exports include"))
         top.addWidget(fields.fit_contents(self.drill_scope))
@@ -971,32 +963,6 @@ class MobilyaApp(QObject):
         if not self.project or not self.selected:
             return None
         return next((c for c in self.project["cabinets"] if c["name"] == self.selected), None)
-
-    def focus_canvas(self) -> str | None:
-        """The canvas the outputs show as "the selected one": the canvas page's while it is open, else the chosen canvas
-        when no cabinet is selected. Its boards are bound parts: the same lists, holes and CNC data as every board.
-        None while "Send to production" makes the files of the selected cabinet."""
-        canvas = getattr(self, "canvas", None)
-        if getattr(self, "_sending", False) or canvas is None or not canvas.selected or canvas.model() is None:
-            return None
-        return canvas.selected if canvas.mode == "canvas" or self._selected_model() is None else None
-
-    def focus_changed(self) -> None:
-        """The outputs follow the furniture chosen (a cabinet or a canvas): the summary, the drawing, the cut list and
-        the holes."""
-        canvas = self.focus_canvas()
-        shown = getattr(self, "_shown_canvas", None)
-        self._shown_canvas = canvas
-        self.drawing.setVisible(canvas is None)
-        self.canvas_drawing.setVisible(canvas is not None)
-        self.canvas_drawing.set_design(self.canvas.design() if canvas else None)
-        self._update_summary()
-        self._fill_cutlist()
-        if canvas is not None:
-            self._refresh_drilling(None)
-        elif shown is not None:
-            self._form_changed()             # back to the cabinet in the form
-        self._update_empty_covers()
 
     def _others(self) -> list[dict[str, Any]]:
         return [c for c in (self.project or {}).get("cabinets", []) if c["name"] != self.selected]
@@ -1574,8 +1540,6 @@ class MobilyaApp(QObject):
             self.kitchen.controls()
         if getattr(self, "bound", None) is not None:
             self.bound.controls()
-        if getattr(self, "canvas", None) is not None:
-            self.canvas.controls()
         if getattr(self, "own_templates", None) is not None:
             self.own_templates.controls()
         if getattr(self, "reference_volumes", None) is not None:
@@ -2661,7 +2625,6 @@ class MobilyaApp(QObject):
                 path = path.with_suffix(".csv")
             self._dispatch("export_csv", {**self._context(), "path": str(path.resolve()),
                                           "scope": self.cut_scope.currentData(),
-                                          "canvas": self.focus_canvas() or "",
                                           "grouped": self.group_parts.isChecked(),
                                           "profile": self.csv_profile.currentData(),
                                           "columns": list(self.cut_columns()),
@@ -2788,7 +2751,7 @@ class MobilyaApp(QObject):
     def hosted_models(self, cabinet: str) -> list[dict[str, Any]]:
         """The bound parts placed in this cabinet (bound to its faces): parts of it."""
         return [m for m in (self.project or {}).get("bound", []) or []
-                if "error" not in m and m.get("host") == cabinet and not m.get("canvas")]
+                if "error" not in m and m.get("host") == cabinet]
 
     def hosted_parts(self, cabinet: str) -> tuple:
         """The boards of the bound parts placed in this cabinet, as parts in its frame (for its drawing)."""
@@ -2796,9 +2759,9 @@ class MobilyaApp(QObject):
         return tuple(part for model in self.hosted_models(cabinet) for part in boards_of(model).parts())
 
     def hosts(self, name: str) -> str:
-        """The cabinet a bound part is placed in ("" for one on a wall, a canvas, another bound part …)."""
+        """The cabinet a bound part is placed in ("" for one on a wall, another bound part …)."""
         model = next((m for m in (self.project or {}).get("bound", []) or [] if m.get("name") == name), None)
-        if model is None or model.get("canvas") or "error" in model:
+        if model is None or "error" in model:
             return ""
         host = model.get("host", "")
         return host if any(c["name"] == host for c in (self.project or {}).get("cabinets", [])) else ""
@@ -2807,7 +2770,7 @@ class MobilyaApp(QObject):
         """A board of a bound part placed in a cabinet was clicked: that cabinet, with this board's own page — the
         bound part page opens only on request (its place and joints)."""
         if self._busy or not self.hosts(name):
-            return False                    # (a canvas's board belongs to its canvas)
+            return False
         model = next(m for m in self.project["bound"] if m.get("name") == name)
         choice = self.solid.type_choice
         if choice.currentData() != "cabinet":
@@ -2819,7 +2782,7 @@ class MobilyaApp(QObject):
         return True
 
     def _loose_boards(self) -> tuple:
-        """The bound and canvas boards placed in no cabinet (a sheet each at the end of the project's drawing)."""
+        """The bound boards placed in no cabinet (a sheet each at the end of the project's drawing)."""
         if self.drawing_scope.currentData() != "project":
             return ()
         from mobilya.services.bound import rows as bound_rows
@@ -2846,14 +2809,6 @@ class MobilyaApp(QObject):
 
     # ------------------------------------------------------------------ drilling
     def _refresh_drilling(self, spec: Cabinet | None, error: str = "", elevation: float = 0.0) -> None:
-        canvas = self.focus_canvas() if self.drill_scope.currentData() == "form" else None
-        if canvas is not None:                  # the canvas's boards together: every board once, with its holes
-            from mobilya.services.canvas import drilling as canvas_drilling
-            plan = canvas_drilling(self.project, canvas)
-            if plan is not None:
-                self.show_drilling(plan, self.canvas.model().get("label") or canvas, tr("joints of the canvas"))
-                return
-            spec, error = None, tr("The canvas has no boards yet: give its boundary panels or split it.")
         if spec is None:
             self._drill_plan = None
             self.drill_parts.clear()
@@ -2949,9 +2904,6 @@ class MobilyaApp(QObject):
             from mobilya.services.bound_joints import drilled as bound_drilled       # stage BP3: drilled bound boards
             return entries + bound_drilled([m for m in self.bound.parts() if "error" not in m], self.project_code())
         from mobilya.services.bound_joints import drilled as bound_drilled
-        canvas = self.focus_canvas()
-        if canvas is not None:                  # the chosen canvas: its drilled boards
-            return bound_drilled([m for m in self.bound.parts() if "error" not in m], self.project_code(), canvas)
         spec = self._spec()
         entries = [DrilledCabinet.of(self._label(), spec, self.position_inputs["z"].value(), self.form_unit_id(),
                                      self._joint_extra(spec))]
@@ -3066,8 +3018,7 @@ class MobilyaApp(QObject):
 
         project_scope = self.drill_scope.currentData() == "project"
         rows = list(self.analysis.rows) if project_scope and self.analysis else None
-        boards = self.bound.face_jobs(None if project_scope else self.focus_canvas()) \
-            if project_scope or self.focus_canvas() else []      # stage BP1: the bound boards' outlines
+        boards = self.bound.face_jobs() if project_scope else []      # stage BP1: the bound boards' outlines
 
         def action(entries):
             result = export_cnc(entries, folder.resolve(), self.machine_profile, formats, worktops, self.catalog,
@@ -3285,7 +3236,7 @@ class MobilyaApp(QObject):
         keys = set(items) if items is not None else send_production.remembered(self)
         folder = Path(base or self.settings.output_dir) / send_production.folder_name(self, scope, model)
         folder.mkdir(parents=True, exist_ok=True)
-        self._sending = True                    # the cabinet's files, even with a canvas page open
+        self._sending = True
         self._collected = []                    # what went wrong, said once at the end (no window per file)
         try:
             send_production.send(self, folder, keys, scope, model)
@@ -3655,6 +3606,8 @@ class MobilyaApp(QObject):
                              "and press 'Apply changes'."), False)
         for problem in (self.project or {}).get("errors", []):
             self._message(f"{problem['label']}: {problem['error']}", False)
+        if kind == "open":
+            self._retired_notice()
         if kind != "refresh":
             self._message(_success_texts()[kind].format(path=result.get("path") or ""), True)
         model = self._selected_model()
@@ -3669,7 +3622,15 @@ class MobilyaApp(QObject):
         self.production.on_result(result)
         self.kitchen.on_result(result)
         self.bound.on_result(result)
-        self.canvas.on_result(result)
+
+    def _retired_notice(self) -> None:
+        """November 2026: what an older file still holds of a feature taken out of the program (``cad.cabinets.
+        RETIRED_KINDS``): those objects stay in the file as plain FreeCAD objects; said once, when the file opens."""
+        old = (self.project or {}).get("retired") or {}
+        if old.get("canvas"):
+            self._message(tr("This file holds {count} furniture canvas(es) made with an older Freeniture. The canvas "
+                             "was taken out of the program; they stay in the file as plain FreeCAD objects.",
+                             count=old["canvas"]), False)
 
     def _refresh_project_label(self) -> None:
         if self.project:
@@ -3726,16 +3687,6 @@ class MobilyaApp(QObject):
         if solid is not None and solid.mode == "solid":
             self.summary.setText(tr("Solid-wood furniture · {count} pieces in the project", count=len(solid.pieces())))
             return
-        canvas = self.focus_canvas()
-        if canvas is not None:
-            from mobilya.services.canvas import own_parts
-            design = self.canvas.design()
-            boards = sum(len(m.get("copies", ())) for m in own_parts(self.project or {}, canvas).values())
-            self.summary.setText(tr("Canvas {name} · {width} × {height} × {depth} mm · {count} boards",
-                                    name=self.canvas.model().get("label") or canvas, width=i18n.number(design.width),
-                                    height=i18n.number(design.height), depth=i18n.number(design.depth),
-                                    count=boards))
-            return
         model = self._selected_model()
         if model is None:
             count = len((self.project or {}).get("cabinets", []))
@@ -3781,7 +3732,7 @@ class MobilyaApp(QObject):
         solids = any("error" not in m for m in project.get("solids", []) or [])
         bound = any("error" not in m for m in project.get("bound", []) or [])
         have = {"cabinet": cabinets, "board": cabinets or bound, "solid": solids, "any": cabinets or bound or solids,
-                "drawn": cabinets or self.focus_canvas() is not None}      # a canvas is drawn and drilled too
+                "drawn": cabinets}
         for cover, needs in getattr(self, "_covers", []):
             cover.set_empty(not have[needs])
 
@@ -3814,16 +3765,12 @@ class MobilyaApp(QObject):
             self.bound.refresh()
         if getattr(self, "hosted_page", None) is not None:
             self.hosted_page.refresh()
-        if getattr(self, "canvas", None) is not None and self.canvas.mode == "canvas":
-            self.canvas.refresh()
         if getattr(self, "exploded", None) is not None:
             self.exploded.refresh()
         if getattr(self, "assembly", None) is not None:
             self.assembly.refresh()
         if getattr(self, "sheets", None) is not None:
             self.sheets.refresh()
-        if getattr(self, "canvas", None) is not None:
-            self.focus_changed()
         self._update_empty_covers()
 
     def _cut_rows(self) -> list[CutlistRow]:
@@ -3834,10 +3781,6 @@ class MobilyaApp(QObject):
         if self.cut_scope.currentData() == "project":
             rows = list(self.analysis.rows) if self.analysis else []
             models = (self.project or {}).get("cabinets", [])
-        elif self.focus_canvas() is not None:      # a canvas: its own boards, numbered as in the whole project
-            from mobilya.services.bound import rows as bound_rows
-            bound = [m for m in (self.project or {}).get("bound", []) or [] if "error" not in m]
-            rows, models = bound_rows(bound, self.project_code(), self.focus_canvas()), []
         else:
             model = self._selected_model()
             rows = from_model(model, self.unit_id(model["name"])) + self.hosted_rows(model) if model else []
@@ -4039,9 +3982,6 @@ class MobilyaApp(QObject):
         page = getattr(self, "part_page", None)
         if page is not None and self.part_page_open():
             page.show_status(text, success)          # "This part" shows a refusal where the button was pressed
-        canvas = getattr(self, "canvas", None)
-        if canvas is not None and canvas.mode == "canvas":
-            canvas.show_status(text, success)         # the canvas page shows what its change did
         label = getattr(self, "message_label", None)
         if label is not None:
             from html import escape

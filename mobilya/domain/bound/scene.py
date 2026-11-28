@@ -34,7 +34,7 @@ INNER, OUTER = "inner face", "outer face"
 class Owner:
     """An object whose parts can be referenced: a cabinet, the room, a solid-wood piece or a bound part."""
     name: str
-    kind: str                      # "cabinet" | "room" | "solid" | "bound" | "box" | "canvas"
+    kind: str                      # "cabinet" | "room" | "solid" | "bound" | "box"
     label: str
     frame: Frame
     origin: tuple[Lin, Lin, Lin]   # the frame's origin in the world, with its native expressions
@@ -420,10 +420,7 @@ def scene_of(project: dict[str, Any] | None, without: Iterable[str] = ()) -> Sce
     project = project or {}
     scene = Scene()
     skip = set(without)
-    # A source a canvas copy replaced is out of the lists, not out of the room: faces bound to it still hold.
-    hidden = [r["model"] for r in project.get("replaced", ()) or () if isinstance(r.get("model"), dict)]
-    cabinets = [m for m in list(project.get("cabinets", ())) + [m for m in hidden if "parameters" in m]
-                if m.get("name") not in skip]
+    cabinets = [m for m in project.get("cabinets", ()) if m.get("name") not in skip]
     units = cabinet_codes([m.get("name", "") for m in cabinets], fixed_numbers(cabinets))
     for model in cabinets:
         _cabinet(scene, model, units)
@@ -436,13 +433,7 @@ def scene_of(project: dict[str, Any] | None, without: Iterable[str] = ()) -> Sce
     for model in project.get("face_boxes", ()) or ():       # stage BP5: boxes of faces (own templates)
         if model.get("name") not in skip:
             face_box(scene, model)
-    for model in project.get("canvases", ()) or ():          # the furniture canvas: its semantic faces
-        if model.get("name") not in skip:
-            from mobilya.domain.canvas.faces import boxes as canvas_boxes
-            owner, found = canvas_boxes(model)
-            if owner is not None:
-                scene.add(owner, found)
-    for model in list(project.get("bound", ()) or ()) + [m for m in hidden if "spec" in m]:
+    for model in project.get("bound", ()) or ():
         if model.get("name") not in skip and "error" not in model:
             _bound(scene, model, {model.get("name", ""): model.get("unit", "")})
     return scene

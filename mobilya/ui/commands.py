@@ -58,17 +58,6 @@ def _with_app(method: str):
     return run
 
 
-def _edit_in_canvas() -> None:
-    """A canvas copy of the selected cabinet or model, after a preview (the model is not changed)."""
-    from mobilya import experimental
-    app = workbench.app()
-    app.commit_typing()
-    if not experimental.enabled():          # November 2026: the canvas is an experimental feature
-        app._message(experimental_refusal(), False)
-        return
-    app.canvas.edit_selection()
-
-
 DRILL = "Mobilya_DrillHoles"
 
 
@@ -429,8 +418,6 @@ COMMANDS = [
              "hole_templates", _with_app("open_hole_templates"), None),
     _Command("Mobilya_Connectors", "Connectors…", "Your own carcass connectors, described by the holes one piece "
              "needs and drawn as you write them", "hole_templates", _with_app("open_connectors"), None),
-    _Command("Mobilya_EditInCanvas", "Edit in canvas", "Make an editable canvas copy of the selected cabinet (or the "
-             "boards of a model), after a preview; the model itself is not changed", "edit_canvas", _edit_in_canvas),
     _Command("Mobilya_EdgeBands", "Edge bands…", "Your edge bands with colour and price per metre, and putting "
              "them on the edges of parts", "edge_band", _with_app("open_edge_bands"), None),
     _Command("Mobilya_Materials", "Material management…", "Every material and thickness of the product: change them "
@@ -465,7 +452,7 @@ MENUS = [
     (("Project",), ["Mobilya_NewProject", "Mobilya_OpenProject", "Separator", "Mobilya_Save", "Mobilya_SaveAs"]),
     (("Design",), ["Mobilya_AddCabinet", "Mobilya_Apply", "Mobilya_Duplicate", "Mobilya_Delete", "Mobilya_Bends",
                    "Separator", "Mobilya_Materials", "Mobilya_EdgeBands", "Mobilya_Stock", "Separator",
-                   "Mobilya_SaveTemplate", "Mobilya_OwnTemplates", "Mobilya_EditInCanvas"]),
+                   "Mobilya_SaveTemplate", "Mobilya_OwnTemplates"]),
     (("Holes and connectors",), ["Mobilya_Joints", "Mobilya_HoleTemplates", "Mobilya_Connectors",
                                  "Mobilya_ProductionRules", "Separator", "Mobilya_DrillHoles"]),
     (("View",), ["Mobilya_3DView", "Separator", "Mobilya_XRay", "Mobilya_SmartXRay", "Mobilya_SelectThrough",
@@ -482,7 +469,7 @@ TOOLBARS = [
                     "Mobilya_Cabinets"]),
     ("Design", ["Mobilya_AddCabinet", "Mobilya_Apply", "Mobilya_Duplicate", "Mobilya_Delete", "Mobilya_Bends",
                 "Separator", "Mobilya_Materials", "Mobilya_EdgeBands", "Mobilya_Stock", "Separator",
-                "Mobilya_DrillHoles", "Mobilya_EditInCanvas", "Mobilya_SaveTemplate"]),
+                "Mobilya_DrillHoles", "Mobilya_SaveTemplate"]),
     ("View", ["Mobilya_3DView", "Mobilya_XRay", "Mobilya_SmartXRay", "Mobilya_SelectThrough", "Mobilya_OpenClose",
               "Separator", "Mobilya_CabinetSize", "Mobilya_Tape"]),
     ("Outputs", ["Mobilya_Outputs", "Mobilya_SendToProduction"]),

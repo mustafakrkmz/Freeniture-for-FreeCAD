@@ -58,11 +58,6 @@ def session(cad, settings):
                                           "objects": ["Cabinet"]})
     session.execute("face_box_create", {"size": {"width": 900, "height": 2000, "depth": 550},
                                         "placement": {"x": 6000, "y": 0, "z": 0, "rotation": 0}})
-    session.execute("canvas_create", {"size": {"width": 1800, "height": 600, "depth": 450},     # the canvas
-                                      "panels": ["left", "right"], "placement": {"x": 9000, "y": 0, "z": 0,
-                                                                                 "rotation": 0}})
-    session.execute("canvas_split", {"name": "Canvas", "space": "S1", "axis": "x", "rule": "from_low", "value": 600,
-                                     "kind": "shared"})
     cad.transactions.clear()
     return session
 
@@ -176,41 +171,11 @@ def examples(session, tmp_path) -> dict:
         "joint_set_list": {},
         "joint_set_save": {"set": {"key": "atolye", "name": "Atölye", "shelf": "minifix",
                                    "partition": {"kind": "dowel", "spacing": 128}}},
-        "canvas_create": {"size": {"width": 1200, "height": 720, "depth": 560}, "panels": ["left", "right"]},
-        "canvas_delete": {"name": "Canvas"},
-        "canvas_describe": {"name": "Canvas"},
-        "canvas_divider": {"name": "Canvas", "divider": "D1", "kind": "reference"},
-        "canvas_function": {"name": "Canvas", "space": "S3", "function": "shelves", "shelves": 2},
-        "canvas_fronts": {"name": "Canvas", "fit": "inset", "gap": 2, "handle": "knob"},
-        "canvas_top": {"name": "Canvas", "top": [[0, 400], [1800, 600]]},                  # canvas phase 4
-        "canvas_plinth": {"name": "Canvas", "plinth": 0},
-        "canvas_grow": {"name": "Canvas", "space": "S3", "side": "right", "size": 400},          # the arms
-        "canvas_remove": {"name": "Canvas", "space": "S3"},
-        "canvas_align": {"name": "Canvas", "board": "S7:bottom", "to": "D4", "join": True},   # joined boards
-        "canvas_separate": {"name": "Canvas", "board": "S7:bottom"},
-        "canvas_duplicate": {"name": "Canvas"},
-        "canvas_import": {"sources": [cabinet]},                       # no bottom panel here
-        "canvas_template_list": {},
-        "canvas_template_save": {"name": "Canvas", "template": "Atölye dolabı"},
-        "canvas_template_create": {"template": "wardrobe", "size": {"width": 2400}},
-        "canvas_template_delete": {"template": "atolye_dolabi"},
-        "canvas_merge": {"name": "Canvas", "divider": "D1"},
-        "canvas_move": {"name": "Canvas", "divider": "D1", "value": 700},
-        "canvas_push": {"name": "Canvas", "item": "right", "by": 300},
         "render_options": {},
         "materials_list": {},
         "material_save": {"material": {"type": "Suntalam", "colour": "Sonoma Meşe", "hex": "#c9a77c", "grain": True}},
         "part_material": {"name": cabinet, "part": "sağ dikme", "material": "meşe rengi suntalam"},
         "render_image": {"light": "studio", "camera": "front", "quality": "draft"},
-        "canvas_space_size": {"name": "Canvas", "space": "S2", "width": 500},
-        "canvas_cover": {"name": "Canvas", "spaces": ["S2", "S3"], "fronts": 2},
-        "canvas_uncover": {"name": "Canvas", "space": "S2"},
-        "canvas_outer": {"name": "Canvas", "side": "back", "thickness": 8},
-        "canvas_resize": {"name": "Canvas", "size": {"width": 2000}},
-        "canvas_split": {"name": "Canvas", "space": "S2", "axis": "z", "kind": "shared"},
-        "canvas_split_equal": {"name": "Canvas", "space": "S3", "axis": "x", "count": 2, "kind": "shared"},
-        "canvas_edge": {"name": "Canvas", "space": "S3", "side": "top"},
-        "canvas_space": {"name": "Canvas", "space": "S3", "depth": 300, "min_width": 400},
         "operation_template_delete": {"template": "Arka kanal"},
         "operation_template_list": {},
         "operation_template_save": {"template": "Lamba", "operations": "rabbet face=A edge=S1 width=10 depth=9"},
@@ -426,9 +391,6 @@ def test_every_dry_run_leaves_the_model_and_the_disk_alone(session, cad, tmp_pat
             continue
         if name == "room_create":
             args = {"shape": "l"}
-        if name in ("canvas_remove", "canvas_align", "canvas_separate", "canvas_uncover"):
-            continue                    # an arm, boards to join: the fixture has none (tests/test_canvas_arms.py,
-            #                             tests/test_canvas_joins.py)
         answer = session.run(name, args, dry_run=True)
         assert answer["ok"], (name, answer)
         assert answer["dry_run"] is True
@@ -520,10 +482,9 @@ def test_describe_and_checks(session):
     assert [c["unit_id"] for c in described["cabinets"]] == ["T1-D1", "T1-D2"]
     assert described["solids"][0]["unit_id"] == "T1-S1"
     assert described["cabinets"][0]["parts"][0]["part_id"] == "T1-D1-01"
-    # BP1: a bound shelf; the canvas's two sides and its shared panel are bound parts too (B2–B4)
-    assert described["next_ids"] == {"cabinet": "T1-D3", "solid": "T1-S2", "bound": "T1-B5"}
-    assert [(b["unit_id"], b["copies"][0]["id"]) for b in described["bound_parts"]] == [
-        (f"T1-B{n}", f"T1-B{n}-01") for n in range(1, 5)]
+    # BP1: a bound shelf
+    assert described["next_ids"] == {"cabinet": "T1-D3", "solid": "T1-S2", "bound": "T1-B2"}
+    assert [(b["unit_id"], b["copies"][0]["id"]) for b in described["bound_parts"]] == [("T1-B1", "T1-B1-01")]
     with_checks = session.execute("project_describe", {"checks": True})
     assert with_checks["checks"]["count"] == session.execute("checks_run")["count"]
     checks = session.execute("checks_run")

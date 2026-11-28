@@ -10,7 +10,6 @@ from . import bound, fittings, holes, room, worktops
 
 FITTING_KINDS = {"bar": "handle", "knob": "handle", "profile": "handle", "latch": "latch", "leg": "leg",
                  "leveller": "leg", "glass": "glass", "appliance": "appliance"}
-FRONT_KEY = re.compile(r":(door|drawer)\d+$")      # a canvas front (not a drawer box's board)
 TOLERANCE = 0.2                                    # mm: how closely a curved surface is cut into triangles
 
 
@@ -61,8 +60,8 @@ def _finish(obj: Any) -> str:
 
 
 def render_parts(document_name: str) -> dict[str, Any]:
-    """{"parts": every shown part (cabinets with their handles, legs, glass and appliances; worktops; bound parts and
-    canvas boards; solid-wood pieces; the room's walls), "view": the 3D view's camera or None}."""
+    """{"parts": every shown part (cabinets with their handles, legs, glass and appliances; worktops; bound parts;
+    solid-wood pieces; the room's walls), "view": the 3D view's camera or None}."""
     from .solid import pieces
     doc = document(document_name)
     found: list[dict[str, Any] | None] = []
@@ -91,9 +90,8 @@ def render_parts(document_name: str) -> dict[str, Any]:
     for obj in bound.export_objects(doc):
         if _shown(obj):
             owner = next((p for p in obj.InList if getattr(p, "FurnitureKind", "") == bound.KIND), None)
-            key = getattr(owner, "CanvasKey", "") if owner is not None else ""
-            found.append(_part(obj, "front" if FRONT_KEY.search(key) else "board", getattr(obj, "PanelMaterial", ""),
-                               owner.Name if owner is not None else "", key))
+            found.append(_part(obj, "board", getattr(obj, "PanelMaterial", ""),
+                               owner.Name if owner is not None else "", ""))
     for obj in pieces.export_objects(doc):
         if _shown(obj):
             found.append(_part(obj, "solid", getattr(obj, "WoodSpecies", ""), "solid",

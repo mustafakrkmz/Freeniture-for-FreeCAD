@@ -330,34 +330,6 @@ class LocalCad:
         from . import face_box
         return face_box.delete_face_box(document, name)
 
-    # --- the furniture canvas
-    @_guard
-    def board_boxes(self, document: str, names: list[str]) -> list[dict[str, Any]]:
-        from . import canvas
-        return canvas.board_boxes(document, names)
-
-    @_guard
-    def set_visible(self, document: str, names: list[str], visible: bool, replaced_by: str = "") -> None:
-        from . import canvas
-        canvas.set_visible(document, names, visible, replaced_by)
-
-    @_guard
-    def create_canvas(self, document: str, design: Any, label: str | None = None,
-                      placement: dict[str, float] | None = None, attach: dict[str, str] | None = None,
-                      like: str = "") -> dict[str, str]:
-        from . import canvas
-        return canvas.create_canvas(document, design, label, placement, attach, like)
-
-    @_guard
-    def change_canvas(self, document: str, name: str, design: Any, shift: float | None = None) -> dict[str, Any]:
-        from . import canvas
-        return canvas.change_canvas(document, name, design, shift)
-
-    @_guard
-    def delete_canvas(self, document: str, name: str) -> str:
-        from . import canvas
-        return canvas.delete_canvas(document, name)
-
     @_guard
     def scratch_document(self, source: str | None = None, path: Path | None = None) -> str:
         """Quality round (M2): a hidden throw-away copy for a check-only batch (see ``project.scratch_document``)."""

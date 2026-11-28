@@ -8,7 +8,6 @@ from . import catalogue, project, cabinets, solids, kitchen, checks, exports, pa
 from . import bound_joints  # noqa: F401  (stage BP3: joints of the bound parts)
 from . import own_templates  # noqa: F401  (stage BP5: the workshop's own templates, boxes of faces)
 from . import operations  # noqa: F401  (October 2026: grooves, rabbets and holes on single parts, their templates)
-from . import canvas  # noqa: F401  (the furniture canvas: design without a template)
 from . import assistant  # noqa: F401  (November 2026: one spoken sentence, one command)
 from . import render  # noqa: F401  (November 2026: a photo-like image of the design, by Blender)
 from . import materials  # noqa: F401  (November 2026: materials by type and colour, by what is said)

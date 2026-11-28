@@ -36,7 +36,6 @@ BOUND_KINDS = api_panel.BOUND_KINDS
 KINDS |= BOUND_KINDS
 # Stage BP5: an own template made again (a new project when none is open), a box of faces added.
 KINDS |= api_panel.TEMPLATE_KINDS
-KINDS |= api_panel.CANVAS_KINDS        # the furniture canvas
 KINDS |= {"explode", "sheets"}    # the exploded view settings (one Undo step), the project's drawing sheets
 KINDS |= {"assembly_note"}       # November 2026: the user's note on a page of the assembly guide
 KINDS |= {"shape_sketch", "shape_take"}     # November 2026: a board's shape drawn in the Sketcher, and taken back
@@ -66,8 +65,7 @@ def run_task(kind: str, payload: dict[str, Any], cad: Any) -> dict[str, Any]:
                                                  "rebuild", "marks", "solid_part_change",
                                                  "face_box_create", "face_box_update", "face_box_adopt", "explode", "sheets",
                                                  "shape_sketch", "shape_take",
-                                                 "rules_project"} | BOUND_KINDS \
-        | api_panel.CANVAS_KINDS
+                                                 "rules_project"} | BOUND_KINDS
     if kind in needs_document and not document:
         raise FurnitureError(tr("Open or create a project first."))
     if kind == "new_project":
@@ -115,10 +113,6 @@ def run_task(kind: str, payload: dict[str, Any], cad: Any) -> dict[str, Any]:
             if project.get("bound"):                     # stage BP1
                 from mobilya.services.bound import rows as bound_rows
                 rows += bound_rows([m for m in project["bound"] if "error" not in m], code)
-        elif payload.get("canvas"):                      # a canvas: its own boards, numbered as in the project
-            from mobilya.services.bound import rows as bound_rows
-            rows = bound_rows([m for m in project.get("bound", []) or [] if "error" not in m], code,
-                              payload["canvas"])
         elif model is not None:
             rows = from_model(model, unit_ids(project["cabinets"], code).get(model["name"], ""))
             if project.get("bound"):                     # the bound parts placed in this cabinet

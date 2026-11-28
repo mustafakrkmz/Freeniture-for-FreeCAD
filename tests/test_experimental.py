@@ -36,14 +36,14 @@ def test_hidden_features_leave_the_menus_the_lessons_and_the_assistant(hidden):
     from mobilya.ui import commands
     from mobilya.ui.lesson_box import shown_lessons
     names = [name for _, group in commands.shown_menus() + commands.shown_toolbars() for name in group]
-    assert "Mobilya_EditInCanvas" not in names and "Mobilya_AddCabinet" in names
+    assert "Mobilya_AddCabinet" in names
     for _, group in commands.shown_menus() + commands.shown_toolbars():
         assert group[0] != "Separator" and group[-1] != "Separator"
         assert all(not (a == b == "Separator") for a, b in zip(group, group[1:]))
     keys = {lesson.key for lesson in shown_lessons()}
     assert keys.isdisjoint(experimental.LESSONS) and "first_cabinet" in keys
     assert len(shown_lessons()) == len(lessons.lessons()) - len(experimental.LESSONS)
-    for name in ("solid_create", "canvas_split", "bound_create", "face_box_create"):
+    for name in ("solid_create", "bound_create", "face_box_create"):
         assert experimental.command_hidden(name)
     assert not experimental.command_hidden("cabinet_create")
     experimental.set_enabled(True)
@@ -63,7 +63,7 @@ def test_the_panel_offers_cabinets_and_the_kitchen_until_the_features_are_shown(
     center.experimental.setChecked(True)
     assert experimental.enabled()
     assert _shown(solid.family_choice) == {"board", "solid", "room"}
-    assert _shown(solid.method_choice) == {"cabinet", "canvas", "bound"} and not solid.method_choice.isHidden()
+    assert _shown(solid.method_choice) == {"cabinet", "bound"} and not solid.method_choice.isHidden()
     assert window.tabs.isTabVisible(window.tabs.indexOf(solid.tab))
     center.experimental.setChecked(False)
     assert not experimental.enabled() and solid.method_choice.isHidden()
@@ -75,15 +75,6 @@ def test_a_type_in_use_keeps_its_button_while_hidden(window):
     assert "bound" in _shown(solid.method_choice) and not solid.method_choice.isHidden()
     solid.type_choice.setCurrentIndex(solid.type_choice.findData("cabinet"))
     assert solid.method_choice.isHidden()
-
-
-def test_the_canvas_command_is_refused_while_hidden(window, monkeypatch):
-    from mobilya.ui import commands, workbench
-    monkeypatch.setattr(workbench, "app", lambda: window)
-    called = []
-    monkeypatch.setattr(window.canvas, "edit_selection", lambda: called.append(True))
-    commands._edit_in_canvas()
-    assert not called and "⚙" in window.log.toPlainText()
 
 
 def test_the_assistant_is_refused_the_hidden_commands(window):

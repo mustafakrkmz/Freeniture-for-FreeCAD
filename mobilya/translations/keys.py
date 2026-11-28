@@ -54,11 +54,6 @@ def table_keys() -> set[str]:
     from mobilya.ui import operations_box
     keys |= {label for label, *_ in operations_box.FIELDS.values()}
     keys |= set(operations_box.SIZE_LABELS.values())
-    from mobilya.ui import canvas_panel
-    keys |= set(canvas_panel.SIDE_WORDS.values())                       # the furniture canvas
-    keys |= {title for _, title in canvas_panel.GROUPS.values()} | set(canvas_panel.PANEL_WORDS.values())
-    keys |= set(canvas_panel.SIZE_LABELS.values()) | {w for words in canvas_panel.SIZE_CHOICES.values() for w in words}
-    keys |= set(canvas_panel.FURNITURE_SIDES.values())
     from mobilya.domain import render as render_model           # the render: looks, lights, cameras, qualities
     from mobilya.ui import render_panel
     keys |= {look.name for look in render_model.LOOKS.values()} | set(render_model.LIGHT_WORDS.values())
@@ -74,17 +69,8 @@ def table_keys() -> set[str]:
     keys |= set(carton.STYLE_NAMES.values())
     from mobilya.services import cutlist                        # November 2026: the cut list's own columns
     keys |= {column.title for column in cutlist.COLUMNS} | {column.tip for column in cutlist.COLUMNS if column.tip}
-    from mobilya.domain.canvas import importer as canvas_importer, junctions as canvas_junctions
-    keys |= set(canvas_importer.NOT_CARRIED.values()) | set(canvas_importer.SKIPPED_GROUPS.values())
-    keys |= set(canvas_junctions.SIDE_WORDS.values())
     from mobilya.ui import bound_click
     keys |= set(bound_click.STEP_NAMES)
-    from mobilya.cad import canvas as cad_canvas
-    keys |= set(cad_canvas.TRANSACTIONS)
-    from mobilya.domain.canvas import fronts as canvas_fronts
-    keys |= set(canvas_fronts.DOOR_WORDS.values()) | set(canvas_fronts.SIDE_WORDS.values())
-    from mobilya.services import canvas_templates
-    keys |= {name for name, _ in canvas_templates.SHIPPED.values()}
     keys |= set(cabinet.BASE_NAMES.values()) | set(cabinet.OVERLAY_NAMES.values()) | set(cabinet.HANDLE_NAMES.values())
     keys |= set(cabinet.FRAME_PART_NAMES.values()) | set(cabinet.GAP_DRAWER_PARTS.values())
     keys |= set(cabinet.SPACE_DRAWER_PARTS.values())                 # November 2026: drawers in split spaces

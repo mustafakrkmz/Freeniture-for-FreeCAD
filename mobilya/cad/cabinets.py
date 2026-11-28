@@ -55,13 +55,12 @@ TRANSACTIONS = ("Create cabinet", "Resize cabinet", "Delete cabinet", "Move cabi
 
 def history_names() -> tuple[str, ...]:
     """Every transaction Freeniture opens: cabinets, kitchens, the room, solid-wood pieces and TechDraw pages."""
-    from . import bound, canvas, face_box, kitchen, own_templates, room, techdraw
+    from . import bound, face_box, kitchen, own_templates, room, techdraw
     from .solid import pieces
     return tuple(dict.fromkeys(TRANSACTIONS + exploded.TRANSACTIONS + kitchen.TRANSACTIONS + room.TRANSACTIONS
                                + pieces.TRANSACTIONS
                                + techdraw.TRANSACTIONS + bound.TRANSACTIONS
-                               + face_box.TRANSACTIONS + own_templates.TRANSACTIONS     # stage BP5
-                               + canvas.TRANSACTIONS))
+                               + face_box.TRANSACTIONS + own_templates.TRANSACTIONS))     # stage BP5
 
 
 def _is_ours(label: str) -> bool:
@@ -630,21 +629,13 @@ def inspect_project(document_name: str) -> dict[str, Any]:
                "sheets": str(meta.get("MobilyaDrawingSheets", "")),       # services.sheets.META_KEY (November 2026)
                "assembly_notes": str(meta.get("MobilyaAssemblyNotes", "")),   # services.assembly_notes.META_KEY
                "next_numbers": numbering.next_numbers(doc)}        # E+: what the next cabinet/piece gets
-    from . import canvas, face_box
-    gone = canvas.replaced(doc)                   # hidden sources of a canvas copy: the copy is what is made
-    if gone:
-        project["replaced"] = [{"name": m["name"], "label": m.get("label", m["name"]), "by": gone[m["name"]],
-                                "kind": kind, "model": m}
-                               for kind, key in (("cabinet", "cabinets"), ("bound", "bound"))
-                               for m in project[key] if m.get("name") in gone]
-        project["cabinets"] = [m for m in project["cabinets"] if m.get("name") not in gone]
-        project["bound"] = [m for m in project["bound"] if m.get("name") not in gone]
+    from . import face_box
     boxes = face_box.inspect(doc)                 # stage BP5: boxes of faces (only documents that have some)
     if boxes:
         project["face_boxes"] = boxes
-    canvases = canvas.inspect(doc)                # the furniture canvas (only documents that have one)
-    if canvases:
-        project["canvases"] = canvases
+    old = retired(doc)
+    if old:
+        project["retired"] = old
     from mobilya.services.bound_joints import attach, has_joints, plan_project
     if has_joints(project):
         # Stage BP3: the joints of the bound parts, planned as every output reads them (holes in the cabinets too),
@@ -654,14 +645,22 @@ def inspect_project(document_name: str) -> dict[str, Any]:
         except (RuntimeError, ValueError, KeyError, TypeError) as exc:
             LOG.exception("The joints of the bound parts could not be planned")
             errors.append({"name": "BoundJoints", "label": tr("Bound parts"), "error": str(exc)})
-    if canvases:
-        from mobilya.services.canvas import attach_fronts
-        try:                                      # the canvas's doors and drawers: hinges, runners, handles
-            attach_fronts(project)
-        except (ValueError, KeyError, TypeError) as exc:
-            LOG.exception("The fronts of the canvases could not be planned")
-            errors.append({"name": "CanvasFronts", "label": tr("Canvas"), "error": str(exc)})
     return project
+
+
+# November 2026: features taken out of the program, by the FurnitureKind of their objects. An older file keeps those
+# objects as plain FreeCAD objects (shown, saved, never changed by Freeniture); the panel says so once when it opens.
+RETIRED_KINDS = {"canvas": "furniture canvas"}
+
+
+def retired(doc: Any) -> dict[str, int]:
+    """How many objects of each retired feature the document still holds (its top objects only)."""
+    found: dict[str, int] = {}
+    for obj in doc.Objects:
+        kind = getattr(obj, "FurnitureKind", "")
+        if kind in RETIRED_KINDS:
+            found[kind] = found.get(kind, 0) + 1
+    return found
 
 
 def list_cabinets() -> list[dict[str, str]]:

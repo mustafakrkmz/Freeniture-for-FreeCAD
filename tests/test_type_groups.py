@@ -37,14 +37,14 @@ def test_the_types_in_two_rows_and_the_board_furniture_keeps_its_way(window):
     solid = window.solid
     families, methods = solid.family_choice, solid.method_choice
     assert [families._data[i] for i in range(families.count())] == ["board", "solid", "room"]
-    assert [methods._data[i] for i in range(methods.count())] == ["cabinet", "canvas", "bound"]
+    assert [methods._data[i] for i in range(methods.count())] == ["cabinet", "bound"]
     assert solid.type_choice.isHidden() and not methods.isHidden()
-    methods.buttons()[1].click()                                         # Canvas
-    assert solid.type_choice.currentData() == "canvas"
+    methods.buttons()[1].click()                                         # Bound part
+    assert solid.type_choice.currentData() == "bound"
     families.buttons()[1].click()                                        # Solid wood: no board ways
     assert solid.type_choice.currentData() == "solid" and methods.isHidden()
     families.buttons()[0].click()                                        # back to the way used last
-    assert solid.type_choice.currentData() == "canvas" and not methods.isHidden()
+    assert solid.type_choice.currentData() == "bound" and not methods.isHidden()
     solid.type_choice.setCurrentIndex(solid.type_choice.findData("room"))   # a lesson or a page sets it
     assert families.currentData() == "room" and methods.isHidden()
 

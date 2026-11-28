@@ -25,15 +25,6 @@ KINDS = {"create": "cabinet_create", "update": "cabinet_update", "delete": "cabi
          "rules_project": "rules_project",
          "shape_sketch": "part_shape_sketch", "shape_take": "part_shape_take"}    # November 2026: a board's shape
 BOUND_KINDS = {"bound_create", "bound_update", "bound_delete", "bound_rebuild"}
-# The furniture canvas: the page's arguments as they are (the command checks them against the project).
-CANVAS_KINDS = {"canvas_create", "canvas_split", "canvas_split_equal", "canvas_merge", "canvas_move", "canvas_divider",
-                "canvas_outer", "canvas_edge", "canvas_space", "canvas_function", "canvas_resize", "canvas_delete",
-                "canvas_fronts", "canvas_top", "canvas_plinth", "canvas_template_create", "canvas_template_save",
-                "model_undo", "model_redo",            # the canvas page: Ctrl+Z / Ctrl+Y on the drawing
-                "canvas_grow", "canvas_remove", "canvas_import",
-                "canvas_align", "canvas_separate", "canvas_duplicate", "canvas_push",
-                "canvas_space_size", "canvas_cover", "canvas_uncover"}
-KINDS.update({kind: kind for kind in CANVAS_KINDS})
 TEMPLATE_KINDS = {"own_template_create", "face_box_create", "face_box_update", "face_box_adopt", "rules_project"}
 
 
@@ -86,7 +77,7 @@ def _args(kind: str, payload: dict[str, Any], selected: str | None) -> dict[str,
     if kind == "kitchen_create":
         return _given({"room": payload.get("room"), "units": payload["units"], "label": payload.get("label"),
                        "title": payload.get("title")})
-    if kind in TEMPLATE_KINDS or kind in CANVAS_KINDS:      # stage BP5, the canvas: the arguments as they are
+    if kind in TEMPLATE_KINDS:          # stage BP5: the arguments as they are
         return dict(payload.get("args") or {})
     return {}
 
@@ -96,7 +87,7 @@ def run(kind: str, payload: dict[str, Any], cad: Any, document: str | None, sele
     """Run one panel change; returns (document, selected cabinet, solid-wood piece) as ``run_task`` keeps them
     (stage BP1: for the bound part kinds the third value is the bound part)."""
     settings = None
-    if payload.get("data_dir"):             # the panel's own user data (canvas templates): the app's settings
+    if payload.get("data_dir"):             # the panel's own user data: the app's settings
         from dataclasses import replace
         from pathlib import Path
         from mobilya.settings import Settings

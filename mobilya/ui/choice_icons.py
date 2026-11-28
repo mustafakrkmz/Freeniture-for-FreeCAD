@@ -109,8 +109,6 @@ SHORT = {
 ("plane_align", "above"): "align|Beyond", ("plane_align", "centre"): "align|Centred",
 ("plane_align", "below"): "align|Before",
 ("bound_end", "face"): "bound end|To a face", ("bound_end", "size"): "Fixed size",
-("canvas_function", "doors"): "function|Doors", ("canvas_function", "drawers"): "function|Drawers",
-("line_kind", "reference"): "line|Reference", ("line_kind", "shared"): "Shared panel",
 ("grain", "length"): "grain|Along", ("grain", "width"): "grain|Across", ("grain", "none"): "grain|None",
 ("pack_method", "single"): "pack|One box", ("pack_method", "count"): "pack|So many boxes",
 ("pack_method", "limits"): "pack|Within limits", ("pack_method", "weight"): "pack|By weight",
@@ -1238,7 +1236,7 @@ def _through(kind: str) -> Callable[[QPainter], None]:
     return draw
 
 
-# ---------------------------------------------------------------------------------------------- bound parts, canvas
+# ---------------------------------------------------------------------------------------------- bound parts
 def _space(p: QPainter) -> QRectF:
     """An open space of a carcass from the front."""
     _box(p, QRectF(8, 2, 36, 34), WOOD, WOOD_EDGE, 1.2)
@@ -1320,20 +1318,6 @@ def _bound_end(kind: str) -> Callable[[QPainter], None]:
             p.drawLine(QPointF(9, 26), QPointF(31, 26))
             for x in (9, 31):
                 p.drawLine(QPointF(x, 23.5), QPointF(x, 28.5))
-    return draw
-
-
-def _line_kind(kind: str) -> Callable[[QPainter], None]:
-    """A line drawn through the canvas: only a reference, or one panel the spaces on both sides share."""
-    def draw(p: QPainter) -> None:
-        _box(p, QRectF(6, 3, 40, 32), PALE, WOOD_EDGE, 1.2)
-        if kind == "reference":
-            p.setPen(_pen(ACCENT, 1.4, True))
-            p.drawLine(QPointF(26, 3), QPointF(26, 35))
-        else:
-            _box(p, QRectF(24.5, 3, 3.5, 32), WOOD, WOOD_EDGE, 1.0)
-            for x in (15, 37):
-                _dot(p, x, 19, 1.8, ORANGE)
     return draw
 
 
@@ -1674,8 +1658,6 @@ DRAWINGS: dict[tuple[str, Any], Callable[[QPainter], None]] = {
     **{("placing", kind): _placing(kind) for kind in ("spread", "face", "repeat")},
     **{("plane_align", where): _plane_align(where) for where in ("above", "centre", "below")},
     **{("bound_end", kind): _bound_end(kind) for kind in ("face", "size")},
-    ("canvas_function", "doors"): _hinged("left"), ("canvas_function", "drawers"): _drawers("auto"),
-    **{("line_kind", kind): _line_kind(kind) for kind in ("reference", "shared")},
     **{("room_shape", shape): _room(shape) for shape in ("single", "l", "u", "galley", "closed")},
     **{("appliance_place", where): _appliance_place(where) for where in ("base", "tall", "wall", "slot", "worktop")},
     **{("room_door_hinge", side): _room_door(side, "in") for side in ("left", "right")},

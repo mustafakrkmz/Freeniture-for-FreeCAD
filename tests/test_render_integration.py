@@ -1,4 +1,4 @@
-"""Real FreeCAD, the render: a base unit and a canvas read from the document as the render's parts (fronts, handles,
+"""Real FreeCAD, the render: a base unit read from the document as the render's parts (fronts, handles,
 boards with their grain and bands), then rendered by Blender — a draft in the studio and three views at once in the
 evening — when a Blender is found on this computer."""
 import pytest
@@ -16,8 +16,6 @@ def session(cad, tmp_path):
     session.execute("project_new", {"label": "Render", "code": "RN"})
     session.execute("cabinet_create", {"preset": "kitchen_base", "label": "Alt 1",
                                        "spec": {"front_material": "MDF Lake", "material": "Suntalam Ceviz"}})
-    session.execute("canvas_create", {"size": {"width": 900, "height": 600, "depth": 400}, "panels": ["left", "right",
-                                      "bottom", "top"], "placement": {"x": 1200, "y": 0, "z": 0, "rotation": 0}})
     return session
 
 
@@ -29,8 +27,6 @@ def test_the_scene_is_read_from_the_document(session):
     assert fronts and all(p.axes and p.material == "MDF Lake" for p in fronts)
     carcass = [p for p in parts if p.kind == "board" and p.material == "Suntalam Ceviz"]
     assert carcass and any(p.banded[0] for p in carcass)                  # the front edges are banded
-    canvas = [p for p in parts if p.owner and p.owner.startswith("Canvas") or p.vertices and p.box()[0] >= 1199]
-    assert canvas                                                          # the canvas's boards too
     assert view is None or "direction" in view
 
 

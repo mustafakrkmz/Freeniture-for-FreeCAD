@@ -32,17 +32,12 @@ class ApiCad(MemoryCad):
                        sheets=doc.get("sheets", ""), assembly_notes=doc.get("assembly_notes", ""))
         if doc.get("face_boxes"):                    # stage BP5
             project["face_boxes"] = [dict(box) for box in doc["face_boxes"].values()]
-        if doc.get("canvases"):                      # the furniture canvas
-            project["canvases"] = self._canvas_models(document)
         if "bound" in doc:                           # stage BP1
             project["bound"] = self.inspect_bound(document)
             project["next_numbers"] = {"B": doc.get("next_bound", 1)}
             from mobilya.services.bound_joints import attach, has_joints, plan_project
             if has_joints(project):                  # stage BP3: planned like cad.cabinets.inspect_project
                 attach(project, plan_project({**self._base(document), "bound": project["bound"]}))
-            if project.get("canvases"):              # phase 3: the canvas's fronts, as cad.cabinets
-                from mobilya.services.canvas import attach_fronts
-                attach_fronts(project)
         return project
 
     # --- stage BP1: bound parts, solved by the same pure-Python solver as the CAD layer
@@ -52,121 +47,7 @@ class ApiCad(MemoryCad):
         project["room"] = self.inspect_room(document)
         if self._doc(document).get("face_boxes"):    # stage BP5
             project["face_boxes"] = [dict(box) for box in self._doc(document)["face_boxes"].values()]
-        if self._doc(document).get("canvases"):      # the furniture canvas
-            project["canvases"] = self._canvas_models(document)
         return project
-
-    # --- the furniture canvas: the same plan (services.canvas) as cad.canvas, its parts as bound parts
-    def _canvas_models(self, document: str) -> list[dict[str, Any]]:
-        from mobilya.domain.canvas.design import Design
-        from mobilya.services import canvas as service
-        models = {}
-        for name, item in self._doc(document).get("canvases", {}).items():
-            design = Design.from_json(item["design"])
-            placement = item["placement"]
-            attach = item.get("attach")
-            if attach and attach["to"] in models:        # phase 4: placed by the canvas it is attached to (one way)
-                placement = service.attached_placement(models[attach["to"]], attach["side"], design.width)
-            models[name] = {**service.model(name, item["label"], placement, f"{name}Parameters", design),
-                            "number": item["number"], **({"attached_to": f"{attach['to']}:{attach['side']}"}
-                                                         if attach else {})}
-        return list(models.values())
-
-    def _bound_name(self, doc: dict) -> tuple[str, int]:
-        number = doc.get("next_bound", 1)
-        doc["next_bound"] = number + 1
-        doc["bound_names"] = doc.get("bound_names", 0) + 1
-        return ("BoundPart" if doc["bound_names"] == 1 else f"BoundPart{doc['bound_names'] - 1:03d}"), number
-
-    def _canvas_parts(self, document: str, name: str, like: str = "") -> None:
-        from dataclasses import replace
-        from mobilya.domain.bound.solver import Memory
-        from mobilya.domain.canvas.design import Design
-        from mobilya.services import canvas as service
-        doc = self._doc(document)
-        item = doc["canvases"][name]
-        store = doc.setdefault("bound", {})
-        names = {entry["canvas_key"]: n for n, entry in store.items() if entry.get("canvas") == name}
-        design = Design.from_json(item["design"])
-        for old, new in service.rekeyed(design, name, item["label"], set(names)).items():
-            store[names[old]]["canvas_key"] = new
-            names[new] = names.pop(old)
-        existing = {key: store[n]["spec"] for key, n in names.items()}
-        sources = {e["canvas_key"]: e["spec"] for e in store.values() if like and e.get("canvas") == like}
-        for action, key, part in service.plan(design, name, item["label"], existing, sources):
-            if action == "create":
-                bound_name, number = self._bound_name(doc)
-                store[bound_name] = {"spec": replace(part, role=f"bound_{number}"), "label": part.label,
-                                     "number": number, "memory": Memory(), "canvas": name, "canvas_key": key}
-            elif action == "change":
-                store[names[key]]["spec"] = part
-            else:
-                del store[names[key]]
-
-    def _canvas_check(self, document: str, name: str, label: str, placement: dict, design) -> None:
-        from mobilya.services import canvas as service
-        try:
-            service.check(self.inspect_project(document), name, label, placement, f"{name}Parameters", design)
-        except ValueError as exc:
-            raise FurnitureError(str(exc)) from exc
-
-    def create_canvas(self, document: str, design: Any, label: str | None = None,
-                      placement: dict | None = None, attach: dict | None = None, like: str = "") -> dict:
-        from mobilya.domain.canvas.design import Design
-        doc = self._doc(document)
-        design = design if isinstance(design, Design) else Design.from_json(design)
-        canvases = doc.setdefault("canvases", {})
-        number = len(canvases) + 1
-        name = "Canvas" if number == 1 else f"Canvas{number - 1:03d}"
-        label = label or f"Tuval {number}"
-        placement = placement or {"x": 0, "y": 0, "z": 0, "rotation": 0}
-        self._canvas_check(document, name, label, placement, design)
-        canvases[name] = {"design": design.text(), "label": label, "placement": dict(placement), "number": number}
-        if attach:
-            canvases[name]["attach"] = dict(attach)
-        self._canvas_parts(document, name, like)
-        self.transactions.append("Create canvas")
-        return {"document": document, "name": name}
-
-    def board_boxes(self, document: str, names: list[str]) -> list[dict]:
-        """The boards of named fake solids (``documents[doc]["solids_boxes"]``: name -> [box dicts])."""
-        known = self._doc(document).get("solids_boxes", {})
-        return [box for name in names for box in known.get(name, [])]
-
-    def set_visible(self, document: str, names: list[str], visible: bool, replaced_by: str = "") -> None:
-        hidden = self._doc(document).setdefault("hidden", set())
-        for name in names:
-            (hidden.discard if visible else hidden.add)(name)
-
-    def change_canvas(self, document: str, name: str, design: Any, shift: float | None = None) -> dict:
-        from mobilya.domain.canvas.design import Design
-        item = self._doc(document)["canvases"][name]
-        design = design if isinstance(design, Design) else Design.from_json(design)
-        old = Design.from_json(item["design"])
-        if design == old:
-            return {"document": document, "name": name, "changed": False}
-        from mobilya.services.canvas import placed
-        placement = placed(item["placement"], old, design, shift)
-        self._canvas_check(document, name, item["label"], placement, design)
-        item["design"] = design.text()
-        item["placement"] = {**item["placement"], **placement}
-        self._canvas_parts(document, name)
-        self.transactions.append("Change canvas")
-        return {"document": document, "name": name, "changed": True}
-
-    def delete_canvas(self, document: str, name: str) -> str:
-        doc = self._doc(document)
-        placed = {m["name"]: m["placement"] for m in self._canvas_models(document)}
-        del doc["canvases"][name]
-        for other_name, other in doc["canvases"].items():   # attached ones keep their last place
-            if (other.get("attach") or {}).get("to") == name:
-                other.pop("attach")
-                other["placement"] = dict(placed[other_name])
-        store = doc.get("bound", {})
-        for bound_name in [n for n, entry in store.items() if entry.get("canvas") == name]:
-            del store[bound_name]
-        self.transactions.append("Delete canvas")
-        return name
 
     def _bound_check(self, document: str, part, name: str | None = None, previous=None) -> None:
         from mobilya.domain.bound.scene import scene_of
@@ -269,9 +150,7 @@ class ApiCad(MemoryCad):
                            "memory": item["memory"].to_json(),
                            "frame": item.get("frame", {}), "axes": item.get("axes", {}), "faces": item.get("faces", {}),
                            "copies": item.get("copies", []), "copy_count": len(item.get("copies", [])),
-                           "stale": False,
-                           **({"canvas": item["canvas"], "canvas_key": item["canvas_key"]} if item.get("canvas")
-                              else {})})
+                           "stale": False})
         return result
 
     # --- the exploded view

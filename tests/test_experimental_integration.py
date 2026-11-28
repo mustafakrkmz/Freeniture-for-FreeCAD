@@ -22,7 +22,6 @@ def test_hidden_menus_in_the_panel_and_the_preference(gui):
         settle(0.2)
         family = {d for d, b in zip(solid.family_choice._data, solid.family_choice.buttons()) if not b.isHidden()}
         assert family == {"board", "room"} and solid.method_choice.isHidden()
-        assert "Mobilya_EditInCanvas" not in [n for _, group in commands.shown_toolbars() for n in group]
     finally:
         experimental.set_enabled(True)
         solid.apply_experimental()
