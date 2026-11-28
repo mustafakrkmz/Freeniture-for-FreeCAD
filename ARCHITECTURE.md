@@ -48,10 +48,18 @@ the binding FreeCAD already loaded (PySide2/Qt5 in FreeCAD 1.0, PySide6/Qt6 in n
   Y=0, fronts at Y<0), Z height, all in mm; positive finite numbers only. Each part carries a role
   (stable identity), display name, group, thickness axis, edge banding and grain. Blocking errors
   are raised in `Cabinet.__post_init__`; `PARAMETERS` maps the fields to native FreeCAD properties.
+  The option lists, limits, part roles, exception keys and `PARAMETERS` live in `cabinet_options.py`; `cabinet.py`
+  imports every one of them back, so `from mobilya.domain.cabinet import …` keeps working.
 - `expressions.py`: part sizes and positions are FreeCAD expressions over the parameter names.
   Python evaluates the same text through an AST whitelist, so the model and the lists cannot
   disagree. Topology numbers (counts, drawer block position) are written as constants.
-- `drilling.py`: one drilling model for every hole (role, purpose, face, origin, direction,
+- `drilling/` (a package, one module per topic; every name is importable from `mobilya.domain.drilling`):
+  `common.py` fitting sizes, `Hole`/`Groove`/`DrillingPlan`, faces and the hole builder; `carcass_joints.py`;
+  `hinge_holes.py`; `shelf_holes.py`; `drawer_holes.py`; `handle_holes.py` (and push latches); `leg_holes.py`;
+  `panel_screws.py` (fillers, end panels, ducts, back grooves); `sliding_doors.py`; `collisions.py`; `plan.py`
+  (`drilling_plan` builds, checks and caches the whole plan). A topic module imports only `common` and the topics
+  before it, never `plan`.
+  One drilling model for every hole (role, purpose, face, origin, direction,
   diameter, depth, through, countersink, joint id), on the 32 mm system with the 37 mm line (each shelf's pins on a
   32 mm pitch around it; the rows of different shelves and the hinge plates are not one continuous grid).
   Quality round (October 2026): `_hinge_boards` takes every board against the upright from the carcass front to the
@@ -569,7 +577,7 @@ Rules first, then exceptions keyed by the part's stable role.
   `door_leaves()` returns the chosen leaves, `rule_leaves()` the rule's. `shelf_fixed(role)` and
   `handle_choice(role)` answer per part; `blocked_exceptions()` collects the reasons. Parts, leaf choices and the
   role table are cached per (immutable) cabinet and language like before.
-- `domain/drilling.py` reads only those: fixed shelves are rails, pin groups take the pin shelves, `door_handle` /
+- `domain/drilling` reads only those: fixed shelves are rails, pin groups take the pin shelves, `door_handle` /
   `face_handle` place each handle by the rule plus its offset (an offset that leaves the front is blocked, the
   handle stays at the rule; the door rule depends on the elevation, so `handle_problems(cabinet, elevation)` reports
   it), and `DrillingPlan.elevation` carries the elevation to the notes.
@@ -693,7 +701,7 @@ Clicking a part opens "This part" (Bu parça) with the actions of its kind.
   Runners: `slide_clearance` and `drawer_slide_length_resolved` follow the system; concealed runners build the box
   walls on the runners and the bottom between the four walls `bottom_recess` up; refusals with the system's name
   (`_check_runner`), the hinge angle may be one of the system's (Blum 105°).
-- `domain/drilling.py`: `hinge_geometry(cabinet)` (cached) gives cup, edge distance, fixing and plate holes —
+- `domain/drilling`: `hinge_geometry(cabinet)` (cached) gives cup, edge distance, fixing and plate holes —
   `_hinges` drills them (`hinge_fixing` holes), `_hinge_system_issues` reports overlay, door thickness and missing
   articles; `_runner_patterns` gives carcass/partition/drawer screw positions (generic, side-mounted with the
   catalogue's pattern or Freeniture's behind the setback, concealed only with a sourced height), `slide_rear` holes.
@@ -914,7 +922,7 @@ A joint rule per face of a bound part, holes in both boards.
   is jointed to the referenced face it meets (from the solver's memory planes: same plane, facing, within the joint's
   play; reaching into it for a groove); the rule comes from the face, all faces, or the set by `placing_of` (shelf,
   partition, back; a room face takes the set's wall rule; the set never drills a back panel). The kinds build holes
-  the way `drilling.py` does (cam housing on the hidden face 34 mm in, channel, bolt and the dowel beside it; dowels;
+  the way `drilling` does (cam housing on the hidden face 34 mm in, channel, bolt and the dowel beside it; dowels;
   confirmat through the other board, refused when a scene box covers the screw heads; pins in the other board's 32 mm
   rows — a cabinet upright's own rows — with adjustment holes kept inside the free zone; grooves; wall fixings as
   counts only). The other board's holes are made in host axes and mapped into its own frame. Every proposal is checked
@@ -924,7 +932,7 @@ A joint rule per face of a bound part, holes in both boards.
   (owner, role), `FaceJoint`s (state made / none / free / unused / refused with the reason), counts → `items`
   (HardwareItems with the cabinets' keys), `messages`, `signature`; `refusal(before, after, key)` for a part being
   made or changed.
-- `domain/drilling.py`: `drilling_plan(cabinet, elevation, extra=())` — the raw plan is cached once (`_raw_plan`) and
+- `domain/drilling`: `drilling_plan(cabinet, elevation, extra=())` — the raw plan is cached once (`_raw_plan`) and
   checked with the extras first (an adjustment pin yields to them, a shelf pin moves a pitch); `extra=()` is exactly
   the old plan. `checked_plan`, `hole_data`/`hole_from_data`, `model_extra`/`model_plan` (an inspected cabinet with
   `joint_holes`/`joint_grooves`). `joint_positions(kind, length, end, spacing)`.
