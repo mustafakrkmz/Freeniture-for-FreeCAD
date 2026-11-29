@@ -7839,5 +7839,22 @@
  "A drawer filling this space.": "Bu boşluğu dolduran bir çekmece.",
  "A door closing this space.": "Bu boşluğu kapatan bir kapak.",
  "This space is inside the cabinet, so the panel first offers the cabinet's own parts. For this lesson choose 'Bound part' above them.": "Bu boşluk dolabın içinde; panel önce dolabın kendi parçalarını önerir. Bu derste onların üstündeki 'Bağlı parça'yı seçin.",
- "Shelves, uprights, drawers and doors inside a cabinet are best made as its own parts; a bound part is for what the cabinet cannot do itself: a niche, the space between two cabinets, a sloped ceiling.": "Dolabın içindeki raf, dikme, çekmece ve kapak en iyi dolabın kendi parçası olarak yapılır; bağlı parça dolabın kendisinin yapamadığı işler içindir: bir niş, iki dolabın arası, eğik bir tavan."
+ "Shelves, uprights, drawers and doors inside a cabinet are best made as its own parts; a bound part is for what the cabinet cannot do itself: a niche, the space between two cabinets, a sloped ceiling.": "Dolabın içindeki raf, dikme, çekmece ve kapak en iyi dolabın kendi parçası olarak yapılır; bağlı parça dolabın kendisinin yapamadığı işler içindir: bir niş, iki dolabın arası, eğik bir tavan.",
+ "place|From below": "Alttan",
+ "place|From above": "Üstten",
+ "place|From the left": "Soldan",
+ "place|From the right": "Sağdan",
+ "place|From the front": "Önden",
+ "place|From the back": "Arkadan",
+ "Move it {step} mm towards its placing face": "Dayandığı yüze doğru {step} mm taşı",
+ "Move it {step} mm away from its placing face": "Dayandığı yüzden {step} mm uzaklaştır",
+ "Equal gaps": "Eşit aralıklı",
+ "The boards share the space with equal gaps; they follow it when the cabinet changes. Moving one board turns it off.": "Levhalar boşluğu eşit aralıklarla paylaşır; dolap değişince onu izler. Bir levhayı taşımak bunu kapatır.",
+ "One board less": "Bir levha eksik",
+ "One board more": "Bir levha fazla",
+ "Equal gaps of {gap} mm. ▼▲ move a board {step} mm, or type its distance and press Enter.": "Aralıklar eşit: {gap} mm. ▼▲ bir levhayı {step} mm taşır; ya da uzaklığını yazıp Enter'a basın.",
+ "▼▲ move a board {step} mm, or type its distance and press Enter.": "▼▲ bir levhayı {step} mm taşır; ya da uzaklığını yazıp Enter'a basın.",
+ "The place of this board cannot be changed here: use 'Edit its place and joints…'.": "Bu levhanın yeri burada değiştirilemiyor: 'Yerini ve birleşimlerini düzenle…' düğmesini kullanın.",
+ "A board cannot stand behind its placing face.": "Levha dayandığı yüzün arkasına geçemez.",
+ "At most {limit} mm: the board would run past the face opposite.": "En çok {limit} mm: levha karşıdaki yüzü geçer."
 }

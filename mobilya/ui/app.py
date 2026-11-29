@@ -1515,6 +1515,8 @@ class MobilyaApp(QObject):
         self.exceptions_box.set_enabled(ready)
         self.native_box.set_enabled(ready)
         self.part_page.set_enabled(ready)
+        if getattr(self, "hosted_page", None) is not None:      # November 2026: its place buttons (drawn while busy)
+            self.hosted_page.set_enabled(ready)
         self.part_hint.setVisible(self.selected is not None)
         self.choose_part_button.setEnabled(idle and self.selected is not None)
         offline_ready = valid or bool(self.project and self.project["cabinets"])
