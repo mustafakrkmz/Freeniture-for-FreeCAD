@@ -16,7 +16,6 @@ from pathlib import Path
 import math
 from typing import Any
 
-from mobilya.domain.cabinet import Cabinet
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services import sheets as SH
@@ -405,18 +404,22 @@ class SheetsController:
     def _models(self) -> list[dict[str, Any]]:
         return [m for m in (self.app.project or {}).get("cabinets", []) if "error" not in m]
 
+    def _units(self) -> list[tuple[str, str]]:
+        """(name, label) of what a view can draw: every cabinet (with the bound boards placed in it) and every group
+        of bound parts placed in no cabinet (November 2026)."""
+        from mobilya.services.drawn_units import units
+        found, _, _ = units(self.app.project)
+        return [(name, unit.label) for name, unit in found.items()]
+
     def sheets(self) -> SH.Sheets:
         return SH.Sheets.read((self.app.project or {}).get("sheets", ""))
 
     def _cabinets(self) -> tuple[dict, dict]:
-        cabinets, models = {}, {}
-        for model in self._models():
-            try:
-                cabinets[model["name"]] = Cabinet.of(model["parameters"])
-                models[model["name"]] = model
-            except (TypeError, ValueError):
-                continue
-        return cabinets, models
+        """{name: what a view draws} (``drawn_units``: a cabinet with its bound boards, bound boards alone) and the
+        inspected cabinets by name."""
+        from mobilya.services.drawn_units import units
+        found, models, _ = units(self.app.project)
+        return found, models
 
     def _materials(self) -> list:
         return list(getattr(self.app.catalog, "board_materials", []) or [])
@@ -449,8 +452,8 @@ class SheetsController:
         current = self.cabinet.currentData()
         self.cabinet.blockSignals(True)
         self.cabinet.clear()
-        for model in self._models():
-            self.cabinet.addItem(model.get("label", model["name"]), model["name"])
+        for name, label in self._units():
+            self.cabinet.addItem(label, name)
         chosen = self.app.selected if self.cabinet.findData(self.app.selected) >= 0 else current
         self.cabinet.setCurrentIndex(max(0, self.cabinet.findData(chosen)))
         self.cabinet.blockSignals(False)
@@ -1057,7 +1060,7 @@ class SheetsController:
             return False
         self.selected = view_id
         self._show()
-        label = next((m.get("label", m["name"]) for m in self._models() if m["name"] == view.cabinet), view.cabinet)
+        label = dict(self._units()).get(view.cabinet, view.cabinet)
         dialog = ViewDialog(view, label, self.tab)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return False

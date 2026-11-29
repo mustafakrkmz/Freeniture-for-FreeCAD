@@ -359,11 +359,15 @@ def picture(sheet: Sheet, view: View, cabinets: dict, materials: Iterable = (), 
         model = (models or {}).get(view.cabinet)
         plan = None
         elevation = 0.0
-        if model:                                       # with its bound parts' joints
-            from mobilya.domain.drilling import model_plan
-            plan = model_plan(model, cabinet)
-            elevation = float((model.get("placement") or {}).get("z", 0.0))
-        found = fittings(cabinet, elevation, plan)      # November 2026: the legs and handles drawn as well
+        if hasattr(cabinet, "own_plan"):                # November 2026: with the bound boards placed in it
+            plan = cabinet.plan()
+            found = cabinet.fittings()
+        else:
+            if model:                                   # with its bound parts' joints
+                from mobilya.domain.drilling import model_plan
+                plan = model_plan(model, cabinet)
+                elevation = float((model.get("placement") or {}).get("z", 0.0))
+            found = fittings(cabinet, elevation, plan)  # November 2026: the legs and handles drawn as well
         boxes = S.view_outlines(cabinet, view.kind, found)
         return Picture(view.kind, S.view_extent(cabinet, view.kind), boxes,
                        shapes=S.view_shapes(cabinet, view.kind, found), hidden=S.view_hidden(cabinet, view.kind, plan))
@@ -375,7 +379,9 @@ def picture(sheet: Sheet, view: View, cabinets: dict, materials: Iterable = (), 
             raise ValueError(tr("A section is taken from a front, side or top view."))
         cut = view_cut(view, source)
         model = (models or {}).get(view.cabinet)
-        if model:
+        if hasattr(cabinet, "own_plan"):
+            found = S.section(cabinet, cut, materials=materials, prefer=view.joints)
+        elif model:
             found = S.section_of(model, cut, materials, view.joints)
         else:
             found = S.section(cabinet, cut, materials=materials, prefer=view.joints)

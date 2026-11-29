@@ -568,15 +568,17 @@ def paint_plan(painter: QPainter, rect: QRectF, cabinet: Cabinet, title: str = "
 
 
 def paint_cabinet(painter: QPainter, rect: QRectF, cabinet: Cabinet, show_fronts: bool = True,
-                  elevation: float = 0.0) -> None:
+                  elevation: float = 0.0, extra: tuple = ()) -> None:
+    """The live drawing: the front view and the side section (a corner unit's plan); ``extra``: the bound boards
+    placed in the cabinet, in its frame (November 2026)."""
     elevation_width = rect.width() * 0.6
     paint_elevation(painter, QRectF(rect.left(), rect.top(), elevation_width, rect.height()), cabinet, show_fronts,
-                    elevation=elevation)
+                    elevation=elevation, extra=extra)
     other = QRectF(rect.left() + elevation_width, rect.top(), rect.width() - elevation_width, rect.height())
     if cabinet.is_corner:
-        paint_plan(painter, other, cabinet)
+        paint_plan(painter, other, cabinet, extra=extra)
     else:
-        paint_section(painter, other, cabinet)
+        paint_section(painter, other, cabinet, extra=extra)
 
 
 def shape_outlines(rows) -> dict:

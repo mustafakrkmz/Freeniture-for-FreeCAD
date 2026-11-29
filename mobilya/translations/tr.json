@@ -7873,5 +7873,6 @@
  "under the sloped ceiling": "eğik tavanın altında",
  "{size} mm high": "{size} mm yüksek",
  "{size} mm wide": "{size} mm geniş",
- "To bind a face: click it on the board in the 3D view, then the face it goes to. Each face on its own row: 'Advanced'.": "Bir yüzü bağlamak için: 3B'de levhanın o yüzüne, sonra bağlanacağı yüze tıklayın. Her yüz kendi satırında: 'Gelişmiş'."
+ "To bind a face: click it on the board in the 3D view, then the face it goes to. Each face on its own row: 'Advanced'.": "Bir yüzü bağlamak için: 3B'de levhanın o yüzüne, sonra bağlanacağı yüze tıklayın. Her yüz kendi satırında: 'Gelişmiş'.",
+ "Bound parts in the room": "Odadaki bağlı parçalar"
 }

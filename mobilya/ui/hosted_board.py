@@ -241,12 +241,12 @@ class HostedBoardPage(QWidget):
         from mobilya.services.bound import rows as bound_rows
         from mobilya.services.bound_joints import joints_text
         self.name = model["name"]
-        cabinet = next((c for c in (self.app.project or {}).get("cabinets", []) if c["name"] == model.get("host")),
-                       {})
+        host = self.app.hosts(self.name) or model.get("host", "")
+        cabinet = next((c for c in (self.app.project or {}).get("cabinets", []) if c["name"] == host), {})
         label = model.get("label", self.name)
         self.title.setText(label)
         self.where.setText(tr("Part of {cabinet}: on its cut list, labels, drawing and CNC files.",
-                              cabinet=cabinet.get("label", model.get("host", ""))))
+                              cabinet=cabinet.get("label", host)))
         roles = {copy.get("role") for copy in model.get("copies", ())}
         bound = [m for m in (self.app.project or {}).get("bound", []) or [] if "error" not in m]
         lines = [f"{row.part_id or row.part_name} · {row.length:g} × {row.width:g} × {row.thickness:g} mm · "

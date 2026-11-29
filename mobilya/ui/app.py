@@ -1033,7 +1033,10 @@ class MobilyaApp(QObject):
             elevation = self.position_inputs["z"].value()
             others = (self.project or {}).get("cabinets", []) if self.selected is None else self._others()
             self.form.set_other_wall_offered(bool(others) and left_corner_in_band(others, spec, elevation))
-            self.drawing.set_cabinet(spec, elevation=elevation)
+            model = self._selected_model()
+            built = model is not None and Cabinet.of(model["parameters"]) == spec    # its bound boards drawn too
+            self.drawing.set_cabinet(spec, elevation=elevation,
+                                     extra=self.hosted_parts(model["name"]) if built else ())
             self._refresh_drilling(spec, elevation=elevation)
             self.warnings_label.setText("\n".join("⚠ " + w.message for w in check(spec, elevation)))
             model = self._selected_model()
@@ -1244,8 +1247,11 @@ class MobilyaApp(QObject):
         self._load_selected()
 
     def _default_scopes(self) -> None:
-        """With more than one unit the exports cover the whole project, until the user picks a scope."""
-        if getattr(self, "_scope_touched", True) or len((self.project or {}).get("cabinets", [])) < 2:
+        """With more than one unit the exports cover the whole project, until the user picks a scope. Bound parts
+        placed in no cabinet are a unit of their own (November 2026): without it a project of a cabinet and a niche
+        shelf, or of bound parts alone, showed an empty list for "Selected cabinet"."""
+        units = len((self.project or {}).get("cabinets", [])) + (1 if self.loose_bound() else 0)
+        if getattr(self, "_scope_touched", True) or units < 2 and (units == 0 or not self.loose_bound()):
             return
         for box in (self.cut_scope, self.drawing_scope, self.drill_scope):
             index = box.findData("project")
@@ -2749,10 +2755,28 @@ class MobilyaApp(QObject):
                              self._joint_extra(spec), tuple(self.hosted_rows(model)) if built else (),
                              self.hosted_parts(model["name"]) if built else ())]
 
+    def _draw_hosted(self) -> None:
+        """The live drawing with the bound boards placed in the cabinet it shows (when it shows it as built)."""
+        drawing = getattr(self, "drawing", None)
+        if drawing is None or drawing.cabinet is None:
+            return
+        model = self._selected_model() if self.document else None
+        built = model is not None and Cabinet.of(model["parameters"]) == drawing.cabinet
+        drawing.set_cabinet(drawing.cabinet, drawing.error, drawing.elevation,
+                            self.hosted_parts(model["name"]) if built else ())
+
+    def loose_bound(self) -> list[dict[str, Any]]:
+        """The bound parts placed in no cabinet (a carcass in a reference volume, shelves in a niche)."""
+        from mobilya.services.bound import root_host
+        cabinets = {m["name"] for m in (self.project or {}).get("cabinets", [])}
+        models = [m for m in (self.project or {}).get("bound", []) or [] if "error" not in m]
+        return [m for m in models if root_host(models, m) not in cabinets]
+
     def hosted_models(self, cabinet: str) -> list[dict[str, Any]]:
         """The bound parts placed in this cabinet (bound to its faces): parts of it."""
-        return [m for m in (self.project or {}).get("bound", []) or []
-                if "error" not in m and m.get("host") == cabinet]
+        from mobilya.services.bound import root_host
+        models = [m for m in (self.project or {}).get("bound", []) or [] if "error" not in m]
+        return [m for m in models if root_host(models, m) == cabinet]
 
     def hosted_parts(self, cabinet: str) -> tuple:
         """The boards of the bound parts placed in this cabinet, as parts in its frame (for its drawing)."""
@@ -2764,7 +2788,8 @@ class MobilyaApp(QObject):
         model = next((m for m in (self.project or {}).get("bound", []) or [] if m.get("name") == name), None)
         if model is None or "error" in model:
             return ""
-        host = model.get("host", "")
+        from mobilya.services.bound import root_host
+        host = root_host((self.project or {}).get("bound", []) or [], model)
         return host if any(c["name"] == host for c in (self.project or {}).get("cabinets", [])) else ""
 
     def show_hosted_board(self, name: str) -> bool:
@@ -2776,7 +2801,8 @@ class MobilyaApp(QObject):
         choice = self.types.type_choice
         if choice.currentData() != "cabinet":
             choice.setCurrentIndex(choice.findData("cabinet"))
-        if self.selected != model["host"] and not self.select_cabinet(model["host"]):
+        host = self.hosts(name)
+        if self.selected != host and not self.select_cabinet(host):
             return False
         self.hosted_page.show_board(model)
         self.cabinet_stack.setCurrentWidget(self.hosted_page)
@@ -3717,7 +3743,7 @@ class MobilyaApp(QObject):
         nothing = tr("There is nothing in the project yet. Add a cabinet from the Freeniture panel.")
         self._covers = [(EmptyCover(page, no_cabinet), "drawn") for page in (self.drawing_tab, self.drill_tab)]
         self._covers += [(EmptyCover(self.exploded.tab, no_cabinet), "cabinet"),
-                         (EmptyCover(self.sheets.tab, no_cabinet), "cabinet")]
+                         (EmptyCover(self.sheets.tab, no_cabinet), "board")]     # bound parts alone are drawn too
         self._covers += [(EmptyCover(page, no_cabinet), "board") for page in (   # bound parts are cut too
             self.cutlist_tab, self.sheet_tab, self.hardware_tab)]
         self._covers += [(EmptyCover(self.cost_tab, nothing), "any"), (EmptyCover(self.production.tab, nothing), "any")]
@@ -3749,6 +3775,7 @@ class MobilyaApp(QObject):
         self._fill_sheets()
         self._fill_hardware()
         self._fill_cost()
+        self._draw_hosted()
         if getattr(self, "production", None) is not None:
             self.production.refresh()
         if getattr(self, "quote_panel", None) is not None:

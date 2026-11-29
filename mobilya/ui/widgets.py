@@ -17,10 +17,12 @@ class CabinetDrawing(QWidget):
         self.error = ""
         self.show_fronts = True
         self.elevation = 0.0
+        self.extra: tuple = ()              # the bound boards placed in the cabinet (November 2026)
         self.setMinimumSize(300, 200)
 
-    def set_cabinet(self, cabinet: Cabinet | None, error: str = "", elevation: float = 0.0) -> None:
-        self.cabinet, self.error, self.elevation = cabinet, error, elevation
+    def set_cabinet(self, cabinet: Cabinet | None, error: str = "", elevation: float = 0.0,
+                    extra: tuple = ()) -> None:
+        self.cabinet, self.error, self.elevation, self.extra = cabinet, error, elevation, tuple(extra)
         self.update()
 
     def set_show_fronts(self, visible: bool) -> None:
@@ -37,7 +39,7 @@ class CabinetDrawing(QWidget):
                              self.error or tr("Enter the values; the drawing updates live here."))
         else:
             paint_cabinet(painter, QRectF(self.rect()).adjusted(8, 8, -8, -8), self.cabinet, self.show_fronts,
-                          self.elevation)
+                          self.elevation, self.extra)
         painter.end()
 
 

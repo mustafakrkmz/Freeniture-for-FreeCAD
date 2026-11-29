@@ -17,7 +17,7 @@ across or along its grain. A detail of a section is drawn larger with the measur
 """
 from dataclasses import dataclass, field, replace
 import math
-from typing import Iterable
+from typing import Any, Iterable
 
 from mobilya.domain.cabinet import Cabinet, CabinetPart
 from mobilya.domain.hatches import fitting_hatch, material_hatch
@@ -76,6 +76,32 @@ class Fill:
     kind: str
     along: str = ""             # November 2026: "slant" for an angled hole (a pocket screw), outline[0]→[1] its axis
     head: bool = False
+    symbol: Any = None          # November 2026: the fastener as a technical drawing shows it (``Symbol``)
+    covered: bool = False       # … drawn by the symbol of another piece of the same hole (its counterbore's)
+
+
+@dataclass(frozen=True)
+class Symbol:
+    """November 2026: a fastener as a technical drawing shows it in a section (ISO 128-40, ISO 6410-1). Screws, bolts,
+    dowels, pins and the bought connectors are never hatched: they are drawn in view over the cut boards, at their
+    own sizes (a Minifix bolt's thread, its shank and head in the Ø 8 channel, a Confirmat's Ø 7 thread over its
+    Ø 5 pilot hole, a dowel with its chamfers, a shelf pin standing out of the side).
+
+    Along its axis: ``body`` (a polygon, u v) painted the paper's colour, ``edges`` (polylines) its visible outline
+    (thick; open where it goes on into the next board, so a dowel across a joint is one piece), ``roots`` the root
+    lines of its thread (thin), ``limits`` where its thread ends (thick), ``axis`` its centre line (two points: thin,
+    long dash and dot, run on a little past it). Seen end on: ``circle`` ((u, v), radius) thick, ``root`` the radius
+    of its thread's root drawn as three quarters of a thin circle, ``recess`` "cross" (a screw head's Pozidriv) or
+    "slot" (a cam); its centre lines cross."""
+    kind: str
+    body: tuple = ()
+    edges: tuple = ()
+    roots: tuple = ()
+    limits: tuple = ()
+    axis: tuple = ()
+    circle: tuple = ()
+    root: float = 0.0
+    recess: str = ""
 
 
 @dataclass(frozen=True)
@@ -145,7 +171,9 @@ def _grain(part: CabinetPart, n: int, u: int, v: int) -> str:
 def _bands(part: CabinetPart, low: tuple, high: tuple, u: int, v: int, mirror: bool) -> tuple:
     """The edge bands the picture shows: a strip of the band's thickness along each banded edge in the plane."""
     result = []
-    for axis_name, end in part.banded_ends():
+    own = getattr(part, "banded", None)                 # a bound board knows its banded faces ("X-", "Z+" …)
+    ends = [(f[0], "min" if f[1] == "-" else "max") for f in own if len(f) == 2] if own is not None else         part.banded_ends()
+    for axis_name, end in ends if part.band_thickness else ():
         a = AXES.index(axis_name)
         if a not in (u, v):
             continue
@@ -229,6 +257,117 @@ FASTENERS = {
 }
 
 
+MINIFIX_THREAD = (3.0, 2.5)          # radius of the Minifix bolt's thread and of its root (in the Ø 5 hole)
+MINIFIX_SHANK = 2.75                 # … of its shank in the Ø 8 channel
+MINIFIX_HEAD = (3.75, 4.0)           # … of its head in the cam's housing, and how long it is
+CONFIRMAT_THREAD = (3.5, 2.5)        # a Confirmat 7 × 50: its thread's radius over the Ø 5 pilot, and its root
+SHELF_PIN_OUT = 8.0                  # how far a shelf pin stands out of the side (the shelf lies on it)
+DOWEL_CHAMFER = 1.0
+SCREW_ROOT = 0.8                     # an unknown screw's root: this much of its radius (ISO 6410: about 0.8 d)
+
+
+def _profile(hole, kind: str, length: float) -> tuple[list, bool, bool, float]:
+    """What sits in a hole along its axis: (pieces [(t0, t1, radius, root radius or 0)], t from the hole's mouth into
+    the board (negative: out of it); whether its start and its end are drawn (not where it goes on into the next
+    board); the chamfer at its far end)."""
+    purpose, r = hole.purpose, hole.diameter / 2
+    if purpose in ("cam_bolt", "rafix_bolt"):
+        thread, root = MINIFIX_THREAD
+        pieces = [(0.0, max(length - 1.0, 1.0), thread, min(root, r))]
+        if purpose == "cam_bolt":                       # it goes on through the channel of the other board
+            return pieces, False, True, 0.5
+        from mobilya.domain.drilling.common import RAFIX_CENTRE      # a Rafix bolt stands out into the shelf's housing
+        head, head_length = MINIFIX_HEAD
+        return [(-RAFIX_CENTRE - head_length / 2, -RAFIX_CENTRE + head_length / 2, head, 0.0),
+                (-RAFIX_CENTRE + head_length / 2, 0.0, MINIFIX_SHANK, 0.0)] + pieces, True, True, 0.5
+    if purpose == "cam_channel":
+        head, head_length = MINIFIX_HEAD
+        neck = max(length - head_length, 0.0)
+        return [(0.0, neck, MINIFIX_SHANK, 0.0), (neck, length, head, 0.0)], False, True, 0.0
+    if purpose == "confirmat_pilot":
+        thread, root = CONFIRMAT_THREAD
+        return [(0.0, max(length - 2.0, 1.0), thread, min(root, r))], False, True, 1.5
+    if kind == "dowel":
+        end = length - 1.0 if purpose == "dowel_edge" else length
+        return [(0.0, max(end, 1.0), r, 0.0)], False, True, DOWEL_CHAMFER
+    if purpose == "shelf_pin":
+        return [(-SHELF_PIN_OUT, max(length - 1.0, 1.0), r, 0.0)], True, True, 0.5
+    if kind in ("cam", "cup"):
+        return [(0.0, length, r, 0.0)], True, True, 0.0
+    pieces, t = [], 0.0
+    if hole.counter_diameter and hole.counter_depth:          # a head in its counterbore
+        pieces.append((0.0, hole.counter_depth, hole.counter_diameter / 2, 0.0))
+        t = hole.counter_depth
+    if purpose == "confirmat_through":          # its head in the counterbore, its neck through the board, on into the pilot
+        pieces.append((t, max(length, t + 0.5), r, 0.0))
+        return pieces, True, False, 0.0
+    if kind in ("screw", "bolt", "insert"):
+        pieces.append((t, max(length, t + 0.5), r, r * SCREW_ROOT))
+        opened = purpose.endswith("_pilot") and not t           # a pilot: the screw comes in from the next board
+        return pieces, not opened, True, 0.0 if hole.through else min(1.0, r / 2)
+    pieces.append((t, max(length, t + 0.5), r, 0.0))
+    return pieces, True, True, 0.5
+
+
+def _symbol(hole, kind: str, origin: list, axis: int, sign: float, length: float, n: int, at: float, u: int, v: int,
+            mirror: bool, projected: bool) -> Symbol | None:
+    """The ``Symbol`` of what sits in a straight hole where the plane meets it (``projected``: as if through its
+    axis)."""
+    pieces, start, end, chamfer = _profile(hole, kind, length)
+    if n == axis:                                       # seen end on
+        t = (at - origin[axis]) * sign
+        piece = next((p for p in pieces if p[0] - EPS <= t <= p[1] + EPS), None)
+        if piece is None:
+            return None
+        head = kind == "screw" and piece is pieces[0] and len(pieces) > 1
+        return Symbol(kind, circle=(_to_uv(origin, u, v, mirror), piece[2]), root=piece[3],
+                      recess="cross" if head else "slot" if kind == "cam" else "")
+    other = 3 - axis - n
+    off = 0.0 if projected else abs(at - origin[n])
+
+    def width(radius: float) -> float:
+        return math.sqrt(radius * radius - off * off) if off < radius - EPS else 0.0
+
+    def point(t: float, c: float) -> tuple:
+        p = list(origin)
+        p[axis] = origin[axis] + sign * t
+        p[other] = origin[other] + c
+        p[n] = at
+        return _to_uv(p, u, v, mirror)
+    upper = []
+    for index, (t0, t1, radius, _) in enumerate(pieces):
+        w = width(radius)
+        if index == len(pieces) - 1 and chamfer and w > chamfer * 1.5:
+            upper += [(t0, w), (t1 - chamfer, w), (t1, w - chamfer)]
+        else:
+            upper += [(t0, w), (t1, w)]
+    if not any(c > 0 for _, c in upper):
+        return None
+    lower = [(t, -c) for t, c in upper]
+    up, down = [point(t, c) for t, c in upper], [point(t, c) for t, c in lower]
+    body = tuple(up + down[::-1])
+    if start and end:
+        edges = (tuple(up + down[::-1] + up[:1]),)
+    elif start:
+        edges = (tuple(up[::-1] + down),)
+    elif end:
+        edges = (tuple(up + down[::-1]),)
+    else:
+        edges = (tuple(up), tuple(down))
+    roots, limits = [], []
+    for index, (t0, t1, radius, root) in enumerate(pieces):
+        w, rw = width(radius), width(root)
+        if not root or not rw or rw >= w:
+            continue
+        stop = t1 - (chamfer if index == len(pieces) - 1 else 0.0)
+        roots += [(point(t0, rw), point(stop, rw)), (point(t0, -rw), point(stop, -rw))]
+        if index > 0 or start:
+            limits.append((point(t0, -w), point(t0, w)))
+    shown = off < min(p[2] for p in pieces) * 0.5
+    axis_line = (point(pieces[0][0], 0.0), point(pieces[-1][1], 0.0)) if shown else ()
+    return Symbol(kind, body, edges, tuple(roots), tuple(limits), axis_line)
+
+
 def _hole_voids(hole, part: CabinetPart, n: int, at: float, u: int, v: int,
                 mirror: bool, projected: bool = False) -> tuple[list, list, list]:
     """(voids, notes, fills) of a hole of the drilling plan where the plane meets it (straight holes only);
@@ -277,6 +416,10 @@ def _hole_voids(hole, part: CabinetPart, n: int, at: float, u: int, v: int,
             point[axis] = (start + end) / 2
             text = f"Ø {hole.diameter:g}" + (f" × {hole.depth:g}" if not hole.through else "")
             notes.append(Note(_to_uv(point, u, v, mirror), text))
+    if fills:                                           # November 2026: drawn as a technical drawing shows it
+        symbol = _symbol(hole, kind, origin, axis, sign, depth, n, at, u, v, mirror, projected)
+        if symbol is not None:
+            fills = [replace(fills[0], symbol=symbol)] + [replace(f, covered=True) for f in fills[1:]]
     return voids, notes, fills
 
 
@@ -470,10 +613,28 @@ def _groove_voids(groove, part: CabinetPart, n: int, at: float, u: int, v: int, 
     return [rect], [Note(centre, f"{kind} {groove.width:g} × {groove.depth:g}")]
 
 
+def _plan_of(unit, plan=None):
+    """The drilling plan a drawing of ``unit`` reads: given, an Assembly's own (its bound boards' joints too), or the
+    cabinet's."""
+    if plan is not None:
+        return plan
+    if hasattr(unit, "own_plan"):
+        return unit.plan()
+    from mobilya.domain.drilling import drilling_plan
+    return drilling_plan(unit)
+
+
+def _fittings_of(unit, plan=None) -> list:
+    if hasattr(unit, "own_plan"):
+        return unit.fittings()
+    from mobilya.domain.fittings import fittings
+    return fittings(unit, plan=plan) if plan is not None else fittings(unit)
+
+
 def _worktops(cabinet: Cabinet) -> list:
     from mobilya.domain.layout import worktop_outline
-    return [(min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), axis)
-            for x0, x1, y0, y1, axis in worktop_outline(cabinet)]
+    outline = cabinet.worktops() if hasattr(cabinet, "own_plan") else worktop_outline(cabinet)
+    return [(min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), axis) for x0, x1, y0, y1, axis in outline]
 
 
 def _mitre_voids(triangle, part: CabinetPart, n: int, at: float, u: int, v: int, mirror: bool) -> list:
@@ -651,14 +812,12 @@ def section(cabinet: Cabinet, cut: Cut, plan=None, fitting_list=None, materials:
     """What the plane of ``cut`` cuts in the cabinet and what lies beyond it. ``plan`` (the drilling plan) and
     ``fitting_list`` are worked out when not given; ``materials``: the workshop's board materials (their types and
     own hatches); ``prefer``: which joint is drawn where several would share a place (``_nearest_joints``)."""
-    from mobilya.domain.drilling import drilling_plan
-    from mobilya.domain.fittings import fittings
     from mobilya.services.board_materials import find, type_of
     n = AXES.index(cut.axis)
     u, v, mirror = section_axes(cut)
     materials = list(materials)
-    plan = plan if plan is not None else drilling_plan(cabinet)
-    fitting_list = fitting_list if fitting_list is not None else fittings(cabinet, plan=plan)
+    plan = _plan_of(cabinet, plan)
+    fitting_list = fitting_list if fitting_list is not None else _fittings_of(cabinet, plan)
     result = Section(cut, u_axis=u, v_axis=v, mirror=mirror)
     at = cut.at
 
@@ -790,10 +949,9 @@ def section_of(model: dict, cut: Cut, materials: Iterable = (), prefer: str = "c
 # --- the line on the view ----------------------------------------------------------------------------------------
 def view_extent(cabinet: Cabinet, view: str) -> tuple[float, float, float, float]:
     """(u0, v0, u1, v1) of a view of the cabinet (its parts and fittings)."""
-    from mobilya.domain.fittings import fittings
     u, v = VIEW_AXES[view]
     boxes = [(p.position, tuple(a + b for a, b in zip(p.position, p.size))) for p in cabinet.parts()]
-    boxes += [f.bounds() for f in fittings(cabinet) if f.kind != "appliance"]
+    boxes += [f.bounds() for f in _fittings_of(cabinet) if f.kind != "appliance"]
     if not boxes:
         return (0.0, 0.0, 1.0, 1.0)
     u0, u1 = min(b[0][u] for b in boxes), max(b[1][u] for b in boxes)
@@ -844,11 +1002,10 @@ def view_fittings(cabinet: Cabinet, view: str, fitting_list=None) -> list[tuple[
     """(depth, role, group, (u0, v0, u1, v1), outline) of every solid of the legs and handles (``VIEW_FITTINGS``) on a
     view, mirrored as the view draws it; ``depth`` along the view's depth axis (its middle). ``fitting_list`` is
     worked out when not given."""
-    from mobilya.domain.fittings import fittings
     u, v = VIEW_AXES[view]
     depth_axis = 3 - u - v
     found = []
-    for fitting in fitting_list if fitting_list is not None else fittings(cabinet):
+    for fitting in fitting_list if fitting_list is not None else _fittings_of(cabinet):
         if fitting.kind not in VIEW_FITTINGS:
             continue
         for index, solid in enumerate(fitting.solids, 1):
@@ -929,8 +1086,7 @@ def view_hidden(cabinet: Cabinet, view: str, plan=None) -> list[Hidden]:
     """The holes and grooves of every part as a view sees them (``Hidden``): a hole along the view a circle (and
     its counterbore), across it a slot as long as it is deep, an angled one (a pocket screw) slanted; a groove its
     rectangle. The other places a shelf may go (ADJUST_PURPOSES) are left out."""
-    from mobilya.domain.drilling import drilling_plan
-    plan = plan if plan is not None else drilling_plan(cabinet)
+    plan = _plan_of(cabinet, plan)
     u, v = VIEW_AXES[view]
     depth_axis = 3 - u - v
     toward = TOWARD_VIEWER[view]

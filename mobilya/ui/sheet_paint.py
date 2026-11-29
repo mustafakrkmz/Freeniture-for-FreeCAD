@@ -250,111 +250,182 @@ def _paint_outline(painter: QPainter, m: _Map, polygons: list, whole: QPainterPa
     painter.restore()
 
 
-METAL = QColor("#b4bcc6")
-METAL_DARK = QColor("#7d8793")
-WOOD = QColor("#efdcb4")
+
+
+PAPER = QColor("white")
+CENTRE_MM = 0.18                # centre lines: thin long dashes and dots (ISO 128-2, line type 04.1) …
+CENTRE_DASH = (6.0, 1.0, 0.4, 1.0)      # … long dash, gap, dot, gap on the paper (mm)
+CENTRE_PAST = 2.0               # … run on this far past the part (paper mm)
+SYMBOL_LEAST = 0.6              # paper mm: a fastener narrower than this is drawn as its outline only
+
+
+def centre_pen(k: float) -> QPen:
+    pen = _pen(INK, CENTRE_MM, k)
+    width = pen.widthF()
+    pen.setDashPattern([d * k / width for d in CENTRE_DASH])
+    return pen
+
+
+def _centre_line(painter: QPainter, a: QPointF, b: QPointF, k: float) -> None:
+    """A centre line from a to b, run on ``CENTRE_PAST`` paper mm past both ends, its dashes centred on it."""
+    dx, dy = b.x() - a.x(), b.y() - a.y()
+    length = math.hypot(dx, dy)
+    if length < 1e-6:
+        return
+    ex, ey = dx / length * CENTRE_PAST * k, dy / length * CENTRE_PAST * k
+    a, b = QPointF(a.x() - ex, a.y() - ey), QPointF(b.x() + ex, b.y() + ey)
+    pen = centre_pen(k)
+    period = sum(pen.dashPattern()) * pen.widthF()
+    whole = length + 2 * CENTRE_PAST * k
+    long_dash = pen.dashPattern()[0] * pen.widthF()
+    if whole > long_dash:                                # a long dash at both ends, the pattern centred between
+        rest = (whole - long_dash) % period
+        pen.setDashOffset(-(rest / 2) / pen.widthF())
+    painter.setPen(pen)
+    painter.drawLine(a, b)
+
+
+def _paint_symbol(painter: QPainter, m: _Map, symbol: S.Symbol) -> None:
+    """A fastener as a technical drawing shows it (ISO 128-40, ISO 6410-1): in view over the cut boards, never
+    hatched — its outline thick, its thread's roots thin, where its thread ends thick, its centre line thin long dash
+    and dot; seen end on its outline a thick circle, its thread's root three quarters of a thin circle, a screw
+    head's recess, its two centre lines crossing."""
+    thick = _pen(INK, LINE_MM, m.k)
+    thin = _pen(INK, THIN_MM, m.k)
+    painter.save()
+    if symbol.circle:
+        (cu, cv), radius = symbol.circle
+        centre, r = m(cu, cv), radius * m.model_px
+        if r * 2 < 0.4 * m.k:
+            painter.restore()
+            return
+        painter.setBrush(QBrush(PAPER))
+        painter.setPen(thick)
+        painter.drawEllipse(centre, r, r)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        detailed = r * 2 >= SYMBOL_LEAST * m.k
+        if detailed and symbol.root and symbol.root < radius:
+            q = symbol.root * m.model_px          # the root: three quarters of a circle, open at the top right
+            painter.setPen(thin)
+            painter.drawArc(QRectF(centre.x() - q, centre.y() - q, 2 * q, 2 * q), 100 * 16, 260 * 16)
+        if detailed and symbol.recess == "cross":         # the Pozidriv recess, turned 45° off the centre lines
+            half = r * 0.45 / math.sqrt(2)
+            painter.setPen(thin)
+            painter.drawLine(QPointF(centre.x() - half, centre.y() - half), QPointF(centre.x() + half, centre.y() + half))
+            painter.drawLine(QPointF(centre.x() - half, centre.y() + half), QPointF(centre.x() + half, centre.y() - half))
+        elif detailed and symbol.recess == "slot":
+            half, gap = r * 0.7, r * 0.12
+            painter.setPen(thin)
+            for y in (centre.y() - gap, centre.y() + gap):
+                painter.drawLine(QPointF(centre.x() - half, y), QPointF(centre.x() + half, y))
+        if detailed:
+            _centre_line(painter, QPointF(centre.x() - r, centre.y()), QPointF(centre.x() + r, centre.y()), m.k)
+            _centre_line(painter, QPointF(centre.x(), centre.y() - r), QPointF(centre.x(), centre.y() + r), m.k)
+        painter.restore()
+        return
+    body = m.polygon(symbol.body)
+    box = body.boundingRect()
+    if min(box.width(), box.height()) < 0.25 * m.k:
+        painter.restore()
+        return
+    painter.fillPath(_closed(body), QBrush(PAPER))
+    painter.setPen(thick)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    for edge in symbol.edges:
+        painter.drawPolyline(m.polygon(edge))
+    detailed = min(box.width(), box.height()) >= SYMBOL_LEAST * m.k
+    if detailed:
+        painter.setPen(thin)
+        for a, b in symbol.roots:
+            painter.drawLine(m(*a), m(*b))
+        painter.setPen(thick)
+        for a, b in symbol.limits:
+            painter.drawLine(m(*a), m(*b))
+        if symbol.axis:
+            _centre_line(painter, m(*symbol.axis[0]), m(*symbol.axis[1]), m.k)
+    painter.restore()
+
+
+def _paint_fills(painter: QPainter, m: _Map, fills) -> None:
+    """The fasteners of a cut board. The holes of one connector's pocket that run into each other (a Cabineo's row
+    of overlapping holes) are one body: drawn as one outline with one centre line, not a stack of boxes."""
+    pocket = [f for f in fills if not f.covered and f.kind == "cam" and f.symbol is not None and f.symbol.body]
+    groups: list[list] = []
+    for fill in pocket:
+        box = m.polygon(fill.symbol.body).boundingRect()
+        joined = [g for g in groups if any(box.intersects(m.polygon(o.symbol.body).boundingRect()) for o in g)]
+        merged = [fill] + [f for g in joined for f in g]
+        groups = [g for g in groups if g not in joined] + [merged]
+    together = {id(f) for g in groups if len(g) > 1 for f in g}
+    for fill in fills:
+        if id(fill) not in together:
+            _paint_fill(painter, m, fill)
+    for group in (g for g in groups if len(g) > 1):
+        path = QPainterPath()
+        for fill in group:
+            path = path.united(_closed(m.polygon(fill.symbol.body)))
+        painter.save()
+        painter.fillPath(path, QBrush(PAPER))
+        painter.setPen(_pen(INK, LINE_MM, m.k))
+        painter.drawPath(path.simplified())
+        middle = sorted(group, key=lambda f: (m(*f.symbol.axis[0]).x(), m(*f.symbol.axis[0]).y())
+                        if f.symbol.axis else (0, 0))[len(group) // 2]
+        if middle.symbol.axis:
+            _centre_line(painter, m(*middle.symbol.axis[0]), m(*middle.symbol.axis[1]), m.k)
+        painter.restore()
 
 
 def _paint_fill(painter: QPainter, m: _Map, fill: S.Fill) -> None:
-    """A fastener in its hole, drawn as it would look (a symbol, not the maker's own part): a fluted wooden dowel, a
-    threaded screw or bolt, a cam with its slot, a pin, a hinge cup, an insert."""
+    """A fastener in its hole: its ``Symbol`` (a technical drawing's), else (a hole that has none) its outline in
+    view, unhatched; a screw in an angled hole slanted."""
+    if fill.covered:
+        return
+    if fill.symbol is not None:
+        _paint_symbol(painter, m, fill.symbol)
+        return
     polygon = m.polygon(fill.outline)
     box = polygon.boundingRect()
     if box.width() < 0.8 or box.height() < 0.8:
         return
-    painter.save()
-    path = QPainterPath()
-    path.addPolygon(polygon)
-    path.closeSubpath()
     if fill.along == "slant":
         _paint_slanted(painter, m, fill, polygon)
         return
-    dark = fill.kind == "pin" or (fill.head and fill.kind != "cam")
-    colour = WOOD if fill.kind == "dowel" else METAL_DARK if dark else METAL
-    painter.fillPath(path, QBrush(colour))
-    painter.setClipPath(path, Qt.ClipOperation.IntersectClip)     # inside a detail's circle too
-    line = max(0.12 * m.k, 0.5)
-    painter.setPen(QPen(INK, line))
-    pitch = max(2.0 * m.model_px, 2.5)                  # a thread every 2 mm of the part
-    centre = box.center()
-    if not fill.along:                                  # across the hole: the end of the fastener
-        radius = min(box.width(), box.height()) / 2
-        if fill.kind == "dowel":
-            for angle in range(0, 360, 45):
-                a = math.radians(angle)
-                inner = QPointF(centre.x() + 0.55 * radius * math.cos(a), centre.y() + 0.55 * radius * math.sin(a))
-                painter.drawLine(inner, QPointF(centre.x() + radius * math.cos(a), centre.y() + radius * math.sin(a)))
-        elif fill.kind == "cam":                         # the cam's eccentric and the screwdriver slot
-            painter.drawEllipse(QPointF(centre.x() + radius * 0.15, centre.y()), radius * 0.55, radius * 0.55)
-            painter.drawLine(QPointF(centre.x() - radius, centre.y()), QPointF(centre.x() + radius, centre.y()))
-        elif fill.kind in ("screw", "bolt", "insert"):
-            painter.drawEllipse(centre, radius * 0.62, radius * 0.62)             # the core inside the thread
-            if fill.head:
-                half = radius * 0.5                     # the head's cross (Pozidriv)
-                painter.drawLine(QPointF(centre.x() - half, centre.y()), QPointF(centre.x() + half, centre.y()))
-                painter.drawLine(QPointF(centre.x(), centre.y() - half), QPointF(centre.x(), centre.y() + half))
-        elif fill.kind == "cup":
-            painter.drawEllipse(centre, radius * 0.85, radius * 0.85)
-    else:
-        along_u = fill.along == "u"
-        length = box.width() if along_u else box.height()
-        width = box.height() if along_u else box.width()
-
-        def at(t: float, c: float) -> QPointF:          # t along the axis from its start, c across from one side
-            return QPointF(box.left() + t, box.top() + c) if along_u else QPointF(box.left() + c, box.top() + t)
-        if fill.kind == "dowel":                        # its flutes
-            for c in (width / 3, 2 * width / 3):
-                painter.drawLine(at(0, c), at(length, c))
-        elif fill.kind in ("screw", "bolt", "insert") and not fill.head:
-            core = width * 0.2
-            painter.drawLine(at(0, core), at(length, core))
-            painter.drawLine(at(0, width - core), at(length, width - core))
-            t = 0.0
-            while t < length:                           # the thread: slanted ticks across
-                painter.drawLine(at(t, 0), at(min(t + pitch * 0.5, length), width))
-                t += pitch
-        elif fill.kind == "cam":                        # the slot across the cam
-            painter.fillRect(QRectF(at(0, width * 0.42), at(length * 0.35, width * 0.58)).normalized(),
-                             QBrush(METAL_DARK))
-        elif fill.kind == "cup":
-            wall = max(width * 0.08, 1.0)
-            painter.drawRect(QRectF(at(0, wall), at(length - wall, width - wall)).normalized())
-    painter.restore()
-    painter.setPen(QPen(INK, line * 1.4))
+    path = _closed(polygon)
+    painter.save()
+    painter.fillPath(path, QBrush(PAPER))
+    painter.setPen(_pen(INK, LINE_MM, m.k))
     painter.drawPath(path)
+    painter.restore()
 
 
 def _paint_slanted(painter: QPainter, m: _Map, fill: S.Fill, polygon: QPolygonF) -> None:
-    """November 2026: a screw in an angled hole (a pocket screw): its head dark, its shank threaded across its own
-    axis (outline[0]→[1])."""
+    """November 2026: a screw in an angled hole (a pocket screw), drawn in view: its outline thick; on its shank the
+    thread's roots, thin, along its own axis (outline[0]→[1]), and its centre line."""
     path = _closed(polygon)
     painter.save()
-    painter.fillPath(path, QBrush(METAL_DARK if fill.head else METAL))
-    line = max(0.12 * m.k, 0.5)
-    if not fill.head:
-        a, b, c = polygon[0], polygon[1], polygon[2]
-        ax, ay = b.x() - a.x(), b.y() - a.y()
-        length = math.hypot(ax, ay) or 1.0
-        wx, wy = c.x() - b.x(), c.y() - b.y()           # across the shank
-        painter.setClipPath(path, Qt.ClipOperation.IntersectClip)
-        painter.setPen(QPen(INK, line))
-        pitch = max(2.0 * m.model_px, 2.5)
-        t = 0.0
-        while t < length:
-            p = QPointF(a.x() + ax * t / length, a.y() + ay * t / length)
-            q = QPointF(p.x() + wx + ax * pitch * 0.5 / length, p.y() + wy + ay * pitch * 0.5 / length)
-            painter.drawLine(p, q)
-            t += pitch
-    painter.restore()
-    painter.setPen(QPen(INK, line * 1.4))
+    painter.fillPath(path, QBrush(PAPER))
+    painter.setPen(_pen(INK, LINE_MM, m.k))
     painter.drawPath(path)
+    a, b, c, d = (polygon[i] for i in range(4))
+    if not fill.head and math.hypot(c.x() - b.x(), c.y() - b.y()) >= SYMBOL_LEAST * m.k:
+        painter.setPen(_pen(INK, THIN_MM, m.k))
+        inset = (1 - SCREW_ROOT_PAINT) / 2
+        for t in (inset, 1 - inset):
+            p = QPointF(a.x() + (d.x() - a.x()) * t, a.y() + (d.y() - a.y()) * t)
+            q = QPointF(b.x() + (c.x() - b.x()) * t, b.y() + (c.y() - b.y()) * t)
+            painter.drawLine(p, q)
+        _centre_line(painter, (a + d) / 2, (b + c) / 2, m.k)
+    painter.restore()
+
+
+SCREW_ROOT_PAINT = 0.8
 
 
 def _paint_bracket(painter: QPainter, m: _Map, fill: S.Fill) -> None:
-    """November 2026: an angle connector's body in the inside corner, cut: metal, outlined."""
+    """November 2026: an angle connector's body in the inside corner: a bought part, drawn in view (unhatched)."""
     path = _closed(m.polygon(fill.outline))
-    painter.fillPath(path, QBrush(METAL))
-    painter.setPen(QPen(INK, max(0.17 * m.k, 0.7)))
+    painter.fillPath(path, QBrush(PAPER))
+    painter.setPen(_pen(INK, LINE_MM, m.k))
     painter.drawPath(path)
 
 
@@ -392,8 +463,7 @@ def _paint_section(painter: QPainter, m: _Map, found: S.Section, own: dict, fast
         painter.drawPath(path)
     if fasteners:              # after every board: a screw reaching on into the next board is not hatched over
         for face in found.faces:
-            for fill in face.fills:
-                _paint_fill(painter, m, fill)
+            _paint_fills(painter, m, face.fills)
         for fill in found.extras:
             _paint_bracket(painter, m, fill)
 

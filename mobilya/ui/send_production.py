@@ -119,7 +119,9 @@ def send(app: Any, folder: Path, keys: set[str], scope: str, model: dict | None)
     project = app.project or {}
     analysis = app.analysis
     if scope == "cabinet" and model is not None:      # the cabinet with the bound parts placed in it, as its cut list
-        hosted = [m for m in project.get("bound", []) or [] if "error" not in m and m.get("host") == model["name"]]
+        from mobilya.services.bound import root_host
+        bound = [m for m in project.get("bound", []) or [] if "error" not in m]
+        hosted = [m for m in bound if root_host(bound, m) == model["name"]]
         analysis = analyze([model], app.catalog, [], app.project_code(), hosted)
     try:
         if "drawing" in keys:

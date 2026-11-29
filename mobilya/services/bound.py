@@ -41,6 +41,17 @@ def parts(project: dict[str, Any] | None) -> list[dict[str, Any]]:
     return [model for model in (project or {}).get("bound", []) or [] if "error" not in model]
 
 
+def root_host(models: Iterable[dict[str, Any]], model: dict[str, Any]) -> str:
+    """The object a bound part is placed in at the end of its chain (November 2026): a shelf bound to a bound
+    partition inside a cabinet is placed in that cabinet too (its lists, its drawings), not only in the partition."""
+    by_name = {m.get("name", ""): m for m in models}
+    host, seen = str(model.get("host", "") or ""), {model.get("name", "")}
+    while host in by_name and host not in seen:
+        seen.add(host)
+        host = str(by_name[host].get("host", "") or "")
+    return host
+
+
 def dependents(project: dict[str, Any] | None, name: str) -> list[dict[str, Any]]:
     """The bound parts that follow an object (a reference volume, a cabinet, a bound part): bound to its faces, or to
     the faces of a part that follows it, in dependency order (reference volume → sides → shelf → …)."""
@@ -157,7 +168,8 @@ def rows(models: Iterable[dict[str, Any]], project_code: str = "", host: str | N
     units = unit_ids(models, project_code) if project_code else {}
     result = []
     for model in models:
-        if host is not None and model.get("host") != host or model.get("host") in skip_hosts:
+        placed = root_host(models, model)
+        if host is not None and placed != host or placed in skip_hosts:
             continue
         unit = units.get(model.get("name", ""), "")
         where = host_label(model)

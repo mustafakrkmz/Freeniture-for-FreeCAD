@@ -243,7 +243,8 @@ def drilled(models: Iterable[dict[str, Any]], project_code: str = "", canvas: st
     units = service.unit_ids(models, project_code) if project_code else {}
     entries = []
     for model in models:
-        if canvas is not None and model.get("canvas") != canvas or host is not None and model.get("host") != host:
+        if canvas is not None and model.get("canvas") != canvas or \
+                host is not None and service.root_host(models, model) != host:
             continue
         data = joints_of(model)
         if not data.get("holes") and not data.get("grooves"):

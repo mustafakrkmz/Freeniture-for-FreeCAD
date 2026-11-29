@@ -235,8 +235,11 @@ def export_drawing_pdf(session: Any, args: dict[str, Any], dry_run: bool) -> dic
         units = preview.project_units(session)
         bound, code = _bound(session), session.code()
         chosen = _selected(session, args.get("names"))
+        from mobilya.services.drawn_units import units as drawn_units
+        drawn, _, _ = drawn_units(session.project())     # November 2026: the bound boards drawn in their cabinet
         sheets = [DrawingSheet(m.get("label", m["name"]), Cabinet.of(m["parameters"]), m.get("placement", {}).get("z", 0.0),
-                               units.get(m["name"], ""), model_extra(m), tuple(bound_rows(bound, code, m["name"])))
+                               units.get(m["name"], ""), model_extra(m), tuple(bound_rows(bound, code, m["name"])),
+                               drawn[m["name"]].boards if m["name"] in drawn else ())
                   for m in chosen]
         # the whole project: the bound boards placed in no cabinet, a sheet each at the end
         loose = () if args.get("names") else tuple(bound_rows(bound, code, skip_hosts={m["name"] for m in chosen}))
@@ -306,15 +309,15 @@ def export_exploded_pdf(session: Any, args: dict[str, Any], dry_run: bool) -> di
              "description": tr("Only these sheets (their ids); default: every sheet with a view.")}))
 def export_sheets_pdf(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, Any]:
     def prepare() -> tuple:
-        from mobilya.domain.cabinet import Cabinet as Spec
         from mobilya.services.sheets import Sheets
         project = session.project()
         sheets = [s for s in Sheets.read(project.get("sheets", "")).sheets
                   if s.views and (not args.get("sheets") or s.id in args["sheets"])]
         if not sheets:
             raise ApiError(tr("No sheet has a view yet: place a front, side or top view on a sheet first."), "empty")
-        models = {m["name"]: m for m in project.get("cabinets", []) if "error" not in m}
-        return sheets, {name: Spec(**m["parameters"]) for name, m in models.items()}, models, project
+        from mobilya.services.drawn_units import units
+        found, models, _ = units(project)        # the cabinets with their bound boards, and bound boards alone
+        return sheets, found, models, project
 
     def write(path: Path, prepared: tuple) -> str:
         from mobilya.domain.hatch_patterns import own_patterns
