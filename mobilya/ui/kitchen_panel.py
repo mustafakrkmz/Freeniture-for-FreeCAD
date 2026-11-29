@@ -1360,10 +1360,11 @@ class KitchenController(QObject):
     # ------------------------------------------------------------------ mode
     def set_mode(self, mode: str) -> None:
         # November 2026: the cabinet steps' splitter stays empty while the kitchen is shown and took half the panel's
-        # height; it goes away with them, so the kitchen's steps get the whole height.
+        # height; it goes away with them, so the kitchen's steps get the whole height. The same on the bound part page
+        # (November 2026: it left an empty band under the furniture type).
         splitter = getattr(self.app, "tree_splitter", None)
         if splitter is not None:
-            splitter.setVisible(mode != "room")
+            splitter.setVisible(mode == "cabinet")
         if mode not in ("cabinet", "room"):
             return
         self.mode = mode

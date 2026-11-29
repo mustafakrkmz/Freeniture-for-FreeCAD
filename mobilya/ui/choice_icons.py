@@ -1590,6 +1590,10 @@ TOOL_WORDS = {"shelves": "tool|Split across", "uprights": "tool|Split up", "merg
               "remove": "tool|Door off", "drawer": "Drawer", "rail": "gap|Rail", "basket": "gap|Basket",
               "trouser": "Trouser rack", "out": "tool|Take out"}
 SHORT.update({("tool", kind): word for kind, word in TOOL_WORDS.items()})
+# November 2026: what goes into a clicked space of a cabinet on the bound part page (ui/space_card.py).
+SPACE_FILLS = {"shelf": "shelves", "upright": "uprights", "drawer": "drawer", "door": "door"}
+SHORT.update({("space_fill", "shelf"): "Shelf", ("space_fill", "upright"): "Partition",
+              ("space_fill", "drawer"): "Drawer", ("space_fill", "door"): "part|Door"})
 
 
 def finish_icon(finish: str) -> QIcon:
@@ -1645,6 +1649,7 @@ DRAWINGS: dict[tuple[str, Any], Callable[[QPainter], None]] = {
     ("angle_type", "plastic"): _joint("angle", QColor("#f2f2ee")), ("angle_type", "zamak"): _joint("angle"),
     **{("runner_mount", mount): _runner(mount) for mount in ("side", "under", "box")},
     **{("tool", kind): _tool(kind) for kind in TOOL_WORDS},
+    **{("space_fill", kind): _tool(tool) for kind, tool in SPACE_FILLS.items()},
     **{("grain", kind): _grain(kind) for kind in ("length", "width", "none")},
     **{("pack_method", kind): _pack_method(kind) for kind in ("single", "count", "limits", "weight")},
     **{("pack_opening", kind): _pack_opening(kind) for kind in ("auto", "top", "end")},

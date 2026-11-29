@@ -1,6 +1,7 @@
 """The bound part lesson (stage BP2): "Bound part: a shelf in a niche".
 
-An empty carcass, the "Bound part" page, a click into the space above its top shelf, "＋ Shelf here", two copies,
+An empty carcass, the "Bound part" page, a click into the space above its top shelf, "Bound part" chosen over the
+cabinet's own parts (November 2026: inside a cabinet the page offers those first), "＋ Shelf here", two copies,
 and the cabinet made narrower: the shelves follow its sides. Registered with ``mobilya.services.lessons.register``
 (``lesson_book`` imports this module, so the list always has it). Model checks read the lesson's own project
 (``project_describe``: ``bound_parts`` with their specification and copies); the clicked space comes from the panel
@@ -56,6 +57,11 @@ NICHE_SHELF = Lesson(
              "Below, above, left, right, in front, behind: the nearest face each way. Doors and drawer fronts are "
              "looked through; Esc cancels picking a face.",
              "bound_space", "bound.clicks.box", panel_test("bound.space", bool)),
+        Step("bound", "This space is inside the cabinet, so the panel first offers the cabinet's own parts. For this "
+                      "lesson choose 'Bound part' above them.",
+             "Shelves, uprights, drawers and doors inside a cabinet are best made as its own parts; a bound part is "
+             "for what the cabinet cannot do itself: a niche, the space between two cabinets, a sloped ceiling.",
+             "bound_space", "bound.clicks.inside.card.into", panel_is("bound.into", "bound")),
         Step("shelf", "'Shelf' is chosen, spread in the space: press '＋ Shelf here'.",
              "One copy sits in the middle of the space, with equal gaps above and below it. One Undo step.",
              "bound_shelf", "bound.clicks.box.create_button", spread(1), lasting=True),

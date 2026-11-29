@@ -42,7 +42,6 @@ view hook of the workbench (``bound_preview``, Coin nodes outside the document: 
 """
 from dataclasses import asdict, replace
 import logging
-import math
 from typing import Any
 
 from mobilya.domain.bound import backs, pick, relation
@@ -58,6 +57,7 @@ from mobilya.services import bound as service
 from mobilya.ui.bound_faces import FaceCard
 from mobilya.ui.choice_icons import tiles
 from mobilya.ui.fields import NumberBox, hint_label
+from mobilya.ui.space_card import InsideFlow, cabinet_at
 from mobilya.ui.qt import (
     QApplication, QEvent, QFormLayout, QFrame, QHBoxLayout, QLabel, QObject, QPushButton, QSpinBox, Qt, QVBoxLayout,
     QWidget,
@@ -322,6 +322,9 @@ class BoundClicks(QObject):
         self._filter = _EscapeFilter(self)
         self.box = ClickBox()
         box = self.box
+        # November 2026 (bound part revision): a space of a cabinet gets the cabinet's own parts from a card.
+        self.inside = InsideFlow(self)
+        box.layout().insertWidget(box.layout().indexOf(box.step_hint) + 1, self.inside.card)
         card = box.card
         card.bind_requested.connect(self.bind_face)
         card.free_requested.connect(self.free_face)
@@ -351,7 +354,7 @@ class BoundClicks(QObject):
             picker.pick_requested.connect(lambda p=picker: self.arm(p))
         controller.expert.toggled.connect(self.set_full)
         controller.new_button.clicked.connect(self.reset)
-        body = controller.place_section.parentWidget().layout()
+        body = controller.form_body
         body.insertWidget(0, self.box)              # at the top of the form: the click flow comes first
         self.app.types.type_choice.currentIndexChanged.connect(lambda *_: self._mode_changed())
         self.app.operation_done.connect(self._operation_done)
@@ -391,6 +394,13 @@ class BoundClicks(QObject):
                     field.blockSignals(True)
                     field.setValue(value)
                     field.blockSignals(False)
+            elif kind == "bound_create":
+                # November 2026: the next part starts from one copy again (two shelves made a partition come out
+                # twice: the count stayed from the last part).
+                for field in (self.box.count, self.controller.count):
+                    field.blockSignals(True)
+                    field.setValue(1)
+                    field.blockSignals(False)
             self.form_changed()
         else:
             self._sync()                    # the buttons are usable again after the change
@@ -422,13 +432,15 @@ class BoundClicks(QObject):
         return self.controller.mode == "bound" and self.app.document is not None
 
     def state(self, key: str) -> Any:
-        """What the lessons read: ``space`` (the host of a clicked space or ""), ``kind``, ``armed``."""
+        """What the lessons read: ``space`` (the host of a clicked space or ""), ``kind``, ``armed``, ``into``."""
         if key == "space":
             return self.space.host_label if self.space is not None else ""
         if key == "kind":
             return self.kind
         if key == "armed":
             return self.armed is not None
+        if key == "into":                   # November 2026: "cabinet" (its own parts) or "bound" in a cabinet
+            return self.inside.into
         return None
 
     def _mode(self) -> str:
@@ -452,22 +464,10 @@ class BoundClicks(QObject):
     # ------------------------------------------------------------------ a gap between the shelves
     def gap_target(self) -> tuple[dict, Cabinet, int, int] | None:
         """(cabinet model, its spec, bay, gap) when the clicked space is a gap between the shelves of a cabinet."""
-        if self.space is None:
+        at = cabinet_at(self.app.project, self.space)
+        if at is None:
             return None
-        model = next((m for m in (self.app.project or {}).get("cabinets", []) if m.get("name") == self.space.host),
-                     None)
-        if model is None:
-            return None
-        try:
-            spec = Cabinet.of(model["parameters"])
-        except (TypeError, ValueError):
-            return None
-        placement = model.get("placement", {})
-        angle = math.radians(-float(placement.get("rotation", 0.0)))
-        dx = self.space.point[0] - float(placement.get("x", 0.0))
-        dy = self.space.point[1] - float(placement.get("y", 0.0))
-        x = dx * math.cos(angle) - dy * math.sin(angle)
-        z = self.space.point[2] - float(placement.get("z", 0.0))
+        model, spec, x, z = at
         found = spec.gap_at(x, z)
         return (model, spec, *found) if found is not None else None
 
@@ -511,7 +511,7 @@ class BoundClicks(QObject):
         self._front_for = where
         for key, text, out_text in GAP_FILLS:
             button = self.box.fill_buttons[key]
-            button.setVisible(target is not None)
+            button.setVisible(False)            # November 2026: the card's "Drawer" does it (ui/space_card.py)
             if target is not None:
                 _, spec, bay, gap = target
                 button.setText(tr(out_text) if (bay, gap) in spec.gap_drawer_slots() else tr(text))
@@ -595,6 +595,7 @@ class BoundClicks(QObject):
                 "grain, holes and joints are set here."))
             self._sync_card(mode, canvas)
             box.fit_button.setVisible(mode in ("proposal", "part") and not canvas and bool(self._overlaps()))
+            self.inside.sync(mode)
         finally:
             self._syncing = False
 
@@ -644,8 +645,10 @@ class BoundClicks(QObject):
         """The marks of the form's board in the 3D view (none while the page is hidden or the form is untouched)."""
         c = self.controller
         marks = None
-        if c.mode == "bound" and self.app.document and (self.space is not None or c.selected is not None
-                                                        or not getattr(c, "_fresh", True)):
+        if c.mode == "bound" and self.app.document and self.inside.active():
+            marks = pick.marks(c.scene(), None, self.space)      # the cabinet's parts: only where the user clicked
+        elif c.mode == "bound" and self.app.document and (self.space is not None or c.selected is not None
+                                                          or not getattr(c, "_fresh", True)):
             try:
                 solution = c._solution()
             except ValueError:
@@ -1494,6 +1497,11 @@ class BoundClicks(QObject):
                     spec = pick.propose(space, kind, "face", 1, "", c.start.gap.value(), *self._new_panel(),
                                         pick.kind_name(kind), hit.ref)
                 else:
+                    inside = self.inside.target(space) if self.inside.into == "cabinet" else None
+                    if inside is not None:          # a space of a cabinet: the card offers the cabinet's own parts
+                        return pick.hover_marks(hit, label), tr(
+                            "Click: choose what goes into this space of the cabinet ({space}).",
+                            space=self.inside.where(*inside))
                     side = volume_side(hit)
                     kind = pick.kind_of_axis(side_axis(side)) if side else ("shelf" if self.volume else self.kind)
                     name = tr(VOLUME_NAMES[side]) if side else pick.kind_name(kind)

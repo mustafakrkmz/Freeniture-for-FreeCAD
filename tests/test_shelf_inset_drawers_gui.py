@@ -3,17 +3,29 @@ outputs on the tab the user is looking at; the shelf inset and the place of the 
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "windows" if os.name == "nt" else "offscreen")
 
-from tests.test_stage_bp2_gui import BACK_CLICK, _bound, click, qt_app, window  # noqa: F401 (fixtures)
+from tests.test_stage_bp2_gui import BACK_CLICK, click, qt_app, window  # noqa: F401 (fixtures)
+
+
+def _card(window):
+    """The bound part page; a click into a gap of the cabinet: its card for the cabinet's own parts, a drawer chosen
+    (November 2026: the card's "Drawer" does what the page's "＋ Drawer in this gap" did)."""
+    from tests.test_stage_bp2_gui import choose
+    choice = window.types.type_choice
+    choice.setCurrentIndex(choice.findData("bound"))
+    clicks = window.bound.clicks
+    assert clicks.view_clicked([("Cabinet", "back")], BACK_CLICK)
+    card = clicks.inside.card
+    assert card.isVisible() and card.body.isVisible()
+    choose(card.kind, "drawer")
+    return clicks, card
 
 
 def test_a_drawer_put_into_a_gap_keeps_the_outputs_on_their_tab(window):
     window.tabs.setCurrentWidget(window.drawing_tab)
-    bound = _bound(window)
+    clicks, card = _card(window)
     assert window.tabs.currentWidget() is window.drawing_tab          # the bound part page does not jump away
-    clicks, box = bound.clicks, bound.clicks.box
-    assert clicks.view_clicked([("Cabinet", "back")], BACK_CLICK)
     steps = list(window.cad.transactions)
-    click(box.fill_buttons["drawer"])
+    click(card.button)
     assert window.cad.transactions[len(steps):] == ["Drawer in a gap"]
     assert window.tabs.currentWidget() is window.drawing_tab
     model = next(c for c in window.project["cabinets"] if c["name"] == "Cabinet")
@@ -22,12 +34,11 @@ def test_a_drawer_put_into_a_gap_keeps_the_outputs_on_their_tab(window):
 
 def test_a_drawer_put_into_a_gap_can_get_its_front_over_the_carcass_edges(window):
     from tests.test_stage_bp2_gui import choose
-    bound = _bound(window)
-    clicks, box = bound.clicks, bound.clicks.box
-    assert clicks.view_clicked([("Cabinet", "back")], BACK_CLICK)
-    assert not box.gap_front.isHidden() and box.gap_front.currentData() == "inset"
+    clicks, card = _card(window)
+    box = clicks.box
+    assert box.gap_front.isVisible() and box.gap_front.currentData() == "inset"
     choose(box.gap_front, "overlay")
-    click(box.fill_buttons["drawer"])
+    click(card.button)
     model = next(c for c in window.project["cabinets"] if c["name"] == "Cabinet")
     overrides = {(o["role"], o["key"]): o["value"] for o in model["parameters"]["overrides"]}
     assert overrides == {("drawer_13_face", "front"): "overlay"}

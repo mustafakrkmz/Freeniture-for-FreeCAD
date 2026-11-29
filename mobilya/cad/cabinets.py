@@ -43,6 +43,7 @@ TRANSACTIONS = ("Create cabinet", "Resize cabinet", "Delete cabinet", "Move cabi
                 "Change hardware",      # stage F: supplier systems for one or all cabinets
                 "Apply production rules",   # a rule set applied to one, several or every cabinet
                 "Drawer in a gap",      # a drawer into a gap between the shelves (the click flow of bound parts)
+                "Put into a space",     # November 2026: shelves, uprights, a drawer or a door into a clicked space
                 "Change materials",
                 "Align the handles",
                 "Bend an edge",             # November 2026: a vertical edge bent round by kerfs in the side

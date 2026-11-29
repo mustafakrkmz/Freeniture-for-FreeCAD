@@ -47,6 +47,9 @@ def window(qt_app, tmp_path):
 def _bound(window):
     choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))
+    # November 2026: inside a cabinet the page offers the cabinet's own parts first (ui/space_card.py, its own tests);
+    # these tests are about bound parts in a cabinet, so "Bound part" is chosen as a user would once.
+    window.bound.clicks.inside.set_into("bound")
     return window.bound
 
 
@@ -268,6 +271,7 @@ def test_the_bound_part_lesson_by_clicking(window):
     lesson.do("mode", lambda: choose(window.types.type_choice, "bound"))
     clicks = window.bound.clicks
     lesson.do("click", lambda: clicks.view_clicked([("Cabinet", "back")], BACK_CLICK))
+    lesson.do("bound", lambda: choose(clicks.inside.card.into, "bound"))
     lesson.do("shelf", lambda: click(clicks.box.create_button))
     QApplication.processEvents()
     lesson.do("edit", lambda: click(window.hosted_page.edit_button))

@@ -18,6 +18,7 @@ from .common import (
 RUN_TITLES = ("Resize cabinet", "Move cabinet", "Fit run to wall", "Change kitchen units",
               "Change hardware",      # stage F: supplier systems for every cabinet of the project
               "Drawer in a gap",      # a drawer put into (or taken out of) a gap found by a click
+              "Put into a space",     # November 2026: the bound part page's card for a space of a cabinet
               "Apply production rules",   # a production rule set applied
               "Change materials",
               "Apply defaults",           # November 2026: the settings centre's defaults on chosen cabinets

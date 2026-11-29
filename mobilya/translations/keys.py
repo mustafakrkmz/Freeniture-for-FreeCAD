@@ -71,6 +71,9 @@ def table_keys() -> set[str]:
     keys |= {column.title for column in cutlist.COLUMNS} | {column.tip for column in cutlist.COLUMNS if column.tip}
     from mobilya.ui import bound_click
     keys |= set(bound_click.STEP_NAMES)
+    from mobilya.ui import space_card                       # November 2026: the card for a space of a cabinet
+    keys |= {text for _, text in space_card.INTO} | set(space_card.INTO_TIPS.values())
+    keys |= set(space_card.KIND_TIPS.values())
     keys |= set(cabinet.BASE_NAMES.values()) | set(cabinet.OVERLAY_NAMES.values()) | set(cabinet.HANDLE_NAMES.values())
     keys |= set(cabinet.FRAME_PART_NAMES.values()) | set(cabinet.GAP_DRAWER_PARTS.values())
     keys |= set(cabinet.SPACE_DRAWER_PARTS.values())                 # November 2026: drawers in split spaces
