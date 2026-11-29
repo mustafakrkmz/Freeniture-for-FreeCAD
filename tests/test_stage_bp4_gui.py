@@ -116,6 +116,7 @@ def test_the_shape_box_fits_the_narrow_panel(window):
     _mode(window, "bound")
     bound = window.bound
     bound._enter_create_mode()
+    bound.advanced.setChecked(True)                                  # the shape: under 'Advanced'
     bound.start.set_face(FaceRef(room, "wall_4", "-y"))
     bound.span_a.first.set_face(FaceRef(room, "wall_1", "-y"))
     bound.span_a.kind.setCurrentIndex(bound.span_a.kind.findData("size"))

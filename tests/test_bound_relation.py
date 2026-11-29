@@ -124,6 +124,7 @@ def test_a_face_at_an_angle_or_one_leaving_no_room_changes_nothing(window):
 
 def test_the_clicked_point_is_explained_while_a_board_is_proposed(window):
     bound = _bound(window)
+    bound.advanced.setChecked(True)                                  # the dot's note: under 'Advanced'
     clicks, box = bound.clicks, bound.clicks.box
     assert box.dot_note.isHidden()                                   # nothing clicked yet
     clicks.view_clicked([("Cabinet", "back")], BACK_CLICK)

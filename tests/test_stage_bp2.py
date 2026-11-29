@@ -277,23 +277,31 @@ def test_the_bound_part_lesson_follows_the_model():
     lesson = lessons.lesson("bound_niche")
     keys = [item.key for item in lessons.lessons()]
     assert keys.index("bound_niche") == keys.index("catalogues") + 1
-    # Like every lesson, 4 to 8 steps; the added shelf belongs to the cabinet, so a step reopens its bound part page.
+    # Like every lesson, 4 to 8 steps; November 2026: in a real niche (a U-shaped room), not inside a cabinet.
     assert 4 <= len(lesson.steps) <= 8 and all(s.text and s.picture and s.target for s in lesson.steps)
-    assert [s.key for s in lesson.steps].index("edit") == lesson.index("shelf") + 1
-    run = lessons.LessonRun(lesson, lesson.index("click"))
-    assert not run.done(FakeContext(panel={"bound.space": ""}))
-    assert run.done(FakeContext(panel={"bound.space": "Dolap 1"}))
-    part = {"state": "ok", "spec": {"layout": {"mode": "spread", "count": 2}},
-            "copies": [{"size": [764, 552, 18]}, {"size": [764, 552, 18]}]}
-    run.index = lesson.index("copies")
+    assert [s.key for s in lesson.steps] == ["room_mode", "room", "mode", "click", "pieces", "shelf", "follow"]
+    run = lessons.LessonRun(lesson, lesson.index("room"))
+    walls = [{"length": 600}, {"length": 1000}, {"length": 600}]
+    assert not run.done(FakeContext({"room": {"spec": {"shape": "single", "walls": walls[:1]}}}))
+    assert run.done(FakeContext({"room": {"spec": {"shape": "u", "walls": walls}}}))
+    run.index = lesson.index("click")
+    assert not run.done(FakeContext(panel={"bound.place": ""}))
+    assert not run.done(FakeContext(panel={"bound.place": "front"}))
+    assert run.done(FakeContext(panel={"bound.place": "niche"}))
+    run.index = lesson.index("pieces")
+    assert run.done(FakeContext(panel={"bound.pieces": 3})) and not run.done(FakeContext(panel={"bound.pieces": 1}))
+    part = {"state": "ok", "spec": {"layout": {"mode": "spread", "count": 3}},
+            "copies": [{"size": [600, 1000, 18]}] * 3}
+    run.index = lesson.index("shelf")
     assert not run.done(FakeContext({"bound_parts": [{**part, "spec": {"layout": {"mode": "spread", "count": 1}},
                                                       "copies": part["copies"][:1]}]}))
     assert run.done(FakeContext({"bound_parts": [part]}))
     run.index = lesson.index("follow")
-    cabinet = {"parameters": {"width": 700}}
-    assert not run.done(FakeContext({"cabinets": [cabinet], "bound_parts": [part]}))        # boards not followed
-    narrow = {**part, "copies": [{"size": [664, 552, 18]}, {"size": [664, 552, 18]}]}
-    assert run.done(FakeContext({"cabinets": [cabinet], "bound_parts": [narrow]}))
+    wide = [{"length": 600}, {"length": 1200}, {"length": 600}]
+    room = {"spec": {"shape": "u", "walls": wide}}
+    assert not run.done(FakeContext({"room": room, "bound_parts": [part]}))          # boards not followed
+    wider = {**part, "copies": [{"size": [600, 1200, 18]}] * 3}
+    assert run.done(FakeContext({"room": room, "bound_parts": [wider]}))
     from mobilya import i18n
     catalog = i18n.load_catalog("tr")
     assert catalog[lesson.title] == "Bağlı parça: nişe raf"

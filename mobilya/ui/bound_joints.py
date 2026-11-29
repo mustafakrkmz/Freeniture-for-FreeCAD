@@ -21,7 +21,8 @@ from mobilya.i18n import tr
 from mobilya.services import bound_joints as service
 from mobilya.ui.fields import NoWheelCombo, Section
 from mobilya.ui.qt import (
-    QColor, QFont, QGridLayout, QLabel, QObject, QPainter, QPen, QRectF, QSizePolicy, Qt, QVBoxLayout, QWidget, Signal,
+    QColor, QFont, QGridLayout, QHBoxLayout, QLabel, QObject, QPainter, QPen, QPushButton, QRectF, QSizePolicy, Qt,
+    QVBoxLayout, QWidget, Signal,
 )
 
 LOG = logging.getLogger("mobilya")
@@ -203,6 +204,20 @@ class JointSection(QObject):
         self._loaded: Joints | None = None
         self.sets: list[JointSet] = []
         self.section = Section(number, tr("Joints"))
+        # November 2026 (the bound part revision, stage 3): the joints in one line on the page ("Joints: Shelf pins ·
+        # Workshop standard ✓  Change"); the rule set and the faces' own rules are in the section, under "Advanced".
+        self.line = QWidget()
+        line = QHBoxLayout(self.line)
+        line.setContentsMargins(0, 0, 0, 0)
+        self.line_text = QLabel("")
+        self.line_text.setWordWrap(True)
+        self.line_button = QPushButton(tr("Change"))
+        self.line_button.setObjectName("link")
+        self.line_button.setToolTip(tr("Choose another rule set, one joint for all faces or a face's own joint"))
+        self.line_button.setAccessibleName(tr("Change the joints"))
+        line.addWidget(self.line_text, 1)
+        line.addWidget(self.line_button)
+        self._made: list[str] = []
         layout = QVBoxLayout(self.section.body)
         layout.setContentsMargins(6, 6, 6, 6)
         grid = QGridLayout()
@@ -369,6 +384,7 @@ class JointSection(QObject):
                 widget.blockSignals(False)
             self._loading = False
         self._size_rows()
+        self._show_line()
 
     def reset(self) -> None:
         """A new part: the workshop's default rule set, no exceptions."""
@@ -379,7 +395,36 @@ class JointSection(QObject):
     def _changed(self) -> None:
         if not self._loading:
             self._size_rows()
+            self._show_line()
             self.changed.emit()
+
+    def standard(self) -> bool:
+        """The workshop's default rule set, with no rule of the part's own (no rule for all faces, none per face)."""
+        joints = self.value()
+        default = self.default_set()
+        return (joints is not None and joints.all is None and not joints.faces and joints.rules is not None
+                and joints.rules == default)
+
+    def line_words(self) -> str:
+        """The joints in one line: what the faces get and where the rule comes from."""
+        joints = self.value()
+        what = ", ".join(self._made) if self._made else tr("no joints")
+        if joints is None:
+            return tr("Joints: none")
+        if self.standard():
+            source = tr("workshop standard ✓")
+        else:
+            bits = [joints.rules.title] if joints.rules is not None else []
+            if joints.all is not None:
+                bits.append(tr("all faces: {kind}", kind=kind_name(joints.all.kind)))
+            if joints.faces:
+                bits.append(tr("own rule on {count} faces", count=len(joints.faces)))
+            source = " · ".join(bits)
+        return tr("Joints: {what} · {source}", what=what, source=source) if source else tr(
+            "Joints: {what}", what=what)
+
+    def _show_line(self) -> None:
+        self.line_text.setText(self.line_words())
 
     # ------------------------------------------------------------------ what the faces get
     def show(self, solution: Solution | None, error: str = "") -> None:
@@ -391,6 +436,8 @@ class JointSection(QObject):
             self.drawing.set_data(None, [], [])
             self.notes.setText("")
             self.section.set_summary("")
+            self._made = []
+            self._show_line()
             return
         words = face_words(solution)
         for face in FACES:
@@ -420,6 +467,8 @@ class JointSection(QObject):
         self.notes.setText("\n".join(f"⚠ {note}" for note in notes[:3]))
         made = sorted({kind_name(row.kind) for row in rows if row.state == "made"})
         self.section.set_summary(", ".join(made) if made else tr("no joints"))
+        self._made = made
+        self._show_line()
 
     def _show_holes(self, solution: Solution, plan: Any, key: str, rows: list[FaceJoint]) -> None:
         """The Holes tab shows the bound part being edited (its copies' holes as they would be drilled)."""

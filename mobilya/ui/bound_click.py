@@ -53,11 +53,11 @@ from mobilya.domain.bound.spec import ALIGNS, MAX_COUNT, BoundPart
 from mobilya.domain.cabinet import GAP_DRAWER_BASE, Cabinet
 from mobilya.domain.overrides import replaced
 from mobilya.i18n import tr
-from mobilya.services import bound as service
+from mobilya.services import bound as service, space_words
 from mobilya.ui.bound_faces import FaceCard
 from mobilya.ui.choice_icons import tiles
-from mobilya.ui.fields import NumberBox, hint_label
-from mobilya.ui.space_card import InsideFlow, cabinet_at
+from mobilya.ui.fields import NumberBox, Segmented, hint_label
+from mobilya.ui.space_card import MAX_PIECES, InsideFlow, cabinet_at
 from mobilya.ui.qt import (
     QApplication, QEvent, QFormLayout, QFrame, QHBoxLayout, QLabel, QObject, QPushButton, QSpinBox, Qt, QVBoxLayout,
     QWidget,
@@ -90,9 +90,10 @@ STEP_NAMES = ("Part", "Face", "Gap and placing", "Add or apply")
 # November 2026: what to do now, one line at the top of the box (English source strings, translated when shown).
 LEADS = {"idle": "Move the mouse over a space in the 3D view: the board that would go there is shown. Click to choose "
                  "it.",
-         "proposal": "Add the board, or change its faces below. Another space under the mouse shows what would go "
-                     "there.",
-         "part": "To bind a face: click it on the board in the 3D view (or ⌖ on its row), then the face it goes to."}
+         "proposal": "Add the board. Another space under the mouse shows what would go there; its faces are under "
+                     "'Advanced'.",
+         "part": "To bind a face: click it on the board in the 3D view, then the face it goes to. Each face on its "
+                 "own row: 'Advanced'."}
 AGAINST_TEXTS = {True: "against it", False: "flush with it"}
 # November 2026: a back closing a frame of bound boards (``domain.bound.backs``), the cabinets' three ways.
 BACK_TEXTS = {"surface": "back|Nailed on", "groove": "back|In a groove", "rabbet": "back|In a rabbet"}
@@ -178,6 +179,11 @@ class ClickBox(QFrame):
         self.title = QLabel(tr(TITLE))
         self.title.setStyleSheet("font-weight: 650; border: none;")
         layout.addWidget(self.title)
+        self.where = QLabel("")             # stage 4: where the clicked space is ("Niche between Wall 1 and Wall 3")
+        self.where.setWordWrap(True)
+        self.where.setStyleSheet("border: none;")
+        self.where.hide()
+        layout.addWidget(self.where)
         self.hint = hint_label(tr(HINT))
         layout.addWidget(self.hint)
         self.faces = QLabel("")
@@ -233,6 +239,23 @@ class ClickBox(QFrame):
         self.thickness_label = QLabel(tr("Thickness"))
         values.addRow(self.thickness_label, self.thickness)
         layout.addLayout(values)
+
+        # Stage 4: "How many?" 1–5 as on the card for a space of a cabinet (the copies field: under "Advanced").
+        self.pieces_row = QWidget()
+        pieces = QHBoxLayout(self.pieces_row)
+        pieces.setContentsMargins(0, 0, 0, 0)
+        self.pieces_label = QLabel(tr("How many?"))
+        self.pieces_label.setStyleSheet("border: none;")
+        pieces.addWidget(self.pieces_label)
+        self.pieces = Segmented()
+        for number in range(1, MAX_PIECES + 1):
+            self.pieces.addItem(str(number), number)
+        for button, number in zip(self.pieces.buttons(), range(1, MAX_PIECES + 1)):
+            button.setAccessibleName(f"{tr('How many?')} {number}")
+        self.pieces.setAccessibleName(tr("How many?"))
+        pieces.addWidget(self.pieces, 1)
+        self.pieces_row.hide()
+        layout.addWidget(self.pieces_row)
 
         self.create_button = QPushButton(tr(CREATE_TEXTS["shelf"]))
         self.create_button.setObjectName("primary")
@@ -338,6 +361,7 @@ class BoundClicks(QObject):
         box.placing.currentIndexChanged.connect(lambda *_: self.set_placing(box.placing.currentData()))
         box.align.currentIndexChanged.connect(lambda *_: self.set_align(box.align.currentData()))
         box.count.valueChanged.connect(self.set_count)
+        box.pieces.currentIndexChanged.connect(lambda *_: self._pieces_chosen())
         box.gap.valueChanged.connect(lambda value: self._mirror(controller.start.gap, value))
         box.thickness.valueChanged.connect(lambda value: self._mirror(controller.thickness, value))
         for field in (box.gap, box.thickness):
@@ -432,7 +456,8 @@ class BoundClicks(QObject):
         return self.controller.mode == "bound" and self.app.document is not None
 
     def state(self, key: str) -> Any:
-        """What the lessons read: ``space`` (the host of a clicked space or ""), ``kind``, ``armed``, ``into``."""
+        """What the lessons read: ``space`` (the host of a clicked space or ""), ``kind``, ``armed``, ``into``,
+        ``place``, ``pieces``."""
         if key == "space":
             return self.space.host_label if self.space is not None else ""
         if key == "kind":
@@ -441,6 +466,15 @@ class BoundClicks(QObject):
             return self.armed is not None
         if key == "into":                   # November 2026: "cabinet" (its own parts) or "bound" in a cabinet
             return self.inside.into
+        if key == "place":                  # stage 4: "niche", "cabinets", "between", "front" ("" before a click)
+            if self.space is None:
+                return ""
+            try:
+                return space_words.kind_of(self.controller.scene(), self.space)
+            except (KeyError, AttributeError, ValueError):
+                return ""
+        if key == "pieces":                 # how many boards the new one makes
+            return self.controller.count.value()
         return None
 
     def _mode(self) -> str:
@@ -595,9 +629,38 @@ class BoundClicks(QObject):
                 "grain, holes and joints are set here."))
             self._sync_card(mode, canvas)
             box.fit_button.setVisible(mode in ("proposal", "part") and not canvas and bool(self._overlaps()))
+            self._simple(mode, counted)
+            c.fold(mode)
             self.inside.sync(mode)
         finally:
             self._syncing = False
+
+    def _simple(self, mode: str, counted: bool) -> None:
+        """Stage 4: a new board with "Advanced" closed is offered like a space of a cabinet: "What goes into this
+        space?", where it is, the kind, "How many?" and the button; the placing, the alignment, the gap and the
+        thickness are under "Advanced"."""
+        c, box = self.controller, self.box
+        simple = mode == "proposal" and self.space is not None and not c.advanced.isChecked()
+        box.where.setVisible(simple)
+        box.pieces_row.setVisible(simple and counted)
+        if not simple:
+            return
+        box.title.setText(tr("What goes into this space?"))
+        try:
+            box.where.setText(space_words.words(c.scene(), self.space))
+        except (KeyError, AttributeError, ValueError):
+            box.where.setText("")
+        for widget in (box.placing, box.align, box.gap_label, box.gap, box.thickness_label, box.thickness,
+                       box.count_label, box.count, box.flip_button, box.dot_note, box.faces):
+            widget.setVisible(False)
+        box.pieces.blockSignals(True)
+        box.pieces.setCurrentIndex(box.pieces.findData(c.count.value()))
+        box.pieces.blockSignals(False)
+
+    def _pieces_chosen(self) -> None:
+        number = self.box.pieces.currentData()
+        if not self._syncing and number:
+            self.box.count.setValue(int(number))
 
     def _overlaps(self) -> list:
         try:
@@ -619,7 +682,7 @@ class BoundClicks(QObject):
             if spec is not None:
                 scene = c.scene()
                 rows = relation.bindings(spec, solution if solution.ok else None, scene)
-        card.setVisible(bool(rows))
+        card.setVisible(bool(rows) and c.advanced.isChecked())     # the faces: under "Advanced" (stage 3)
         if not rows:
             return
         by_face = {row.face: row for row in rows}
@@ -794,6 +857,10 @@ class BoundClicks(QObject):
         if joints is not None:
             from mobilya.domain.bound.rules import Joints
             spec = replace(spec, joints=Joints(joints.default_set()) if fresh else joints.value())
+        # Stage 4: under a sloped ceiling the board goes up to the slope, not to the flat ceiling above it.
+        sloped = space_words.onto_slope(spec, c.scene(), self.space)
+        if sloped is not None and self._solved(sloped, c.scene()).ok:
+            spec = sloped
         c.show_proposal(spec if self.crossing else self._fitted(spec, c.scene()))
         return True
 

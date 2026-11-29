@@ -285,36 +285,38 @@ def test_flip_alignment_pick_esc_and_editing_by_clicking_a_board(gui, documents)
 
 
 def test_the_bound_part_lesson_in_freecad(gui, documents):
+    """November 2026 (the bound part revision, stage 4): the lesson in a real niche, a U-shaped room."""
     import FreeCAD
+    from mobilya.cad import room as room_model
     from tests.test_stage_g_integration import Lesson, finished, user_project
     document, before = user_project(gui)
     lesson = Lesson(gui, "bound_niche")
     app = lesson.app
-    lesson.do("cabinet", lambda: click(app.create_button))
+    kitchen = app.kitchen
+    lesson.do("room_mode", lambda: choose(app.types.type_choice, "room"))
+
+    def room():
+        if not kitchen.sections[1].is_expanded():
+            click(kitchen.sections[1].header)
+        choose(kitchen.shape, "u")
+        for (field, *_), length in zip(kitchen.wall_rows, (600, 1000, 600)):
+            field.box.setValue(length)
+        click(kitchen.room_button)
+    lesson.do("room", room)
     lesson.do("mode", lambda: choose(app.types.type_choice, "bound"))
 
-    def click_back():
+    def click_wall():
         doc = FreeCAD.getDocument(app.document)
-        root = doc.getObject(app.project["cabinets"][0]["name"])
-        placement = app.project["cabinets"][0]["placement"]
-        back = shown(root, "back")
-        y = back.Placement.Base.y
-        click_in_view(doc, root, back, (placement["x"] + 400, placement["y"] + y, placement["z"] + 600))
-    lesson.do("click", click_back)
-    try:
-        lesson.do("shelf", lambda: click(app.bound.clicks.box.create_button))
-    except AssertionError as exc:
-        context = lesson.controller.context
-        context.invalidate()
-        raise AssertionError(f"{exc}; DBG document {app.document} lesson {lesson.controller.progress.document} "
-                             f"active {FreeCAD.ActiveDocument.Name}; bound {context.project().get('bound_parts')}; "
-                             f"box {app.bound.clicks.box.status.text()}") from exc
-    lesson.do("edit", lambda: click(app.hosted_page.edit_button))
-    lesson.do("copies", lambda: app.bound.clicks.box.count.setValue(2))
+        root = room_model.container(doc)
+        wall = next(o for o in root.Group if getattr(o, "FurnitureRole", "") == "wall_2")
+        click_in_view(doc, root, wall, (600.0, -500.0, 1000.0))         # the back of the niche
+    lesson.do("click", click_wall)
+    lesson.do("pieces", lambda: click(app.bound.clicks.box.pieces.buttons()[2]))
+    lesson.do("shelf", lambda: click(app.bound.clicks.box.create_button))
 
-    def narrower():
-        choose(app.types.type_choice, "cabinet")
-        app.inputs["width"].setValue(700)
-        click(app.update_button)
-    lesson.do("follow", narrower)
+    def wider():
+        choose(app.types.type_choice, "room")
+        kitchen.wall_rows[1][0].box.setValue(1200)
+        click(kitchen.room_button)
+    lesson.do("follow", wider)
     finished(gui, lesson, document, before, "bound_niche")

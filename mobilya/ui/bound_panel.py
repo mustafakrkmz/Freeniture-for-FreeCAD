@@ -52,6 +52,9 @@ HELP = ("A bound part is a board sized and placed by the faces around it. Move t
         "face it goes to. From then on it follows its faces.")
 
 
+ADVANCED = {False: "Advanced ▸", True: "Advanced ▾"}
+
+
 def success_texts() -> dict[str, str]:
     return {"bound_create": tr("Bound part created; it follows its faces."),
             "bound_update": tr("Bound part changed."),
@@ -499,10 +502,22 @@ class BoundController(QObject):
             self.reference.addItem(tr(text), key)
         board.addRow(tr("Good face"), self.reference)
         rest.addWidget(self.board_section)
+        # November 2026 (the bound part revision, stage 3): the joints in one line, and everything about faces,
+        # placing modes, shapes, joint rules, edge bands and grain folded under "Advanced" (closed at first).
+        body.addWidget(self.joints.line)
+        self.joints.line_button.clicked.connect(self.open_joints)
+        self.advanced = QPushButton(tr(ADVANCED[False]))
+        self.advanced.setCheckable(True)
+        self.advanced.setObjectName("link")
+        self.advanced.setToolTip(tr("The board's faces and how it is placed, its shape, the joint rules, edge bands "
+                                    "and grain"))
+        self.advanced.toggled.connect(self._advanced_toggled)
+        body.addWidget(self.advanced, 0, Qt.AlignmentFlag.AlignLeft)
         body.addWidget(self.form_rest)
         body.addStretch(1)
 
         scroll = QScrollArea()
+        self.scroll = scroll
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setWidget(form)
@@ -546,6 +561,33 @@ class BoundController(QObject):
         self.reference.currentIndexChanged.connect(lambda *_: self._changed())
         self.band_rule.setChecked(True)
         return page
+
+    # ------------------------------------------------------------------ advanced
+    def _advanced_toggled(self, on: bool) -> None:
+        self.advanced.setText(tr(ADVANCED[bool(on)]))
+        clicks = getattr(self, "clicks", None)
+        if clicks is not None:
+            clicks.form_changed()
+        else:
+            self.fold("idle")
+
+    def open_joints(self) -> None:
+        """"Change" on the joints' line: the advanced settings open at the joints."""
+        self.advanced.setChecked(True)
+        self.joints.section.set_expanded(True)
+        self.scroll.ensureWidgetVisible(self.joints.section.header)
+
+    def fold(self, mode: str) -> None:
+        """What the page shows by the click flow's mode ("idle", "proposal", "part"): with "Advanced" closed only the
+        click box, the joints' line (a proposal or a part) and the part's "Apply changes" (a part); open, everything."""
+        advanced = self.advanced.isChecked()
+        self.advanced.setVisible(True)
+        self.form_rest.setVisible(advanced)
+        self.joints.line.setVisible(mode != "idle" and not advanced)
+        self.help_box.setVisible(advanced)
+        self.preview.setVisible(advanced or mode == "part")
+        self.create_button.setVisible(advanced)
+        self.update_button.setVisible(advanced or mode == "part")
 
     # ------------------------------------------------------------------ mode
     def set_mode(self, mode: str) -> None:

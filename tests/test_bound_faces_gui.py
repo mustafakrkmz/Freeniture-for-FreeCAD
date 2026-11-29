@@ -15,6 +15,7 @@ from tests.test_stage_bp2_gui import BACK_CLICK, _bound, click, qt_app, window  
 
 @pytest.fixture
 def hovering(window):
+    window.bound.advanced.setChecked(True)                           # the face card: under 'Advanced' (stage 3)
     window.hovered = []
     window.view_hooks["bound_hover"] = lambda document, marks: window.hovered.append(marks)
     window.tracked = []

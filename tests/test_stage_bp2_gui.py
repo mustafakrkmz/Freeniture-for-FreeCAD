@@ -108,6 +108,7 @@ def test_a_click_into_a_space_fills_the_form_and_adds_a_shelf_in_one_step(window
 
 def test_flip_placing_alignment_copies_gap_and_thickness_only_change_the_preview(window):
     bound = _bound(window)
+    bound.advanced.setChecked(True)                                  # ⇅, placing, gap: 'Advanced'
     clicks, box = bound.clicks, bound.clicks.box
     clicks.view_clicked([("Cabinet", "back")], BACK_CLICK)
     steps = list(window.cad.transactions)
@@ -143,6 +144,7 @@ def test_picking_one_face_in_3d_and_esc_cancels(window):
     clicks = bound.clicks
     bound.create_part()                                              # BP1's default shelf, on the bottom
     edit_made(window)
+    bound.advanced.setChecked(True)                                  # the form: under 'Advanced' (stage 3)
     bound.expert.setChecked(True)                                    # the face lists are open on the full page
     picker = bound.span_b.first
     click(picker.pick_button)
@@ -176,6 +178,7 @@ def test_picking_one_face_in_3d_and_esc_cancels(window):
 
 def test_clicking_a_bound_board_opens_it_and_its_buttons_change_it_one_step_each(window):
     bound = _bound(window)
+    bound.advanced.setChecked(True)                                  # ⇅, placing, gap: 'Advanced'
     clicks, box = bound.clicks, bound.clicks.box
     clicks.view_clicked([("Cabinet", "back")], BACK_CLICK)
     clicks.create()
@@ -262,22 +265,48 @@ def test_simple_page_full_page_names_and_the_narrow_panel(window):
     assert not any(s.is_expanded() for s in sections)
 
 
+NICHE_CLICK = (600.0, -500.0, 1000.0)     # the inner face of wall 2 of a U-shaped room 600 / 1000 / 600 mm
+
+
 def test_the_bound_part_lesson_by_clicking(window):
+    """November 2026 (the bound part revision, stage 4): the lesson is in a real niche, three shelves in three clicks."""
     from tests.test_stage_g_gui import Lesson
     user = window.document
     lesson = Lesson(window, "bound_niche")
     assert window.document != user
-    lesson.do("cabinet", lambda: click(window.create_button))
+    kitchen = window.kitchen
+    lesson.do("room_mode", lambda: choose(window.types.type_choice, "room"))
+
+    def room():
+        if not kitchen.sections[1].is_expanded():
+            click(kitchen.sections[1].header)
+        choose(kitchen.shape, "u")
+        for (field, *_), length in zip(kitchen.wall_rows, (600, 1000, 600)):
+            field.box.setValue(length)
+        click(kitchen.room_button)
+    lesson.do("room", room)
     lesson.do("mode", lambda: choose(window.types.type_choice, "bound"))
     clicks = window.bound.clicks
-    lesson.do("click", lambda: clicks.view_clicked([("Cabinet", "back")], BACK_CLICK))
-    lesson.do("bound", lambda: choose(clicks.inside.card.into, "bound"))
-    lesson.do("shelf", lambda: click(clicks.box.create_button))
+    name = window.project["room"]["name"]
+    actions = []                                                     # the child test: at most 3 clicks, no typing
+
+    def counted(action):
+        actions.append(action)
+        action()
+    lesson.do("click", lambda: counted(lambda: clicks.view_clicked([(name, "wall_2")], (name, "Face1", NICHE_CLICK))))
+    assert clicks.state("place") == "niche" and clicks.box.where.isVisible() and clicks.box.where.text()
+    from mobilya.ui.lesson_box import resolve
+    assert resolve(window, "bound.clicks.box.pieces=3") is clicks.box.pieces.buttons()[2]
+    lesson.do("pieces", lambda: counted(lambda: click(clicks.box.pieces.buttons()[2])))
+    lesson.do("shelf", lambda: counted(lambda: click(clicks.box.create_button)))
+    assert len(actions) == 3
     QApplication.processEvents()
-    lesson.do("edit", lambda: click(window.hosted_page.edit_button))
-    lesson.do("copies", lambda: clicks.box.count.setValue(2))
-    lesson.do("follow", lambda: (choose(window.types.type_choice, "cabinet"), window.inputs["width"].setValue(700),
-                                 click(window.update_button)))
+
+    def wider():
+        choose(window.types.type_choice, "room")
+        kitchen.wall_rows[1][0].box.setValue(1200)
+        click(kitchen.room_button)
+    lesson.do("follow", wider)
     assert window.lessons.run is None and "bound_niche" in window.prefs.get("lessons_done")
     assert window.document == user
     clicks.kind = "divider"

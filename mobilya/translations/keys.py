@@ -76,6 +76,8 @@ def table_keys() -> set[str]:
     keys |= set(space_card.KIND_TIPS.values())
     from mobilya.ui import hosted_board                     # November 2026: the place of a bound board in a cabinet
     keys |= set(hosted_board.FROM_WORDS.values()) | set(hosted_board.STEP_TIPS)
+    from mobilya.ui import bound_panel                      # November 2026: "Advanced ▸" on the bound part page
+    keys |= set(bound_panel.ADVANCED.values())
     keys |= set(cabinet.BASE_NAMES.values()) | set(cabinet.OVERLAY_NAMES.values()) | set(cabinet.HANDLE_NAMES.values())
     keys |= set(cabinet.FRAME_PART_NAMES.values()) | set(cabinet.GAP_DRAWER_PARTS.values())
     keys |= set(cabinet.SPACE_DRAWER_PARTS.values())                 # November 2026: drawers in split spaces

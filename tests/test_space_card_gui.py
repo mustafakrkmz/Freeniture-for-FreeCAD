@@ -95,7 +95,8 @@ def test_bound_part_stays_one_choice_away_and_is_remembered(window):
     clicks.view_clicked([("Cabinet", "back")], BACK_CLICK)
     choose(card.into, "bound")
     assert card.isVisible() and not card.body.isVisible()            # the choice stays above the bound part form
-    assert clicks.box.create_button.isVisible() and bound.form_rest.isVisible() and bound.create_button.isVisible()
+    assert clicks.box.create_button.isVisible() and bound.joints.line.isVisible() and bound.advanced.isVisible()
+    assert bound.form_rest.isHidden() and bound.create_button.isHidden()      # stage 3: the form under 'Advanced'
     assert clicks.state("into") == "bound"
     clicks.view_clicked([("Cabinet", "back")], MIDDLE)
     assert card.into.currentData() == "bound" and clicks.box.create_button.isVisible()

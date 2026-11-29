@@ -190,14 +190,15 @@ class InsideFlow:
         card.into.setCurrentIndex(max(0, card.into.findData(self.into)))
         card.into.blockSignals(False)
         card.body.setVisible(active)
-        for widget in (c.form_rest, c.preview, c.help_box, c.create_button, c.update_button):
-            widget.setVisible(not active)
         if not active:
-            return
+            return                          # the page shows the rest by "Advanced" (BoundController.fold)
+        for widget in (c.form_rest, c.preview, c.help_box, c.create_button, c.update_button, c.joints.line,
+                       c.advanced):
+            widget.setVisible(False)
         for widget in (box.face_button, box.between_button, box.hover_line, box.title, box.hint, box.faces,
                        box.dot_note, box.kind_row, box.back_type, box.placing, box.align, box.count_label, box.count,
                        box.gap_label, box.gap, box.thickness_label, box.thickness, box.create_button, box.fit_button,
-                       box.card, box.note, *box.fill_buttons.values()):
+                       box.card, box.note, box.where, box.pieces_row, *box.fill_buttons.values()):
             widget.setVisible(False)
         box.step_hint.setText(tr("Choose what goes into this space of the cabinet. Another click shows another space."))
         model, spec, leaf = target

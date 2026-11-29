@@ -20,6 +20,7 @@ def test_the_bound_part_shows_the_sizes_its_faces_may_take(window):
     choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))
     bound = window.bound
+    bound.open_joints()                                        # 'Change' on the joints' line (stage 3)
     joints = bound.joints
     # The workshop standard: a partition takes cam locks (and their dowels).
     assert _shown(joints.dowel_size) and _shown(joints.minifix_size)
