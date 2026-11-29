@@ -444,9 +444,7 @@ def test_n4_a_replaced_file_that_was_written_keeps_its_backup(panel, monkeypatch
 def test_n5_every_domain_field_is_described_in_the_schema_tables():
     from dataclasses import fields as dataclass_fields
     from mobilya.api import schemas
-    from mobilya.domain.solid.model import SolidFurniture
     assert not [f.name for f in dataclass_fields(Cabinet) if f.name not in schemas.CABINET_FIELDS]
-    assert not [f.name for f in dataclass_fields(SolidFurniture) if f.name not in schemas.SOLID_FIELDS]
     spec = schemas.cabinet_spec_schema()["properties"]
     assert spec["duct_diameter"]["x-unit"] == "mm" and spec["end_panel_left"]["description"] != "end_panel_left"
 
@@ -601,25 +599,6 @@ def test_u10_the_plan_has_a_dimension_chain_per_wall(qt_app, monkeypatch):
     # Wall 1: the fridge 600, base 600, oven 600, base 300, the L corner unit 900; wall 2 starts after the corner.
     assert texts.count("3000") == 1 and texts.count("2300") == 1               # the walls' totals as before
     assert texts.count("600") >= 3 and "300" in texts and "900" in texts and "800" in texts
-
-
-# --- U11 / U13: one word for a solid-wood piece; no board feet in Turkish ---------------------------------------------
-def test_u11_a_solid_wood_piece_is_masif_mobilya():
-    assert i18n.tr("Selected solid-wood piece") == "Seçili masif mobilya"
-    assert i18n.tr("Solid-wood furniture · {count} pieces in the project", count=2) == "Masif mobilya · projede 2 adet"
-    assert "masif mobilya" in i18n.tr("Add a cabinet or a solid-wood piece to get a quote.")
-
-
-def test_u13_board_feet_are_left_out_in_turkish(qt_app):
-    from mobilya.domain.solid.presets import PRESETS_BY_KEY
-    from mobilya.ui.solid_pdf import SolidSheet
-    from mobilya.ui.report import build_document
-    catalog = load_catalog(ROOT_CATALOG)
-    chair = PRESETS_BY_KEY["dining_chair_slats"].furniture()
-    sheets = [SolidSheet("Sandalye", chair, catalog.species_for("Meşe"))]
-    text = build_document(None, {"label": "S", "file": ""}, True, (sheets, "TL", 0.25)).toPlainText()
-    assert "Board feet" not in text and "board feet" not in text
-    assert i18n.tr("Banding and grain drawing") == "Bant ve desen çizimi"
 
 
 # --- U12: the time sheet speaks the master's language and reads both -------------------------------------------------

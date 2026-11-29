@@ -1,14 +1,16 @@
 """Open project data (stage E6): the whole project as documented JSON, and back.
 
-The export holds everything another program needs to produce the furniture: every cabinet and
-solid-wood piece with its parameters and placement, every part with its production ID, finished
+The export holds everything another program needs to produce the furniture: every cabinet with its
+parameters and placement, every part with its production ID, finished
 and saw sizes, material, edge bands per edge, grain, holes and grooves (in the face coordinates of
 the drilling plan and the CNC files), the worktop boards with their cut-outs, the hardware, the
 material cost, labour and quote, and the schema version. ``mobilya/data/project.schema.json``
 describes it (JSON Schema 2020-12) and every export is checked against it before it is written.
 
 The import reads the parameters back (anything else in the file is information) and rebuilds the
-project in a new FreeCAD document in the original order, so the production IDs stay the same.
+project in a new FreeCAD document in the original order, so the production IDs stay the same. The solid-wood pieces
+of a file written before November 2026 (schema 1.1, ``solid_pieces``) are left out: solid-wood furniture was taken
+out of the program.
 Pure Python: no FreeCAD, no Qt.
 """
 from dataclasses import asdict, dataclass, fields
@@ -21,15 +23,13 @@ from typing import Any, Iterable
 from mobilya import __version__ as VERSION
 from mobilya.domain.cabinet import LEGACY_DEFAULTS, Cabinet
 from mobilya.domain.drilling import model_plan
-from mobilya.domain.production import (
-    DEFAULT_PROJECT_CODE, clean_project_code, fixed_numbers, piece_codes, production_id,
-)
+from mobilya.domain.production import DEFAULT_PROJECT_CODE, clean_project_code
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services import json_schema
 from mobilya.services.cutlist import EDGE_NAMES, band_edges, from_model, unit_ids
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"            # 1.2 (November 2026): no solid-wood pieces any more
 # Cabinet fields added in 1.1 (October 2026): a 1.0 file was written with what they meant then.
 ADDED_IN_1_1 = ("shelf_inset", "top_mount")
 FORMAT = "mobilya-project"
@@ -133,35 +133,11 @@ def _cabinet_parts(model: dict[str, Any], unit: str) -> list[dict[str, Any]]:
     return parts
 
 
-def _solid_values(values: dict[str, Any]) -> dict[str, Any]:
-    """D+: the part exceptions as {role, key, value} objects (the inspected model may carry native lines)."""
-    if not values.get("overrides"):
-        return values
-    from dataclasses import asdict as _asdict
-    from mobilya.domain.solid.model import SolidFurniture
-    return {**values, "overrides": [_asdict(o) for o in SolidFurniture(**values).overrides]}
-
-
-def _solid_parts(spec: Any, unit: str, label: str) -> list[dict[str, Any]]:
-    from mobilya.domain.solid.stock import stock_rows
-    parts = []
-    for row in stock_rows(spec, label, unit):
-        net, rough = row.net, row.rough
-        parts.append({"id": row.part_id, "role": row.role, "name": row.part_name, "group": row.group,
-                      "species": row.species, "quantity": row.quantity,
-                      "net": {"length": _number(net[0]), "width": _number(net[1]), "thickness": _number(net[2])},
-                      "rough": {"length": _number(rough[0]), "width": _number(rough[1]),
-                                "thickness": _number(rough[2])}, "grain": "length", "note": row.note})
-    return parts
-
-
-def export_data(project: dict[str, Any], analysis: Any = None, catalog: Any = None, solids: Iterable = (),
+def export_data(project: dict[str, Any], analysis: Any = None, catalog: Any = None,
                 labour: dict[str, Any] | None = None, quote: dict[str, Any] | None = None) -> dict[str, Any]:
-    """The project as a JSON-ready dict (see the schema). ``solids`` are the inspected solid-wood models."""
+    """The project as a JSON-ready dict (see the schema)."""
     from mobilya.domain.hardware import hardware
     from mobilya.domain.layout import worktop_pieces
-    from mobilya.domain.solid.model import SolidFurniture
-    from mobilya.domain.solid.stock import joint_summary, solid_hardware
     code = clean_project_code(project.get("code") or DEFAULT_PROJECT_CODE)
     cabinets = list(project.get("cabinets", []))
     units = unit_ids(cabinets, code)
@@ -171,7 +147,7 @@ def export_data(project: dict[str, Any], analysis: Any = None, catalog: Any = No
         "created": datetime.now().isoformat(timespec="seconds"), "units": "mm",
         "project": {"label": project.get("label", ""), "code": code,
                     "currency": getattr(catalog, "currency", "") if catalog else ""},
-        "cabinets": [], "worktops": [], "solid_pieces": [], "hardware": [],
+        "cabinets": [], "worktops": [], "hardware": [],
     }
     for model in cabinets:
         unit = units.get(model.get("name", ""), "")
@@ -200,21 +176,6 @@ def export_data(project: dict[str, Any], analysis: Any = None, catalog: Any = No
             for cutout, entry in zip(piece.cutouts, item["cutouts"]):
                 entry["local"] = [_number(v) for v in cutout.local]
         data["worktops"].append(item)
-    solids = [s for s in solids if "parameters" in s]
-    codes = piece_codes([s.get("name", "") for s in solids], fixed_numbers(solids))
-    for model in solids:
-        unit = production_id(code, codes.get(model.get("name", ""), ""), "")
-        spec = SolidFurniture(**model["parameters"])
-        from mobilya.domain.solid.model import plain_parameters    # D+ fields only when used
-        data["solid_pieces"].append({
-            "id": unit, "name": model.get("name", ""), "label": model.get("label", ""),
-            "placement": {k: _number(model.get("placement", {}).get(k, 0.0)) for k in ("x", "y", "z", "rotation")},
-            "parameters": _plain(plain_parameters(_solid_values(model["parameters"]))),
-            "parts": _solid_parts(spec, unit, model.get("label", "")),
-            "joints": [{"kind": kind, "description": text, "count": count}
-                       for text, count, kind in joint_summary(spec.joints())],
-            "hardware": [{"key": h.key, "name": h.name, "quantity": h.quantity, "unit": h.unit}
-                         for h in solid_hardware(spec)]})
     if analysis is not None:
         data["hardware"] = [{"key": h.key, "name": h.name, "quantity": h.quantity, "unit": h.unit}
                             for h in analysis.hardware]
@@ -291,7 +252,7 @@ def write_json(data: dict[str, Any], target: Path) -> str:
 # ---------------------------------------------------------------------------------------------- import
 @dataclass(frozen=True)
 class ImportedItem:
-    kind: str                    # "cabinet" | "solid"
+    kind: str                    # "cabinet"
     label: str
     parameters: dict[str, Any]
     placement: dict[str, float]
@@ -333,7 +294,6 @@ def _unit_number(unit_id: str) -> int:
 
 def read_project(source: Any) -> ImportedProject:
     """Parse and check an export (dict, JSON text or path); raises FurnitureError with a short reason."""
-    from mobilya.domain.solid.model import SolidFurniture
     if isinstance(source, Path):
         try:
             source = source.read_text(encoding="utf-8")
@@ -362,12 +322,8 @@ def read_project(source: Any) -> ImportedProject:
             parameters = {**{name: LEGACY_DEFAULTS[name] for name in ADDED_IN_1_1}, **parameters}
         items.append(ImportedItem("cabinet", label, _spec_values(Cabinet, parameters, label or "Cabinet"),
                                   dict(cabinet["placement"]), _unit_number(cabinet.get("id", "")) or 10_000 + index))
-    for index, piece in enumerate(source.get("solid_pieces", [])):
-        label = piece.get("label", "")
-        items.append(ImportedItem("solid", label, _spec_values(SolidFurniture, piece["parameters"], label or "Piece"),
-                                  dict(piece["placement"]), _unit_number(piece.get("id", "")) or 10_000 + index))
     if not items and not source.get("bound_parts") and not source.get("face_boxes"):
-        raise FurnitureError(tr("The project file has no cabinet or piece."))
+        raise FurnitureError(tr("The project file has no cabinet."))
     items.sort(key=lambda item: (item.kind != "cabinet", item.order))
     project = source["project"]
     room = source.get("room")
@@ -393,7 +349,7 @@ def comparable(data: dict[str, Any]) -> dict[str, Any]:
     """An export without what differs between two documents of the same project (for round trips)."""
     data = json.loads(json.dumps(data))
     data.pop("created", None)
-    for group in ("cabinets", "solid_pieces", "bound_parts"):
+    for group in ("cabinets", "bound_parts"):
         for item in data.get(group, []):
             item.pop("name", None)
     return data

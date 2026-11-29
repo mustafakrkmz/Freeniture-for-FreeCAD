@@ -2,7 +2,6 @@
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "windows" if os.name == "nt" else "offscreen")
 
-from dataclasses import asdict
 import json
 
 import pytest
@@ -10,7 +9,6 @@ import pytest
 from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.drilling import drilling_plan
 from mobilya.domain.production import cabinet_codes
-from mobilya.domain.solid.model import SolidFurniture
 from mobilya.errors import FurnitureError
 from mobilya.services import json_schema
 from mobilya.services.materials import load_catalog
@@ -37,15 +35,13 @@ def project():
                                       **base), 0, label="Alt 1"), name="Cabinet"),
                 dict(model_at(Cabinet(width=800, door_count=2, cutout="sink", **base), 600, label="Eviye"),
                      name="Cabinet002")]
-    solids = [{"name": "SolidPiece", "label": "Masa", "parameters": asdict(SolidFurniture()),
-               "placement": {"x": 0, "y": -1500, "z": 0, "rotation": 0}}]
-    return {"label": "Mutfak", "code": "AK", "cabinets": cabinets, "solids": solids}
+    return {"label": "Mutfak", "code": "AK", "cabinets": cabinets}
 
 
 def data():
     proj = project()
     catalog = load_catalog(ROOT_CATALOG)
-    return export_data(proj, analyze(proj["cabinets"], catalog, project_code="AK"), catalog, proj["solids"])
+    return export_data(proj, analyze(proj["cabinets"], catalog, project_code="AK"), catalog)
 
 
 def test_export_is_complete_and_matches_the_schema():
@@ -64,9 +60,8 @@ def test_export_is_complete_and_matches_the_schema():
     assert door["id"] == "AK-D3-501" and door["edges"] == {"L1": 2.0, "L2": 2.0, "W1": 2.0, "W2": 2.0}
     assert door["cut_length"] == door["length"] - 4
     assert [w["id"] for w in exported["worktops"]] == ["AK-WT-01"] and exported["worktops"][0]["cutouts"]
-    table = exported["solid_pieces"][0]
-    assert table["id"] == "AK-S1" and {p["id"] for p in table["parts"]} >= {"AK-S1-01", "AK-S1-02"}
-    assert table["joints"] and exported["hardware"] and exported["cost"]["lines"]
+    assert "solid_pieces" not in exported and exported["schema_version"] == "1.2"
+    assert exported["hardware"] and exported["cost"]["lines"]
 
 
 def test_export_also_passes_an_independent_validator():
@@ -108,9 +103,8 @@ def test_read_project_rebuilds_the_specifications_in_id_order(tmp_path):
     write_json(data(), target)
     imported = read_project(target)
     assert imported.label == "Mutfak" and imported.code == "AK"
-    assert [(i.kind, i.order) for i in imported.items] == [("cabinet", 1), ("cabinet", 3), ("solid", 1)]
+    assert [(i.kind, i.order) for i in imported.items] == [("cabinet", 1), ("cabinet", 3)]
     assert Cabinet(**imported.items[1].parameters) == Cabinet(**project()["cabinets"][1]["parameters"])
-    assert SolidFurniture(**imported.items[2].parameters) == SolidFurniture()
     assert imported.items[1].placement["x"] == 600
     assert cabinet_codes(["Cabinet", "Cabinet001"], {"Cabinet001": 3}) == {"Cabinet": "D1", "Cabinet001": "D3"}
 
@@ -168,3 +162,21 @@ def test_production_tab_exports_project_data(qt_app, tmp_path):
         assert exported["cost"]["labour"] and exported["cost"]["quote"]["items"]
     finally:
         close(window)
+
+
+def test_an_older_file_with_solid_wood_pieces_still_opens_without_them(tmp_path):
+    """November 2026: solid-wood furniture left the program; a 1.1 file's pieces are valid and left out."""
+    older = data()
+    older["schema_version"] = "1.1"
+    size = {"length": 720.0, "width": 60.0, "thickness": 60.0}
+    older["solid_pieces"] = [{"id": "AK-S1", "name": "SolidPiece", "label": "Masa",
+                              "placement": {"x": 0, "y": -1500, "z": 0, "rotation": 0},
+                              "parameters": {"kind": "table"}, "joints": [], "hardware": [],
+                              "parts": [{"id": "AK-S1-01", "role": "leg_fl", "name": "Ayak", "group": "leg",
+                                         "species": "Meşe", "quantity": 1, "net": size, "rough": size,
+                                         "grain": "length", "note": ""}]}]
+    assert not validation_errors(older)
+    target = tmp_path / "eski.json"
+    write_json(older, target)
+    imported = read_project(target)
+    assert [(i.kind, i.order) for i in imported.items] == [("cabinet", 1), ("cabinet", 3)]

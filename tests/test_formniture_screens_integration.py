@@ -18,7 +18,7 @@ def test_pictures(gui, documents):
     import FreeCADGui
     from formniture.ui import workbench as formniture
     app = gui.app()
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     app.new_project()
     app.form.set_spec(CABINET)
     app.label_input.setText("Formniture")

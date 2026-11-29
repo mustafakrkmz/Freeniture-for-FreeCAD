@@ -17,7 +17,7 @@ def _shown(widget) -> bool:
 
 
 def test_the_bound_part_shows_the_sizes_its_faces_may_take(window):
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))
     bound = window.bound
     joints = bound.joints

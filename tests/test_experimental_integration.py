@@ -13,16 +13,16 @@ def test_hidden_menus_in_the_panel_and_the_preference(gui):
     from mobilya import experimental
     from mobilya.ui import commands
     controller = workbench.app()
-    solid = controller.solid
+    types = controller.types
     params = FreeCAD.ParamGet(experimental.PARAM_PATH)
     try:
         experimental.set_enabled(False)
         assert params.GetBool(experimental.PARAM, True) is False and not experimental.enabled()
-        solid.apply_experimental()
+        types.apply_experimental()
         settle(0.2)
-        family = {d for d, b in zip(solid.family_choice._data, solid.family_choice.buttons()) if not b.isHidden()}
-        assert family == {"board", "room"} and solid.method_choice.isHidden()
+        family = {d for d, b in zip(types.family_choice._data, types.family_choice.buttons()) if not b.isHidden()}
+        assert family == {"board", "room"} and types.method_choice.isHidden()
     finally:
         experimental.set_enabled(True)
-        solid.apply_experimental()
-    assert params.GetBool(experimental.PARAM, False) is True and not solid.method_choice.isHidden()
+        types.apply_experimental()
+    assert params.GetBool(experimental.PARAM, False) is True and not types.method_choice.isHidden()

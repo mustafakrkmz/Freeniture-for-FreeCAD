@@ -27,7 +27,7 @@ def _turned_spec(root) -> dict:
 def test_a_shelf_on_a_turned_bottom_slopes_and_follows_the_cabinet(gui, documents):
     app = gui.app()
     doc, root = new_cabinet(app)
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     steps = doc.UndoCount
     assert app._dispatch("bound_create", {**app._context(), "spec": _turned_spec(root), "label": "Ayakkabılık rafı"})
     settle()
@@ -45,7 +45,7 @@ def test_a_shelf_on_a_turned_bottom_slopes_and_follows_the_cabinet(gui, document
     assert bbox.ZMax - bbox.ZMin > 100                                             # its back is higher than its front
     assert app.hosts(name) == ""                    # in its own turned frame, not one of the cabinet's parts
     # The cabinet 200 mm wider: the sloping shelf follows in the same Undo step.
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     assert app.selected == root.Name or app.select_cabinet(root.Name)
     app.inputs["width"].setValue(1000)
     app.update_cabinet()
@@ -57,7 +57,7 @@ def test_the_mouse_shows_the_board_a_click_would_make(gui, documents):
     from mobilya.ui import bound_hover, bound_view
     app = gui.app()
     doc, root = new_cabinet(app)
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     settle()
     assert bound_hover.tracking() == doc.Name                                      # the page follows the mouse
     before = (sorted(o.Name for o in doc.Objects), doc.UndoCount)
@@ -82,14 +82,14 @@ def test_the_mouse_shows_the_board_a_click_would_make(gui, documents):
     settle(0.3)
     assert seen and seen[-1][0] is not None and seen[-1][1] == root.Name, seen    # the back, through the open front
     bound_hover.track(doc.Name, app.bound.clicks.hovered)
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     assert bound_hover.tracking() == ""
 
 
 def test_a_click_on_the_boards_face_then_on_the_shelf_below_binds_it(gui, documents):
     app = gui.app()
     doc, root = new_cabinet(app)
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     bound = app.bound
     clicks, box = bound.clicks, bound.clicks.box
     click_in_view(doc, root, shown(root, "back"), world(400, 552, 600))

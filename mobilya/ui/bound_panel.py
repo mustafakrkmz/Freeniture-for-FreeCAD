@@ -343,7 +343,7 @@ class BoundController(QObject):
         self._loading = False
         self._loaded: BoundPart | None = None
         self.models: list[panel_models.PanelModel] = []
-        choice = app.solid.type_choice
+        choice = app.types.type_choice
         choice.addItem(tr("Bound part"), MODE)
         choice.setToolTip(choice.toolTip() + " " + tr("Bound part: a board between faces you choose (a shelf in a "
                                                       "cabinet or a niche, a partition between two walls)."))
@@ -542,7 +542,7 @@ class BoundController(QObject):
 
     # ------------------------------------------------------------------ mode
     def set_mode(self, mode: str) -> None:
-        if mode not in ("cabinet", "solid", "room", MODE, "canvas"):
+        if mode not in ("cabinet", "room", MODE):
             return
         left = self.mode == MODE and mode != MODE
         self.mode = mode
@@ -552,11 +552,10 @@ class BoundController(QObject):
         self.page.setVisible(mine)
         if mine:
             self.app.cabinet_page.setVisible(False)
-            self.app.solid.page.setVisible(False)
             self.app.kitchen.page.setVisible(False)
-            # The outputs stay where the user is (a drawer put into a gap shows in the drawing); only the solid-wood
-            # and the room tabs, which never show bound parts, give way to the cut list.
-            if self.app.tabs.currentWidget() in (self.app.solid.tab, self.app.kitchen.tab):
+            # The outputs stay where the user is (a drawer put into a gap shows in the drawing); only the room tab,
+            # which never shows bound parts, gives way to the cut list.
+            if self.app.tabs.currentWidget() is self.app.kitchen.tab:
                 self.app.tabs.setCurrentWidget(self.app.cutlist_tab)
             self.refresh()
         self.app._controls()
@@ -911,7 +910,7 @@ class BoundController(QObject):
         if canvas is None or not model.get("canvas"):
             return
         canvas.selected = model["canvas"]
-        choice = self.app.solid.type_choice
+        choice = self.app.types.type_choice
         choice.setCurrentIndex(choice.findData("canvas"))
 
     def select_part(self, name: str) -> bool:
@@ -919,7 +918,7 @@ class BoundController(QObject):
         if self.app._busy or not any(m.get("name") == name for m in self.parts()):
             return False
         if self.mode != MODE:
-            self.app.solid.type_choice.setCurrentIndex(self.app.solid.type_choice.findData(MODE))
+            self.app.types.type_choice.setCurrentIndex(self.app.types.type_choice.findData(MODE))
         if name != self.selected and not self.form_is_dirty():
             self.selected = name
             self._refresh_list()

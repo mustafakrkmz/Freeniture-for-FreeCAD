@@ -204,7 +204,7 @@ def test_the_library_dialog_renames_duplicates_deletes_and_shares(window, monkey
 
 
 def test_the_bound_part_page_saves_and_adds_a_box_of_faces(window):
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))
     controller = window.own_templates
     assert not controller.menu_button.isHidden() and controller.save_action.isEnabled()
@@ -232,7 +232,7 @@ def test_a_design_against_the_room_is_kept_in_a_box_of_faces(window):
         "b": {"first": face("floor", "+z"), "second": face("ceiling", "-z")}}, "label": "Niş bölmesi"})
     window.refresh()
     window.bound.selected = window.project["bound"][-1]["name"]
-    window.solid.type_choice.setCurrentIndex(window.solid.type_choice.findData("bound"))
+    window.types.type_choice.setCurrentIndex(window.types.type_choice.findData("bound"))
     window.own_templates.open_save()
     dialog = window.own_templates.dialog
     dialog.scope.setCurrentIndex(dialog.scope.findData([window.bound.selected]))

@@ -179,15 +179,15 @@ TABS = {"drawing_tab": "drawing", "drill_tab": "holes", "cutlist_tab": "cutlist"
 
 
 def panel_state(app: Any, key: str, default: Any = None) -> Any:
-    """The panel's state for the lesson checks (``mode``, ``tab``, ``form.*``, ``solid.*``, ``part_page`` …)."""
+    """The panel's state for the lesson checks (``mode``, ``tab``, ``form.*``, ``part_page`` …)."""
     if key == "mode":
-        return app.solid.type_choice.currentData()
+        return app.types.type_choice.currentData()
     if key == "tab":
         if not app.outputs.isVisible():
             return ""
         current = app.tabs.currentWidget()
         names = {getattr(app, attribute): name for attribute, name in TABS.items()}
-        names.update({app.production.tab: "production", app.solid.tab: "solid", app.kitchen.tab: "room"})
+        names.update({app.production.tab: "production", app.kitchen.tab: "room"})
         return names.get(current, "")
     if key == "part_page":
         return tuple(app._part_roles) if app.part_page_open() else ()
@@ -204,12 +204,8 @@ def panel_state(app: Any, key: str, default: Any = None) -> Any:
         bound = getattr(app, "bound", None)
         clicks = getattr(bound, "clicks", None)
         return clicks.state(key[len("bound."):]) if clicks is not None else default
-    if key == "solid.details":
-        pages = ("stock", "checks", "hardware", "prices")
-        index = app.solid.details.currentIndex()
-        return pages[index] if 0 <= index < len(pages) else ""
     scope, _, name = key.partition(".")
-    form = {"form": app.form, "solid": app.solid.form}.get(scope)
+    form = {"form": app.form}.get(scope)
     if form is None:
         return default
     if name == "preset":
@@ -576,14 +572,13 @@ class LessonController(QObject):
     def _fresh_panel(self, lesson: Lesson) -> None:
         """A new lesson starts from a plain form, so no step is done before the user does it."""
         app = self.app
-        choice = app.solid.type_choice
+        choice = app.types.type_choice
         choice.setCurrentIndex(choice.findData(lesson.mode))
         app._enter_create_mode()
         app.preset_selector.setCurrentIndex(app.preset_selector.findData(PRESETS[0].key))
         app.form.set_spec(Cabinet())
         app.label_input.setText("")
         app._form_changed()
-        app.solid.form.preset_selector.setCurrentIndex(0)
         app.tabs.setCurrentWidget(app.drawing_tab)
 
     def _remember(self) -> None:
@@ -608,7 +603,7 @@ class LessonController(QObject):
 
     def _has_content(self) -> bool:
         project = self.context.project()
-        return bool(project.get("cabinets") or project.get("solids") or project.get("room"))
+        return bool(project.get("cabinets") or project.get("bound") or project.get("room"))
 
     def _save(self, progress: Progress) -> str:
         app = self.app

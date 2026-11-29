@@ -13,8 +13,8 @@ from mobilya.domain.cabinet import Cabinet
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from .. import files, preview
-from ..registry import EXPORT, MODEL, READ, ApiError, command
-from ..schemas import describe, name_schema, overwrite_schema, path_schema
+from ..registry import EXPORT, MODEL, ApiError, command
+from ..schemas import overwrite_schema, path_schema
 
 _QT: list = []        # the QApplication made for a headless run (kept alive)
 
@@ -45,33 +45,6 @@ def _analysis(session: Any) -> Any:
     if not models and not bound:
         return None
     return analyze(models, session.catalog, (session.project() or {}).get("worktops"), session.code(), bound)
-
-
-def _solid_sheets(session: Any, names: list[str] | None = None) -> list:
-    from mobilya.domain.solid.model import SolidFurniture
-    from mobilya.ui.solid_pdf import SolidSheet
-    ids = preview.piece_ids(session)
-    sheets = []
-    for model in session.solids():
-        if names and model["name"] not in names:
-            continue
-        spec = SolidFurniture(**model["parameters"])
-        sheets.append(SolidSheet(model.get("label", model["name"]), spec, session.catalog.species_for(spec.species),
-                                 ids.get(model["name"], ""), session.catalog.woods(spec)))
-    return sheets
-
-
-def _solid_rows(session: Any, names: list[str] | None = None) -> list:
-    from mobilya.domain.solid.model import SolidFurniture
-    from mobilya.domain.solid.stock import stock_rows
-    ids = preview.piece_ids(session)
-    rows = []
-    for model in session.solids():
-        if names and model["name"] not in names:
-            continue
-        rows += stock_rows(SolidFurniture(**model["parameters"]), model.get("label", model["name"]),
-                           ids.get(model["name"], ""))
-    return rows
 
 
 def _selected(session: Any, names: list[str] | None) -> list[dict[str, Any]]:
@@ -218,80 +191,6 @@ def export_hole_csv(session: Any, args: dict[str, Any], dry_run: bool) -> dict[s
                    lambda entries: {"cabinets": len(entries)})
 
 
-@command("export_stock_csv", "Export the solid-wood stock list (CSV)",
-         "Net and rough sizes, volume and species of every solid-wood part, as the Solid wood tab writes it.",
-         access=EXPORT, needs_document=True, required=("path",), properties=_file_properties(".csv"))
-def export_stock_csv(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, Any]:
-    from mobilya.services.solid_stock import export_stock_csv as write
-
-    def prepare() -> list:
-        rows = _solid_rows(session)
-        if not rows:
-            raise ApiError(tr("There is no solid-wood piece to draw."), "empty")
-        return rows
-    return _export(session, args, dry_run, (".csv",), prepare, lambda path, rows: write(rows, path),
-                   lambda rows: {"rows": len(rows)})
-
-
-def _board_properties() -> dict[str, Any]:
-    """D+: the boards the workshop has and the plan's settings (every one optional)."""
-    from mobilya.domain.solid import boards as board_model
-    number = lambda text, default: {"type": "number", "minimum": 0, "default": default,  # noqa: E731
-                                    "description": text, "x-unit": "mm"}
-    board = {"type": "object", "additionalProperties": False, "required": ["species", "thickness", "length", "width"],
-             "properties": {"species": {"type": "string", "minLength": 1, "maxLength": 120,
-                                        "description": describe("Wood species")},
-                            "thickness": number(describe("Sawn thickness", "mm"), 32), "length": number(describe("Length", "mm"), 3000),
-                            "width": number(describe("Width", "mm"), 200),
-                            "count": {"type": "integer", "minimum": 0, "default": 0,
-                                      "description": tr("How many the workshop has; 0 = as many as needed.")}}}
-    return {"boards": {"type": "array", "items": board, "default": [], "description": tr(
-                "Rough boards the workshop has; the rest is planned on boards to buy.")},
-            "board_length": number(describe("Longest board to buy", "mm"), board_model.DEFAULT_BOARD[0]),
-            "board_width": number(describe("Usual width of a board to buy", "mm"),
-                                  board_model.DEFAULT_BOARD[1]),
-            "end_margin": number(describe("Checked ends cut off", "mm"), board_model.END_MARGIN),
-            "edge_margin": number(describe("Waney edges ripped off", "mm"), board_model.EDGE_MARGIN),
-            "kerf": number(describe("Saw kerf", "mm"), board_model.KERF),
-            "names": {"type": "array", "items": {"type": "string"}, "description": tr(
-                "Only these pieces (internal names); default: every piece of the project.")}}
-
-
-def _board_plan(session: Any, args: dict[str, Any]):
-    from mobilya.services.board_plan import plan_of
-    rows = _solid_rows(session, args.get("names"))
-    if not rows:
-        raise ApiError(tr("There is no solid-wood piece to list."), "empty")
-    try:
-        return plan_of(rows, args)
-    except ValueError as exc:
-        raise ApiError(str(exc), "refused") from exc
-
-
-@command("export_board_plan_pdf", "Export the cutting plan for the boards (PDF)",
-         "Which part comes out of which rough board: the boards from above with the crosscuts, rip cuts and parts, "
-         "the saw cuts in order, the boards to buy and the yield. Grain along every part; rough sizes as in the "
-         "stock list.", access=EXPORT, needs_document=True, required=("path",),
-         properties=lambda: {**_file_properties(".pdf")(), **_board_properties()},
-         examples=({"path": "boards.pdf", "boards": [{"species": "Meşe", "thickness": 40, "length": 2500,
-                                                      "width": 180, "count": 4}]},))
-def export_board_plan_pdf(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, Any]:
-    def write(path: Path, plan) -> str:
-        from mobilya.ui.board_pdf import write_board_plan_pdf
-        return write_board_plan_pdf(plan, path, _project_label(session))
-    return _export(session, args, dry_run, (".pdf",), lambda: _board_plan(session, args), write,
-                   lambda plan: {"boards": plan.board_count, "yield": round(plan.yield_share, 4)}, qt=True)
-
-
-@command("solid_board_plan", "Plan the rough boards",
-         "The cutting plan of the solid-wood parts as data: every board with its sections, strips and parts (mm from "
-         "the board's end and edge), the saw cuts in order, the yield and the parts that need wider stock.",
-         access=READ, needs_document=True, properties=_board_properties, examples=({},))
-def solid_board_plan(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, Any]:
-    from mobilya.services.board_plan import plan_data
-    return plan_data(_board_plan(session, args))
-
-
 @command("export_appliance_csv", "Export the appliance list (CSV)",
          "Every appliance of the kitchen with its unit, size and the niche, slot or cut-out it needs.",
          access=EXPORT, needs_document=True, required=("path",), properties=_file_properties(".csv"))
@@ -306,25 +205,20 @@ def export_appliance_csv(session: Any, args: dict[str, Any], dry_run: bool) -> d
 
 # ---------------------------------------------------------------------------------------------- PDFs
 @command("export_report_pdf", "Export the production report (PDF)",
-         "The production report of the whole project: cabinets, cut list, sheets, hardware, cost and the "
-         "solid-wood pieces.", access=EXPORT, needs_document=True, required=("path",),
+         "The production report of the whole project: cabinets, cut list, sheets, hardware and cost.", access=EXPORT, needs_document=True, required=("path",),
          properties=_file_properties(".pdf", fronts=lambda: {"type": "boolean", "default": True,
                                                               "description": tr("Draw doors and drawer fronts")}))
 def export_report_pdf(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, Any]:
-    from mobilya.domain.solid.stock import DEFAULT_WASTE
-
     def prepare() -> tuple:
         analysis = _analysis(session)
-        sheets = _solid_sheets(session)
-        solid = (sheets, session.catalog.currency, DEFAULT_WASTE) if sheets else None
-        if not session.project() or not (analysis or solid):
+        if not session.project() or not analysis:
             raise ApiError(tr("The report needs at least one cabinet in the project."), "empty")
-        return analysis, {**session.project(), "appliance_types": session.catalog.appliances}, solid
+        return analysis, {**session.project(), "appliance_types": session.catalog.appliances}
 
     def write(path: Path, data: tuple) -> str:
         from mobilya.ui.report import write_pdf
-        analysis, project, solid = data
-        return write_pdf(analysis, project, path, bool(args.get("fronts", True)), solid)
+        analysis, project = data
+        return write_pdf(analysis, project, path, bool(args.get("fronts", True)))
     return _export(session, args, dry_run, (".pdf",), prepare, write, qt=True)
 
 
@@ -344,7 +238,7 @@ def export_drawing_pdf(session: Any, args: dict[str, Any], dry_run: bool) -> dic
         sheets = [DrawingSheet(m.get("label", m["name"]), Cabinet.of(m["parameters"]), m.get("placement", {}).get("z", 0.0),
                                units.get(m["name"], ""), model_extra(m), tuple(bound_rows(bound, code, m["name"])))
                   for m in chosen]
-        # the whole project: the bound and canvas boards placed in no cabinet, a sheet each at the end
+        # the whole project: the bound boards placed in no cabinet, a sheet each at the end
         loose = () if args.get("names") else tuple(bound_rows(bound, code, skip_hosts={m["name"] for m in chosen}))
         if not sheets and not loose:
             raise ApiError(tr("The project has no cabinet to draw; choose 'Cabinet in the form'."), "empty")
@@ -437,26 +331,6 @@ def export_sheets_pdf(session: Any, args: dict[str, Any], dry_run: bool) -> dict
                    qt=True)
 
 
-@command("export_solid_drawing_pdf", "Export the solid-wood drawings (PDF)",
-         "One sheet per solid-wood piece: views, joint detail, a 3D view and the title block.", access=EXPORT,
-         needs_document=True, required=("path",), properties=_file_properties(".pdf", names=lambda: {
-             "type": "array", "items": {"type": "string"},
-             "description": tr("Only these pieces (internal names); default: every piece of the project.")}))
-def export_solid_drawing_pdf(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, Any]:
-    ensure_qt()
-
-    def prepare() -> list:
-        sheets = _solid_sheets(session, args.get("names"))
-        if not sheets:
-            raise ApiError(tr("There is no solid-wood piece to draw."), "empty")
-        return sheets
-
-    def write(path: Path, sheets: list) -> str:
-        from mobilya.ui.solid_pdf import write_solid_drawing_pdf
-        return write_solid_drawing_pdf(sheets, path, _project_label(session))
-    return _export(session, args, dry_run, (".pdf",), prepare, write, lambda sheets: {"sheets": len(sheets)}, qt=True)
-
-
 @command("export_room_pdf", "Export the room drawing (PDF)",
          "The kitchen plan and every wall elevation with the cabinets and appliances.", access=EXPORT,
          needs_document=True, required=("path",), properties=_file_properties(".pdf"))
@@ -498,10 +372,9 @@ def export_installation_pdf(session: Any, args: dict[str, Any], dry_run: bool) -
 
 def _label_properties() -> dict[str, Any]:
     from mobilya.services.labels import LAYOUTS
-    return {"scope": {"type": "string", "enum": ["project", "cabinet", "piece", "material"], "default": "project",
-                      "description": tr("Which parts: the whole project, one cabinet, one solid-wood piece or one "
-                                        "material.")},
-            "name": {"type": "string", "description": tr("The cabinet or piece for scope cabinet/piece.")},
+    return {"scope": {"type": "string", "enum": ["project", "cabinet", "material"], "default": "project",
+                      "description": tr("Which parts: the whole project, one cabinet or one material.")},
+            "name": {"type": "string", "description": tr("The cabinet for scope cabinet.")},
             "material": {"type": "string", "description": tr("The material for scope material.")},
             "layout": {"type": "string", "enum": [*LAYOUTS, "custom"], "description": tr(
                 "Label size; default: the one chosen in the panel (custom: the panel's own sheet).")},
@@ -531,20 +404,15 @@ def _label_options(session: Any, args: dict[str, Any]) -> Any:
 
 def _labels(session: Any, args: dict[str, Any]) -> list:
     from mobilya.services.cutlist import from_model
-    from mobilya.services.labels import cabinet_labels, solid_labels
+    from mobilya.services.labels import cabinet_labels
     project = _project_label(session) or tr("Furniture project")
     scope = args.get("scope", "project")
-    if scope == "piece":
-        session.solid(args.get("name", ""))
-        return solid_labels(_solid_rows(session, [args["name"]]), project)
     if scope == "cabinet":
         model = session.cabinet(args.get("name", ""))
         return cabinet_labels(from_model(model, preview.project_units(session).get(model["name"], "")), project,
                               session.catalog.edge_bands)
     analysis = _analysis(session)
-    labels = cabinet_labels(list(analysis.rows) if analysis else [], project, session.catalog.edge_bands) + \
-        solid_labels(_solid_rows(session),
-                                                                                            project)
+    labels = cabinet_labels(list(analysis.rows) if analysis else [], project, session.catalog.edge_bands)
     if scope == "material":
         labels = [label for label in labels if label.material == args.get("material")]
     return labels
@@ -573,14 +441,12 @@ def export_labels_pdf(session: Any, args: dict[str, Any], dry_run: bool) -> dict
 
 def _quote(session: Any) -> tuple:
     """(quote, labour lines) of the project, as the Cost tab works them out."""
-    from mobilya.domain.solid.stock import DEFAULT_WASTE
     from mobilya.services.labour import LabourSettings, build_quote, labour_lines, project_work, quote_items
     analysis = _analysis(session)
-    solids = _solid_sheets(session)
     settings = LabourSettings.from_json(session.catalog.labour)
-    work = project_work(analysis, solids)
+    work = project_work(analysis)
     lines = labour_lines(work, settings)
-    items, material, unpriced = quote_items(analysis, session.catalog, solids, DEFAULT_WASTE)
+    items, material, unpriced = quote_items(analysis, session.catalog)
     quote = build_quote(items, work, settings, material, session.catalog.currency, unpriced) if items else None
     return quote, lines, settings
 
@@ -724,48 +590,45 @@ def export_json(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, 
 
     def prepare() -> dict[str, Any]:
         project = session.project() or {}
-        if not project.get("cabinets") and not project.get("solids") and not _bound(session):
-            raise ApiError(tr("Create or open a project with at least one cabinet or piece first."), "empty")
+        if not project.get("cabinets") and not _bound(session):
+            raise ApiError(tr("Create or open a project with at least one cabinet first."), "empty")
         quote, lines, _ = _quote(session)
         return export_data({**project, "code": session.code()}, _analysis(session), session.catalog,
-                           project.get("solids", []), labour_data(lines), quote_data(quote) if quote else None)
+                           labour_data(lines), quote_data(quote) if quote else None)
 
     def info(data: dict[str, Any]) -> dict[str, Any]:
         problems = validation_errors(data)
-        return {"cabinets": len(data["cabinets"]), "solid_pieces": len(data["solid_pieces"]),
+        return {"cabinets": len(data["cabinets"]),
                 "bound_parts": len(data.get("bound_parts", [])), "valid": not problems, "problems": problems[:5]}
     return _export(session, args, dry_run, (".json",), prepare, lambda path, data: write_json(data, path), info)
 
 
 @command("export_step", "Export STEP",
-         "The 3D model of the project as STEP (what is shown: drilled panels, fittings, worktops, solid-wood parts).",
+         "The 3D model of the project as STEP (what is shown: drilled panels, fittings, worktops).",
          access=EXPORT, needs_document=True, required=("path",), properties=_file_properties(".step"))
 def export_step(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, Any]:
     def prepare() -> None:
-        if not session.cabinets() and not session.solids() and not _bound(session):
+        if not session.cabinets() and not _bound(session):
             raise ApiError(tr("There is no cabinet to export."), "empty")
     return _export(session, args, dry_run, (".step", ".stp"), prepare,
                    lambda path, _: session.cad.export_step(session.document, path))
 
 
 @command("export_techdraw", "Make a TechDraw page",
-         "A native FreeCAD drawing page (views at a standard scale, dimensions, title block) of a cabinet, a "
-         "solid-wood piece or the whole project, in the project file. One Undo step.",
+         "A native FreeCAD drawing page (views at a standard scale, dimensions, title block) of a cabinet or the "
+         "whole project, in the project file. One Undo step.",
          access=MODEL, undo_steps=1, needs_document=True, required=("drawing",),
-         properties=lambda: {"drawing": {"type": "string", "enum": ["cabinet", "solid", "project"], "description": tr(
-             "What the page shows: a cabinet, a solid-wood piece or the whole project.")},
-             "name": {"type": "string", "description": tr("The cabinet or piece (internal name).")}})
+         properties=lambda: {"drawing": {"type": "string", "enum": ["cabinet", "project"], "description": tr(
+             "What the page shows: a cabinet or the whole project.")},
+             "name": {"type": "string", "description": tr("The cabinet (internal name).")}})
 def export_techdraw(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, Any]:
     kind = args["drawing"]
     if kind == "cabinet":
         model = session.cabinet(args.get("name", ""))
         target, code = model["name"], preview.project_units(session).get(model["name"], "")
-    elif kind == "solid":
-        model = session.solid(args.get("name", ""))
-        target, code = model["name"], preview.piece_ids(session).get(model["name"], "")
     else:
         target, code = None, session.code()
-        if not session.cabinets() and not session.solids() and not _bound(session):
+        if not session.cabinets() and not _bound(session):
             raise ApiError(tr("There is no cabinet to export."), "empty")
     if dry_run:
         return {"drawing": kind, "target": target, "code": code}

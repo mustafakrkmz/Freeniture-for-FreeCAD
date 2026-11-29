@@ -3,11 +3,9 @@
 It records every transaction name, so a test sees how many Undo steps a command would add; the real FreeCAD
 behaviour (one Undo step, save/reopen, the same model as the panel) is proved in test_api_integration.py.
 """
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from mobilya.domain.solid.model import SolidFurniture
 from mobilya.errors import FurnitureError
 from tests.kitchen_fakes import MemoryCad
 
@@ -15,13 +13,12 @@ from tests.kitchen_fakes import MemoryCad
 class ApiCad(MemoryCad):
     def __init__(self) -> None:
         super().__init__()
-        self.solid_count = 0
         self.saved: list[str] = []
         self.scratch: list[str] = []
 
     def new_project(self, label: str = "") -> str:
         name = super().new_project(label)
-        self.documents[name].update(solids={}, code="", file="")
+        self.documents[name].update(code="", file="")
         return name
 
     def inspect_project(self, document: str) -> dict[str, Any]:
@@ -43,7 +40,6 @@ class ApiCad(MemoryCad):
     # --- stage BP1: bound parts, solved by the same pure-Python solver as the CAD layer
     def _base(self, document: str) -> dict[str, Any]:
         project = MemoryCad.inspect_project(self, document)
-        project["solids"] = self.inspect_solids(document)
         project["room"] = self.inspect_room(document)
         if self._doc(document).get("face_boxes"):    # stage BP5
             project["face_boxes"] = [dict(box) for box in self._doc(document)["face_boxes"].values()]
@@ -161,53 +157,6 @@ class ApiCad(MemoryCad):
         model["explode"] = ExplodeSettings.from_json(settings).text()
         self.transactions.append("Exploded view settings")
         return {"document": document, "name": name}
-
-    # --- solid-wood pieces
-    def create_solid(self, document: str, spec: dict, label: str | None = None, placement: dict | None = None):
-        doc = self._doc(document)
-        self.solid_count += 1
-        name = "SolidPiece" if self.solid_count == 1 else f"SolidPiece{self.solid_count - 1:03d}"
-        doc["solids"][name] = self._piece(name, SolidFurniture(**spec), label or "Masa", placement or {})
-        self.transactions.append("Create solid-wood piece")
-        return {"document": document, "name": name}
-
-    def update_solid(self, document: str, name: str, spec: dict, label: str | None = None,
-                     placement: dict | None = None):
-        doc = self._doc(document)
-        old = doc["solids"][name]
-        doc["solids"][name] = self._piece(name, SolidFurniture(**spec), label or old["label"],
-                                          placement or old["placement"])
-        self.transactions.append("Change solid-wood piece")
-        return {"document": document, "name": name}
-
-    def change_solid_parts(self, document: str, name: str, changes: list, title: str = "Change part"):
-        """Stage D+: checked by the service like cad.solid.pieces.change_parts, one transaction."""
-        from mobilya.services.solid_overrides import change
-        doc = self._doc(document)
-        old = doc["solids"][name]
-        try:
-            spec = change(SolidFurniture(**old["parameters"]), changes)
-        except ValueError as exc:
-            raise FurnitureError(str(exc)) from exc
-        if spec == SolidFurniture(**old["parameters"]):
-            return {"document": document, "name": name, "changed": False}
-        doc["solids"][name] = self._piece(name, spec, old["label"], old["placement"])
-        self.transactions.append(title)
-        return {"document": document, "name": name, "changed": True}
-
-    def delete_solid(self, document: str, name: str) -> str:
-        del self._doc(document)["solids"][name]
-        self.transactions.append("Delete solid-wood piece")
-        return name
-
-    def inspect_solids(self, document: str) -> list:
-        return list(self._doc(document).get("solids", {}).values())
-
-    @staticmethod
-    def _piece(name: str, spec: SolidFurniture, label: str, placement: dict) -> dict:
-        parts = [{"role": p.role, "label": p.name, "group": p.group} for p in spec.assembly().parts]
-        return {"name": name, "label": label, "parameters": asdict(spec), "parts": parts, "part_count": len(parts),
-                "placement": {k: float(placement.get(k, 0.0)) for k in ("x", "y", "z", "rotation")}, "stale": False}
 
     # --- project
     def set_project_code(self, document: str, code: str) -> str:

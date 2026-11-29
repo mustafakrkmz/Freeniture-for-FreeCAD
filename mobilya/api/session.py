@@ -3,7 +3,7 @@
 ``Session(cad)`` with ``cad`` the workbench's ``LocalCad`` (``mobilya.cad.local``) changes a real FreeCAD
 document; ``Session()`` without one is pure Python: templates, previews (dry runs) and the catalogue work,
 model changes are refused. The project is read back from FreeCAD with the same calls the panel uses
-(``inspect_project``, ``inspect_solids``, ``inspect_room``) once per command.
+(``inspect_project``, ``inspect_room``) once per command.
 """
 import logging
 from typing import Any
@@ -82,7 +82,7 @@ class Session:
         self._project = None
 
     def project(self) -> dict[str, Any] | None:
-        """The project as the panel sees it (cabinets, worktops, code, solids, room), or None."""
+        """The project as the panel sees it (cabinets, worktops, code, room), or None."""
         if self.cad is None or not self.document:
             return None
         if self._project is None:
@@ -90,8 +90,6 @@ class Session:
                 self.document = None
                 return None
             project = self.cad.inspect_project(self.document)
-            if hasattr(self.cad, "inspect_solids"):
-                project["solids"] = self.cad.inspect_solids(self.document)
             if hasattr(self.cad, "inspect_room"):
                 project["room"] = self.cad.inspect_room(self.document)
             self._project = project
@@ -99,9 +97,6 @@ class Session:
 
     def cabinets(self) -> list[dict[str, Any]]:
         return list((self.project() or {}).get("cabinets", []))
-
-    def solids(self) -> list[dict[str, Any]]:
-        return [m for m in (self.project() or {}).get("solids", []) if "error" not in m]
 
     def room(self) -> Any:
         from mobilya.domain.room import Room
@@ -118,12 +113,6 @@ class Session:
         found = next((c for c in self.cabinets() if c["name"] == name), None)
         if found is None:
             raise ApiError(tr("Cabinet not found: {name}", name=name), "not_found")
-        return found
-
-    def solid(self, name: str) -> dict[str, Any]:
-        found = next((m for m in self.solids() if m["name"] == name), None)
-        if found is None:
-            raise ApiError(tr("Solid-wood piece not found: {name}", name=name), "not_found")
         return found
 
     # ------------------------------------------------------------------ commands

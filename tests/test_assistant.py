@@ -142,7 +142,7 @@ def test_the_tools_stay_small_and_lose_no_choice():
     from mobilya.api import mcp
     tools = {tool["name"]: tool for tool in mcp.tools()}
     assert len(json.dumps(list(tools.values()))) // 4 < 13_000                     # about 11 000 tokens now
-    assert {"kitchen_create", "room_create", "appliance_add", "solid_create", "checks_run"} <= set(tools)
+    assert {"kitchen_create", "room_create", "appliance_add", "checks_run"} <= set(tools)
     full = mcp._catalogue()["cabinet_create"]["input_schema"]["properties"]["spec"]["properties"]
     short = tools["cabinet_create"]["inputSchema"]["properties"]["spec"]["properties"]
     assert set(short) == set(full)

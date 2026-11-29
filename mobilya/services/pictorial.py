@@ -22,7 +22,6 @@ LIGHT = (0.267, -0.535, 0.802)          # from the viewer's side: top 100 %, fro
 AMBIENT = 0.6
 ROUND_FACETS = 20                       # sides of a turned leg or a round fitting
 SMOOTH_ANGLE = 25.0                     # degrees between facets drawn without a line
-END_GRAIN = 0.86                        # solid wood: faces across the grain are a little darker
 OUTLINE = (0.23, 0.25, 0.27)
 EPS = 1e-6
 
@@ -51,7 +50,6 @@ def colour_group(part) -> str:
 FITTING_COLORS = {"bar": "#4a4f57", "knob": "#4a4f57", "profile": "#9aa1aa", "latch": "#30343a",
                   "leg": "#2b2d31", "leveller": "#2b2d31", "glass": "#b9d8e8"}
 CUTOUT_COLORS = {"sink": "#b9bec5", "hob": "#2b2d31"}
-SOLID_SHADES = {"leg": 0.88, "apron": 0.94, "stretcher": 0.94, "rail": 0.94, "back": 0.94}
 
 
 def _sub(a: Vector, b: Vector) -> Vector:
@@ -571,57 +569,4 @@ def cabinet_solids(cabinet, fronts: bool = True, elevation: float = 0.0, extra: 
                 solids.append(box(low, high, color, key=key))
             else:
                 solids.append(cylinder(part.origin, part.direction, part.size[0], part.size[1], color, key))
-    return solids
-
-
-def _grain(body) -> Vector:
-    """Direction of the grain of a box: its longest side (leaned back with a chair back's tilt)."""
-    axis = max(range(3), key=lambda i: body.size[i])
-    if axis == 0 or not body.tilt:
-        return tuple(1.0 if i == axis else 0.0 for i in range(3))
-    t = math.radians(body.tilt)
-    return (0.0, math.cos(t), -math.sin(t)) if axis == 1 else (0.0, math.sin(t), math.cos(t))
-
-
-def solid_solids(spec) -> list[Solid3]:
-    """The visible body of every solid-wood part (tenons stay inside their mortises and are left out)."""
-    from mobilya.domain.solid.geometry import Box, Loft, Prism, Revolve
-    from mobilya.domain.solid.hull import Poly
-    from mobilya.domain.solid.species import species_color
-    base = species_color(spec.species)
-    solids = []
-    for part in spec.parts():
-        shade_factor = SOLID_SHADES.get(part.group, 1.0)
-        color = tuple(c * shade_factor for c in (species_color(part.species) if part.species else base))
-        end = tuple(c * END_GRAIN for c in color)
-        for index, body in enumerate(part.body):
-            if body in part.tenons:
-                continue
-            key = f"{part.role}:{index}"
-            if isinstance(body, Box):
-                solid = hexahedron(body.corners(), color, key=key)     # the x0 ring, then the x1 ring
-                grain = _grain(body)
-                faces = [Face3(f.points, end if abs(_dot(f.normal, grain)) > 0.9 else color, f.normal)
-                         for f in solid.faces]                      # faces across the grain show end grain
-                solids.append(Solid3(faces, key=key))
-            elif isinstance(body, Loft):
-                for (z0, r0), (z1, r1) in zip(body.sections, body.sections[1:]):
-                    bottom = [(r0[0], r0[1], z0), (r0[2], r0[1], z0), (r0[2], r0[3], z0), (r0[0], r0[3], z0)]
-                    top = [(r1[0], r1[1], z1), (r1[2], r1[1], z1), (r1[2], r1[3], z1), (r1[0], r1[3], z1)]
-                    solid = frustum(bottom, top, color, key=key)
-                    faces = [Face3(f.points, end if abs(f.normal[2]) > 0.9 else color, f.normal) for f in solid.faces]
-                    solids.append(Solid3(faces, key=key))
-            elif isinstance(body, Revolve):
-                solid = turned(body.cx, body.cy, body.profile, color, key)
-                faces = [Face3(f.points, end if (abs(f.normal[2]) > 0.99 and not f.round) else color, f.normal,
-                               f.round) for f in solid.faces]
-                solids.append(Solid3(faces, key=key))
-            elif isinstance(body, Prism):
-                for piece in body.convex or (body.outline,):
-                    bottom = [(body.x0, y, z) for y, z in piece]
-                    top = [(body.x1, y, z) for y, z in piece]
-                    solids.append(frustum(bottom, top, color, key=key))
-            elif isinstance(body, Poly):      # D+: wedges, keys, angled rails and splayed legs
-                centre = tuple(sum(p[i] for p in body.points) / len(body.points) for i in range(3))
-                solids.append(Solid3([_face(list(points), color, centre) for points in body.face_points()], key=key))
     return solids

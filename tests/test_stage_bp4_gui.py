@@ -32,7 +32,7 @@ def window(qt_app, tmp_path):
 
 
 def _mode(window, mode: str):
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData(mode))
 
 

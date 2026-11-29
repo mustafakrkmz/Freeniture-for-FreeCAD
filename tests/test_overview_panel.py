@@ -88,7 +88,7 @@ def test_a_part_clicked_in_the_drawing(window):
 
 def test_the_furniture_type_switch_stays_above_the_steps(window):
     layout = window.panel.layout()
-    switch = window.solid.type_choice.parentWidget()
+    switch = window.types.type_choice.parentWidget()
     while switch.parentWidget() is not window.panel:
         switch = switch.parentWidget()
     assert 0 <= layout.indexOf(switch) < layout.indexOf(window.tree_splitter)

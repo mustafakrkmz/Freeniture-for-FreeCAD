@@ -715,13 +715,11 @@ def legacy_paint_label(painter, rect, label, options, k, logo=None):
 
 
 def _labels():
-    from mobilya.services.labels import cabinet_labels, solid_labels
+    from mobilya.services.labels import cabinet_labels
     from mobilya.services.cutlist import from_model
-    from mobilya.domain.solid.model import SolidFurniture
-    from mobilya.domain.solid.stock import stock_rows
     from tests.helpers import fake_model
     rows = from_model(fake_model(Cabinet(door_count=2, back_type="groove")), "M1-D1")
-    return cabinet_labels(rows, "Mutfak")[:8] + solid_labels(stock_rows(SolidFurniture(), "Masa", "M1-S1"), "")[:3]
+    return cabinet_labels(rows, "Mutfak")[:11]
 
 
 def test_the_standard_design_prints_the_label_of_stage_e2(qt_app, monkeypatch):
@@ -993,10 +991,7 @@ def test_a_box_shows_three_shaded_faces_and_nearer_boxes_are_painted_later():
 
 def test_every_template_is_painted_in_a_correct_order():
     from mobilya.domain.presets import PRESETS
-    from mobilya.domain.solid.presets import SOLID_PRESETS
-    from mobilya.services.pictorial import (
-        cabinet_direction, cabinet_solids, ordering_problems, picture, solid_solids,
-    )
+    from mobilya.services.pictorial import cabinet_direction, cabinet_solids, ordering_problems, picture
     from tests.test_stage_e1 import CONFIGURATIONS
     configs = CONFIGURATIONS + [dict(width=900, height=820, depth=560, worktop_thickness=38, cutout="sink",
                                      door_count=2, base_type="legs", plinth_height=100),
@@ -1009,9 +1004,6 @@ def test_every_template_is_painted_in_a_correct_order():
             solids = cabinet_solids(cabinet, fronts)
             assert not ordering_problems(solids, cabinet_direction(cabinet)), (config, fronts)
             assert picture(solids, cabinet_direction(cabinet)).polygons
-    for preset in SOLID_PRESETS:
-        solids = solid_solids(preset.furniture())
-        assert not ordering_problems(solids), preset.key
     # An L corner unit is seen from its open side: from the other side its panels overlap in a ring.
     corner = Cabinet(**CONFIGURATIONS[13])
     assert corner.corner_type == "l_shape" and cabinet_direction(corner)[0] < 0
@@ -1019,8 +1011,7 @@ def test_every_template_is_painted_in_a_correct_order():
 
 
 def test_the_pictures_show_what_the_workshop_needs():
-    from mobilya.domain.solid.presets import PRESETS_BY_KEY
-    from mobilya.services.pictorial import cabinet_solids, picture, solid_solids
+    from mobilya.services.pictorial import cabinet_solids
     cabinet = Cabinet(width=800, door_count=2, drawer_count=1, drawer_height=150, drawer_position="top", base_type="legs",
                       plinth_height=100, worktop_thickness=38, cutout="hob")
     closed = {s.key for s in cabinet_solids(cabinet)}
@@ -1029,20 +1020,6 @@ def test_the_pictures_show_what_the_workshop_needs():
     assert fronts <= closed and not fronts & opened
     assert any(k.startswith("door_1::") for k in closed) and not any(k.startswith("door_1::") for k in opened)
     assert {"worktop", "cutout"} <= closed and any(k.startswith("base::leg") for k in opened)
-    # Solid wood: tenons stay hidden in their mortises; turned legs are smooth, tapered legs taper.
-    table = PRESETS_BY_KEY["dining_table_4"].furniture()
-    aprons = [s for s in solid_solids(table) if s.key.startswith("apron_front:")]
-    assert len(aprons) == 1 and aprons[0].high[0] - aprons[0].low[0] < table.length
-    turned = PRESETS_BY_KEY["farmhouse_table"].furniture()
-    leg = [s for s in solid_solids(turned) if s.key.startswith("leg_fl:")]
-    polygons = picture(leg).polygons
-    assert any(not all(p.edges) for p in polygons)             # no lines between the facets of a round leg
-    tapered = PRESETS_BY_KEY["work_table"].furniture()
-    leg = [s for s in solid_solids(tapered) if s.key.startswith("leg_fl:")]
-    faces = [f for s in leg for f in s.faces if f.normal[2] < -0.99]
-    foot = min(faces, key=lambda f: f.points[0][2])
-    assert max(p[0] for p in foot.points) - min(p[0] for p in foot.points) == pytest.approx(tapered.foot_size)
-    assert tapered.foot_size < tapered.leg_size                   # narrower at the foot
 
 
 def _paint_sheets(kind):
@@ -1051,22 +1028,12 @@ def _paint_sheets(kind):
     image.fill(QColor("white"))
     painter = QPainter(image)
     try:
-        if kind == "cabinet":
-            from mobilya.ui.drawing_pdf import DrawingSheet, _paint_sheet
-            from tests.test_stage_e1 import CONFIGURATIONS
-            for index, config in enumerate(CONFIGURATIONS, 1):
-                for inside in (True, False):
-                    yield config, _paint_sheet(painter, DrawingSheet(f"Dolap {index}", Cabinet(**config), 0.0,
-                                                                     f"M1-D{index}"), "Mutfak", index, 9, inside)
-        else:
-            from mobilya.domain.solid.presets import SOLID_PRESETS
-            from mobilya.domain.solid.species import DEFAULT_SPECIES, find_species
-            from mobilya.ui.solid_pdf import SolidSheet, _paint_sheet
-            for index, preset in enumerate(SOLID_PRESETS, 1):
-                spec = preset.furniture()
-                yield preset.key, _paint_sheet(painter, SolidSheet(preset.key, spec,
-                                                                   find_species(DEFAULT_SPECIES, spec.species),
-                                                                   f"M1-S{index}"), "Proje", index, 9)
+        from mobilya.ui.drawing_pdf import DrawingSheet, _paint_sheet
+        from tests.test_stage_e1 import CONFIGURATIONS
+        for index, config in enumerate(CONFIGURATIONS, 1):
+            for inside in (True, False):
+                yield config, _paint_sheet(painter, DrawingSheet(f"Dolap {index}", Cabinet(**config), 0.0,
+                                                                 f"M1-D{index}"), "Mutfak", index, 9, inside)
     finally:
         painter.end()
 
@@ -1075,7 +1042,7 @@ def _overlap(a, b) -> bool:
     return a.intersected(b).width() > 0.5 and a.intersected(b).height() > 0.5
 
 
-@pytest.mark.parametrize("kind", ["cabinet", "solid"])
+@pytest.mark.parametrize("kind", ["cabinet"])
 def test_nothing_overlaps_on_any_drawing_sheet(qt_app, kind):
     from mobilya.ui.drawing_pdf import _border
     border = _border()

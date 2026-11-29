@@ -19,7 +19,6 @@ from mobilya.domain import cabinet as cab
 from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.presets import PRESETS_BY_KEY
 from mobilya.domain.room import preset
-from mobilya.domain.solid.model import SolidFurniture
 from mobilya.i18n import tr
 from mobilya.services import json_schema
 from mobilya.settings import Settings
@@ -47,7 +46,6 @@ def session(cad, settings):
     session.execute("project_new", {"label": "Mutfak", "code": "T1"})
     session.execute("cabinet_create", {"preset": "kitchen_base", "label": "Alt 1"})
     session.execute("cabinet_create", {"preset": "kitchen_base", "label": "Alt 2"})
-    session.execute("solid_create", {"preset": "dining_table_4"})
     session.execute("bound_create", {"spec": bound_shelf("Cabinet"), "label": "Raf"})     # stage BP1
     session.execute("panel_model_save", {"model": {"key": "usta_18", "name": "Usta 18 mm", "material": "Suntalam",
                                                    "thickness": 18}})
@@ -81,7 +79,7 @@ def bound_shelf(cabinet: str, gap: float = 150) -> dict:
 
 
 def first(session, what="cabinets"):
-    return (session.cabinets() if what == "cabinets" else session.solids())[0]["name"]
+    return session.cabinets()[0]["name"]
 
 
 def library_file(tmp_path) -> Path:
@@ -131,7 +129,6 @@ def panel_model_file(tmp_path) -> Path:
 # Valid arguments for every command, run against the session above. A new command must be added here.
 def examples(session, tmp_path) -> dict:
     cabinet = first(session)
-    piece = first(session, "solids")
     out = tmp_path / "exports"
     return {
         "appliance_add": {"appliance": "dishwasher_60_integrated"},
@@ -210,10 +207,7 @@ def examples(session, tmp_path) -> dict:
         "export_report_pdf": {"path": str(out / "report.pdf")},
         "export_room_pdf": {"path": str(out / "room.pdf")},
         "export_installation_pdf": {"path": str(out / "installation.pdf")},
-        "export_solid_drawing_pdf": {"path": str(out / "solid.pdf")},
-        "export_board_plan_pdf": {"path": str(out / "boards.pdf")}, "solid_board_plan": {},
         "export_step": {"path": str(out / "model.step")},
-        "export_stock_csv": {"path": str(out / "stock.csv")},
         "export_techdraw": {"drawing": "cabinet", "name": cabinet},
         "hardware_choose": {"name": cabinet, "hinge": "blum_clip_top_blumotion_110_inserta"},
         "hardware_describe": {"key": "samet_master_110_48"},
@@ -249,9 +243,6 @@ def examples(session, tmp_path) -> dict:
         "room_create": {"shape": "single", "wall_lengths": [3600]},
         "room_delete": {},
         "room_update": {"wall_lengths": [3800], "slopes": [{"wall": 1, "knee": 1200, "angle": 40}]},   # BP4
-        "solid_create": {"preset": "dining_bench"},
-        "solid_delete": {"name": piece},
-        "solid_update": {"name": piece, "spec": {"length": 1500}},
         "templates_list": {"kind": "all"},
         "units_change": {"units": [{"name": cabinet, "spec": {"door_count": 2}}], "title": "Change kitchen units"},
         "view_fronts": {"visible": False},
@@ -301,9 +292,6 @@ def test_the_cabinet_schema_is_generated_from_the_domain():
     assert properties["plinth_height"]["minimum"] == 0
     assert properties["bay_widths"]["type"] == ["array", "string"]
     assert "(mm)" in properties["width"]["description"]
-    solid = schemas.solid_properties()
-    assert set(solid) == {f.name for f in fields(SolidFurniture)}
-    assert solid["kind"]["enum"] == ["table", "coffee_table", "bench", "chair", "trestle"]
 
 
 def test_every_template_value_passes_its_own_schema():
@@ -354,8 +342,6 @@ def test_the_domain_refuses_with_its_own_translated_message(settings):
         assert answer == {"ok": False, "command": "cabinet_create", "code": "refused", "error": message}
     answer = session.run("cabinet_create", {"label": "x" * 81}, dry_run=True)
     assert answer["error"] == tr("A cabinet name must have 1–{maximum} characters.", maximum=80)
-    answer = session.run("solid_create", {"spec": {"kind": "sofa"}}, dry_run=True)
-    assert answer["error"] == tr("The furniture type must be a table, coffee table, bench, chair or trestle table.")
 
 
 def test_the_schema_refuses_what_the_domain_does_not_see(settings):
@@ -427,11 +413,11 @@ def test_every_model_command_is_one_transaction(session, cad, tmp_path):
     (tmp_path / "old.FCStd").write_text("x", encoding="utf-8")
     calls = examples(session, tmp_path)
     order = ["cabinet_create", "cabinet_update", "cabinet_move", "units_change", "cabinet_duplicate",
-             "solid_update", "solid_create", "room_create", "room_update", "appliance_add", "export_techdraw",
+             "room_create", "room_update", "appliance_add", "export_techdraw",
              "part_change", "part_reset", "part_step", "cabinet_rebuild", "cabinet_explode",
              "hardware_choose",
              "cabinet_delete",
-             "solid_delete", "room_delete"]
+             "room_delete"]
     for name in order:
         before = len(cad.transactions)
         session.execute(name, calls[name])
@@ -480,15 +466,14 @@ def test_describe_and_checks(session):
     described = session.execute("project_describe")
     assert described["units"] == {"length": "mm", "angle": "degree"} and described["code"] == "T1"
     assert [c["unit_id"] for c in described["cabinets"]] == ["T1-D1", "T1-D2"]
-    assert described["solids"][0]["unit_id"] == "T1-S1"
     assert described["cabinets"][0]["parts"][0]["part_id"] == "T1-D1-01"
     # BP1: a bound shelf
-    assert described["next_ids"] == {"cabinet": "T1-D3", "solid": "T1-S2", "bound": "T1-B2"}
+    assert described["next_ids"] == {"cabinet": "T1-D3", "bound": "T1-B2"}
     assert [(b["unit_id"], b["copies"][0]["id"]) for b in described["bound_parts"]] == [("T1-B1", "T1-B1-01")]
     with_checks = session.execute("project_describe", {"checks": True})
     assert with_checks["checks"]["count"] == session.execute("checks_run")["count"]
     checks = session.execute("checks_run")
-    assert set(checks) >= {"cabinets", "solids", "worktops", "kitchen", "stale", "count"}
+    assert set(checks) >= {"cabinets", "worktops", "kitchen", "stale", "count"}
     assert [c["name"] for c in checks["cabinets"]] == [c["name"] for c in session.cabinets()]
 
 
@@ -540,9 +525,8 @@ def test_the_cut_list_equals_the_panels_export(session, tmp_path):
 def test_csv_and_json_exports(session, tmp_path):
     out = tmp_path / "exports"
     session.execute("export_banding_csv", {"path": str(out / "band.csv")})
-    session.execute("export_stock_csv", {"path": str(out / "stock.csv")})
     data = session.execute("export_json", {"path": str(out / "project.json")})
-    assert data["valid"] and data["cabinets"] == 2 and data["solid_pieces"] == 1
+    assert data["valid"] and data["cabinets"] == 2 and "solid_pieces" not in data
     written = json.loads((out / "project.json").read_text(encoding="utf-8"))
     assert written["project"]["code"] == "T1" and written["cost"]["quote"]["total"] > 0
     cnc = session.execute("export_cnc", {"folder": str(out / "cnc"), "formats": ["dxf", "gcode"]})
@@ -558,11 +542,11 @@ def test_pdf_exports(session, tmp_path):
     cabinet = session.execute("project_describe", {})["cabinets"][0]["name"]
     session.execute("drawing_sheets", {"sheets": SHEETS(cabinet)})
     for name in ("export_drawing_pdf", "export_drilling_pdf", "export_report_pdf", "export_labels_pdf",
-                 "export_solid_drawing_pdf", "export_room_pdf", "export_exploded_pdf",
+                 "export_room_pdf", "export_exploded_pdf",
                  "export_installation_pdf", "export_sheets_pdf"):
         result = session.execute(name, {"path": str(out / f"{name}.pdf")})
         pages[name] = pdf_page_count(result["path"])[0]
-    assert pages["export_drawing_pdf"] > 2 and pages["export_solid_drawing_pdf"] == 1     # + a sheet per part
+    assert pages["export_drawing_pdf"] > 2                # + a sheet per part
     assert pages["export_exploded_pdf"] == 2
     assert pages["export_sheets_pdf"] == 1            # one page per sheet
     assert all(count >= 1 for count in pages.values()), pages

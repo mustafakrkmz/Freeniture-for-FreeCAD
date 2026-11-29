@@ -11,11 +11,8 @@ from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.presets import PRESETS, PRESETS_BY_KEY
 from mobilya.domain.production import (
     cabinet_codes, clean_project_code, compact_ids, join_ids, next_cabinet_code, part_code, piece_codes,
-    production_id, solid_part_code, worktop_id,
+    production_id, worktop_id,
 )
-from mobilya.domain.solid.model import SolidFurniture
-from mobilya.domain.solid.presets import SOLID_PRESETS
-from mobilya.domain.solid.stock import group_stock, stock_rows
 from mobilya.errors import FurnitureError
 from mobilya.services.cutlist import (
     FIELDS, OPTIMIZER_FIELDS, band_rows, band_summary, edges_text, excel_headers, export_band_csv, export_csv,
@@ -68,18 +65,6 @@ def test_part_codes_follow_the_published_table():
                 "door_1_stile_l": "501L", "door_1_panel": "501P", "drawer_3_face": "603", "drawer_3_bottom": "703M",
                 "drawer_1_side_r": "701R", "filler_top_cleat": "19", "something_new": "SOMETHINGNEW"}
     assert {role: part_code(role) for role in expected} == expected
-
-
-def test_solid_wood_parts_get_unique_codes():
-    for preset in SOLID_PRESETS:
-        spec = preset.furniture()
-        roles = [p.role for p in spec.parts()] + [e.key for e in spec.assembly().extras]
-        codes = [solid_part_code(role) for role in roles]
-        assert len(set(codes)) == len(codes), (preset.key, dict(zip(roles, codes)))
-        # D+: wedges (W…) and keys (K…) are numbered by their rail and leg
-        assert all(code[:1].isdigit() or code[:1] in "WK" for code in codes), (preset.key, dict(zip(roles, codes)))
-    assert solid_part_code("leg_fl") == "01" and solid_part_code("top_2") == "102"
-    assert solid_part_code("back_slat_3") == "403" and solid_part_code("corner_block") == "92"
 
 
 def test_unit_numbers_come_from_freecad_names_not_list_order():
@@ -138,15 +123,6 @@ def test_rows_without_a_unit_keep_the_old_shape():
     model = model_at(Cabinet(), label="Dolap")
     assert all(row.part_id == "" for row in from_model(model))
     assert all(row.part_id.startswith("M2-D4-") for row in from_model(model, "M2-D4"))
-
-
-def test_solid_stock_rows_carry_ids():
-    spec = SolidFurniture()
-    rows = stock_rows(spec, "Masa", "M1-S1")
-    assert {r.role: r.part_id for r in rows}["leg_fl"] == "M1-S1-01"
-    legs = next(r for r in group_stock(rows) if r.group == "leg")
-    assert legs.part_id == "M1-S1-01, M1-S1-02, M1-S1-03, M1-S1-04"
-    assert all(r.part_id == "" for r in stock_rows(spec, "Masa"))
 
 
 # ---------------------------------------------------------------------- CSV profiles

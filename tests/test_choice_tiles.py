@@ -115,16 +115,12 @@ def _all_tiles(choice):
 
 
 def test_the_other_panels_choices_are_tiles(app):  # noqa: F811
-    """Stage 5: the kitchen's, the solid-wood form's, the canvas's and the bound part's choices are tiles too."""
+    """Stage 5: the kitchen's and the bound part's choices are tiles too."""
     kitchen = app.kitchen
     for choice in (kitchen.shape, kitchen.opening_hinge, kitchen.opening_swing, kitchen.variant_choice,
                    kitchen.plan_mode, kitchen.free_kind, kitchen.free_seating):
         _all_tiles(choice)
     assert kitchen.free_seating.currentData() > 0                  # the seating overhang in mm, drawn with stools
-    for key in ("kind", "leg_shape", "stretchers", "top_fixing", "back_style", "joint", "tenon_style",
-                "stretcher_tenon"):
-        _all_tiles(app.solid.form.choices[key])
-    _all_tiles(app.solid.form.rotation_input)
     from mobilya.ui.bound_click import ClickBox
     box = ClickBox()
     for choice in (box.kind, box.back_type, box.placing, box.align, box.gap_front):

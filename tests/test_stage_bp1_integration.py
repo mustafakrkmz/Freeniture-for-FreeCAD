@@ -313,7 +313,7 @@ def test_the_panel_step_adds_a_shelf_and_a_click_on_its_board_selects_it(gui):
     controller.label_input.setText("Dolap BP1")
     controller.create_cabinet()
     doc = FreeCAD.getDocument(controller.document)
-    choice = controller.solid.type_choice
+    choice = controller.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))
     bound = controller.bound
     assert not bound.page.isHidden()

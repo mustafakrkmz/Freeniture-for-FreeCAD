@@ -20,19 +20,17 @@ from typing import IO, Any
 
 PROTOCOL_VERSION = "2025-06-18"
 # The tools an assistant sees, by what people make: projects; cabinets (doors, drawers, parts); kitchens and rooms;
-# solid-wood pieces; the checks. Every other command (exports, rules, canvases, bound parts …) is one
-# freeniture_command away.
+# the checks. Every other command (exports, rules, bound parts …) is one freeniture_command away.
 TOOLS = ("panel_state", "project_describe", "project_new", "project_open", "project_save", "project_select",
          "templates_list", "cabinet_options", "cabinet_create", "cabinet_update", "cabinet_delete",
          "cabinet_duplicate", "cabinet_move", "door_place", "part_material", "part_adjustable", "part_change",
          "part_reset",
          "room_create", "kitchen_create", "kitchen_plan", "kitchen_module", "appliance_add", "kitchen_fit",
-         "solid_create", "solid_update",
          "view_fronts", "view_xray", "checks_run", "model_undo", "model_redo")
 # What a tool gets when the assistant does not say otherwise: the short answers (the long ones cost every later step).
 SHORT = {"templates_list": {"details": False}, "project_describe": {"brief": True, "parts": False}}
 EXPORTS = ("export_cutlist_csv", "export_banding_csv", "export_quote_pdf", "export_drawing_pdf",
-           "export_drilling_pdf", "export_labels_pdf", "export_board_plan_pdf", "export_installation_pdf",
+           "export_drilling_pdf", "export_labels_pdf", "export_installation_pdf",
            "export_cnc", "export_step", "export_json", "render_image", "export_sheets_pdf")
 INSTRUCTIONS = (
     "Freeniture designs cabinets, kitchens and furniture in FreeCAD; lengths are millimetres. The user often speaks "
@@ -71,8 +69,7 @@ INSTRUCTIONS = (
     "'kapaklar', material 'antrasit'). A photo-like picture: render_image through freeniture_command. "
     "Kitchens: room_create, then kitchen_create (a template), kitchen_plan (a wall filled smartly; dry_run shows it, "
     "another seed gives another arrangement) or kitchen_module (one module at the next free place), appliance_add, "
-    "kitchen_fit. "
-    "Solid wood: solid_create/solid_update.\n"
+    "kitchen_fit.\n"
     "Verify: after a kitchen, appliances, corner units or changes to several cabinets, run checks_run and tell the "
     "user any problem it finds in plain words; a refused command explains why, say it and offer a fix.\n"
     "Ask one short question instead of guessing when the request is ambiguous (which cabinet, shelves per bay after a "
@@ -121,7 +118,7 @@ def compact(schema: Any, seen: dict[str, str] | None = None, where: str = "") ->
     """A tool's arguments as an assistant needs them every step: descriptions cut to their first sentence, examples
     and notes left out, a cabinet's settings every one by name with its type and choices but without its description
     (``freeniture_help`` has them all), and a big part met before in another tool (the cabinet settings of
-    cabinet_update, checks_run and kitchen_create, the solid-wood piece of solid_update, the room of kitchen_create)
+    cabinet_update, checks_run and kitchen_create, the room of kitchen_create)
     only named: "the same as cabinet_create's spec"."""
     seen = {} if seen is None else seen
     if isinstance(schema, list):
@@ -186,7 +183,7 @@ def tools() -> list[dict[str, Any]]:
         found.append({"name": name, "description": f"{entry['summary']}. {_sentence(entry['description'], 300)}",
                       "inputSchema": schema, "annotations": {"readOnlyHint": entry["access"] == "read"}})
     found.append({"name": "freeniture_command", "description": "Run any other Freeniture command by name: exports, "
-                  "rules, canvases, bound parts … (freeniture_help lists them).",
+                  "rules, bound parts … (freeniture_help lists them).",
                   "inputSchema": {"type": "object", "required": ["command"], "properties": {
                       "command": {"type": "string"}, "args": {"type": "object"},
                       "dry_run": {"type": "boolean"}}}})

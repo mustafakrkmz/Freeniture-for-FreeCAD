@@ -115,7 +115,7 @@ def test_the_steps_follow_the_kitchen_and_get_the_whole_panel(window):
     assert all(note.text() for note in kitchen.room_notes)   # no room yet: each step says what to do first
     kitchen = build_room(window, "single", (3600,))
     assert not any(note.text() for note in kitchen.room_notes)
-    window.solid.type_choice.setCurrentIndex(0)
+    window.types.type_choice.setCurrentIndex(0)
     assert not window.tree_splitter.isHidden()
 
 

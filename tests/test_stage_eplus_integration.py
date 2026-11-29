@@ -116,50 +116,16 @@ def test_older_files_keep_their_ids_and_upgrade(cad, tmp_path):
     assert [document.getObject(n).ProductionNumber for n in names[1:]] == [2, 3]
 
 
-def test_solid_piece_numbers_and_json_round_trip(cad, tmp_path):
-    from mobilya.domain.solid.model import SolidFurniture
-    from mobilya.services.project_json import export_data, write_json
-    doc = cad.new_project("E+ solid")
-    pieces = [cad.create_solid(doc, asdict(SolidFurniture()), f"Masa {i + 1}", {**PLACE, "y": -1500, "x": 1500 * i})
-              ["name"] for i in range(2)]
-    cad.delete_solid(doc, pieces[0])
-    fresh = cad.create_solid(doc, asdict(SolidFurniture()), "Masa 3", {**PLACE, "y": -1500, "x": 3000})["name"]
-    assert fresh == pieces[0]
-    numbers = {p["label"]: p["number"] for p in cad.inspect_solids(doc)}
-    assert numbers == {"Masa 2": 2, "Masa 3": 3}
-    cad.create_cabinet(doc, Cabinet(width=600, door_count=1), "Dolap", PLACE)
-    names = [cad.create_cabinet(doc, Cabinet(width=600, door_count=1), f"D{i}", _at(700 * (i + 1)))["name"]
-             for i in range(2)]
-    cad.delete_cabinet(doc, names[0])               # cabinets D1, D3
-    data = export_data(cad.inspect_project(doc), solids=cad.inspect_solids(doc))
-    assert [c["id"] for c in data["cabinets"]] == ["M1-D1", "M1-D3"]
-    assert [p["id"] for p in data["solid_pieces"]] == ["M1-S2", "M1-S3"]
-    path = tmp_path / "proje.json"
-    write_json(data, path)
-    imported = run_task("import_json", {"path": str(path)}, cad)["document"]
-    again = export_data(cad.inspect_project(imported), solids=cad.inspect_solids(imported))
-    assert [c["id"] for c in again["cabinets"]] == ["M1-D1", "M1-D3"]
-    assert [p["id"] for p in again["solid_pieces"]] == ["M1-S2", "M1-S3"]
-    # The imported project's counter starts after the highest number: no gap number is reused.
-    assert cad.inspect_project(imported)["next_numbers"] == {"D": 4, "S": 4}
-    cad.create_cabinet(imported, Cabinet(width=600, door_count=1), "Yeni", _at(5000))
-    assert _units(cad, imported)["Yeni"] == "M1-D4"
-    with pytest.raises(Exception):
-        cad.set_production_number(imported, cad.inspect_project(imported)["cabinets"][0]["name"], 3)
-
-
 def test_techdraw_pages_get_an_isometric_view(cad):
     """E+ 8: the 3D view on the TechDraw page, seen like the PDF's (an L corner from its open side)."""
     import FreeCAD
     from mobilya.cad import techdraw
-    from mobilya.domain.solid.model import SolidFurniture
     doc = cad.new_project("E+ techdraw")
     fc = FreeCAD.getDocument(doc)
     straight = cad.create_cabinet(doc, Cabinet(width=800, door_count=2), "Düz", PLACE)["name"]
     corner = cad.create_cabinet(doc, Cabinet(corner_type="l_shape", corner_side="right", width=900, corner_width=900,
                                              door_count=2, height=820, depth=560), "Köşe", _at(1500))["name"]
-    piece = cad.create_solid(doc, asdict(SolidFurniture()), "Masa", {**PLACE, "y": -2000})["name"]
-    for name, kind, sign in ((straight, "cabinet", 1), (corner, "cabinet", -1), (piece, "solid", 1)):
+    for name, kind, sign in ((straight, "cabinet", 1), (corner, "cabinet", -1)):
         result = run_task("techdraw", {"document": doc, "drawing": kind, "target": name, "project": "P",
                                        "code": "M1"}, cad)
         page = next(o for o in fc.Objects if o.TypeId == "TechDraw::DrawPage" and o.Label == result["path"])

@@ -4,7 +4,7 @@ A new module adds its file here and nothing else (``parts``: the per-part except
 ``hardware``: the catalogues of stage F; ``bound``: the bound parts of stage BP1; ``bound_joints``: their joints,
 stage BP3).
 """
-from . import catalogue, project, cabinets, solids, kitchen, checks, exports, parts, hardware, bound  # noqa: F401
+from . import catalogue, project, cabinets, kitchen, checks, exports, parts, hardware, bound  # noqa: F401
 from . import bound_joints  # noqa: F401  (stage BP3: joints of the bound parts)
 from . import own_templates  # noqa: F401  (stage BP5: the workshop's own templates, boxes of faces)
 from . import operations  # noqa: F401  (October 2026: grooves, rabbets and holes on single parts, their templates)

@@ -23,9 +23,8 @@ def snapshot(session: api.Session) -> dict:
     for cabinet in described["cabinets"]:
         cabinet.pop("holes_stale"), cabinet.pop("fittings_stale")
     # FreeCAD's Undo of a delete puts the object back at the end of the document: compare by name.
-    for key in ("cabinets", "solids"):
-        described[key].sort(key=lambda unit: unit["name"])
-    return {key: described[key] for key in ("cabinets", "solids", "worktops", "room", "errors")}
+    described["cabinets"].sort(key=lambda unit: unit["name"])
+    return {key: described[key] for key in ("cabinets", "worktops", "room", "errors")}
 
 
 @pytest.fixture
@@ -52,10 +51,7 @@ def test_every_model_command_is_one_undo_step_that_undo_reverts(session, tmp_pat
         ("cabinet_duplicate", {"name": "Cabinet001"}, "Create cabinet"),
         ("kitchen_fit", {}, "Fit run to wall"),        # a filler closes the last 300 mm
         ("room_update", {"wall_lengths": [3000]}, "Change room"),
-        ("solid_create", {"preset": "dining_table_4"}, "Create solid-wood piece"),
-        ("solid_update", {"name": "SolidPiece", "spec": {"length": 1500}}, "Change solid-wood piece"),
         ("export_techdraw", {"drawing": "cabinet", "name": "Cabinet"}, "Create drawing page"),
-        ("solid_delete", {"name": "SolidPiece"}, "Delete solid-wood piece"),
         ("cabinet_delete", {"name": "Cabinet001"}, "Delete cabinet"),
         ("room_delete", {}, "Delete room"),
     ]
@@ -85,7 +81,6 @@ def test_a_batch_survives_save_and_reopen(session, cad, tmp_path):
         {"command": "cabinet_create", "args": {"preset": "kitchen_drawer_base", "spec": {"connector": "dowel"}},
          "repeat": 2},
         {"command": "cabinet_create", "args": {"preset": "corner_base"}},
-        {"command": "solid_create", "args": {"preset": "coffee_table_shelf"}},
         {"command": "project_save", "args": {"path": str(target)}}], session)
     assert report["ok"], report
     before = snapshot(session)

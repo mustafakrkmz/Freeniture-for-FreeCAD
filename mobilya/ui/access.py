@@ -73,11 +73,8 @@ def unnamed_buttons(root: QWidget) -> list[QAbstractButton]:
 
 # ------------------------------------------------------------------------------------------------ keyboard
 def primary_button(app: Any) -> Any:
-    """The button Ctrl+Enter presses: Add or Apply of the cabinet or of the solid-wood piece."""
-    mode = app.solid.type_choice.currentData()
-    if mode == "solid":
-        solid = app.solid
-        return solid.create_button if solid.selected is None else solid.update_button
+    """The button Ctrl+Enter presses: Add or Apply of the cabinet or of the bound part."""
+    mode = app.types.type_choice.currentData()
     if mode == "cabinet":
         return app.create_button if app.selected is None else app.update_button
     if mode == "bound":                   # stage BP2: Add or Apply of the bound part
@@ -96,9 +93,7 @@ def press_primary(app: Any) -> bool:
 
 
 def visible_sections(app: Any) -> list:
-    mode = app.solid.type_choice.currentData()
-    if mode == "solid":
-        return list(app.solid.form.sections)
+    mode = app.types.type_choice.currentData()
     if mode == "room":
         return list(app.kitchen.sections)
     if mode == "bound":                   # stage BP2: the steps of the bound part form (Alt+1 … Alt+5)
@@ -223,8 +218,7 @@ def name_part_page(page: Any) -> int:
 
 def install(app: Any) -> None:
     app.shortcuts = install_shortcuts(app)
-    for form in (app.form, app.solid.form):
-        tab_order(form)
+    tab_order(app.form)
     for root in (app.panel, app.outputs):
         name_buttons(root)
     page = getattr(app, "part_page", None)

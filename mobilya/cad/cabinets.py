@@ -54,11 +54,9 @@ TRANSACTIONS = ("Create cabinet", "Resize cabinet", "Delete cabinet", "Move cabi
 
 
 def history_names() -> tuple[str, ...]:
-    """Every transaction Freeniture opens: cabinets, kitchens, the room, solid-wood pieces and TechDraw pages."""
+    """Every transaction Freeniture opens: cabinets, kitchens, the room, bound parts and TechDraw pages."""
     from . import bound, face_box, kitchen, own_templates, room, techdraw
-    from .solid import pieces
     return tuple(dict.fromkeys(TRANSACTIONS + exploded.TRANSACTIONS + kitchen.TRANSACTIONS + room.TRANSACTIONS
-                               + pieces.TRANSACTIONS
                                + techdraw.TRANSACTIONS + bound.TRANSACTIONS
                                + face_box.TRANSACTIONS + own_templates.TRANSACTIONS))     # stage BP5
 
@@ -639,7 +637,7 @@ def inspect_project(document_name: str) -> dict[str, Any]:
     from mobilya.services.bound_joints import attach, has_joints, plan_project
     if has_joints(project):
         # Stage BP3: the joints of the bound parts, planned as every output reads them (holes in the cabinets too),
-        # with the room and the solid-wood pieces as the bound parts see them.
+        # with the room as the bound parts see it.
         try:
             attach(project, plan_project(bound.project_of(doc)))
         except (RuntimeError, ValueError, KeyError, TypeError) as exc:
@@ -650,7 +648,7 @@ def inspect_project(document_name: str) -> dict[str, Any]:
 
 # November 2026: features taken out of the program, by the FurnitureKind of their objects. An older file keeps those
 # objects as plain FreeCAD objects (shown, saved, never changed by Freeniture); the panel says so once when it opens.
-RETIRED_KINDS = {"canvas": "furniture canvas"}
+RETIRED_KINDS = {"canvas": "furniture canvas", "solid_furniture": "solid-wood piece"}
 
 
 def retired(doc: Any) -> dict[str, int]:

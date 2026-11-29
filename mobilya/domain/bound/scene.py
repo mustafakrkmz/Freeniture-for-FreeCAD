@@ -1,9 +1,8 @@
 """The faces a bound part can be bound to (stage BP1): every part Freeniture knows, as boxes in their frames.
 
 ``scene_of(project)`` builds the scene from a project as the panel and the commands read it (``inspect_project``
-with ``solids``, ``room`` and ``bound``): cabinet parts by their stable roles (exceptions of O1 already applied: a
-shelf left out is not there), the room's walls, floor, ceiling and openings (stage K), the parts of the solid-wood
-pieces (stage D, by their bounding boxes) and the copies of other bound parts. The CAD layer builds the same dict
+with ``room`` and ``bound``): cabinet parts by their stable roles (exceptions of O1 already applied: a shelf left
+out is not there), the room's walls, floor, ceiling and openings (stage K) and the copies of other bound parts. The CAD layer builds the same dict
 from the FreeCAD objects, so the native expressions name the real objects (``Left001.Placement.Base.x``).
 
 Faces get readable names in the interface language: "Dolap 1 ▸ Sol yan ▸ iç yüz", "Oda ▸ Duvar 2 ▸ iç yüz",
@@ -32,9 +31,9 @@ INNER, OUTER = "inner face", "outer face"
 
 @dataclass(frozen=True)
 class Owner:
-    """An object whose parts can be referenced: a cabinet, the room, a solid-wood piece or a bound part."""
+    """An object whose parts can be referenced: a cabinet, the room, a box of faces or a bound part."""
     name: str
-    kind: str                      # "cabinet" | "room" | "solid" | "bound" | "box"
+    kind: str                      # "cabinet" | "room" | "bound" | "box"
     label: str
     frame: Frame
     origin: tuple[Lin, Lin, Lin]   # the frame's origin in the world, with its native expressions
@@ -344,30 +343,6 @@ def slope_boxes(room: Any, name: str = "Room") -> list[Box]:
     return boxes
 
 
-def _solid(scene: Scene, model: dict[str, Any], units: dict[str, str]) -> None:
-    from mobilya.domain.solid.model import SolidFurniture
-    if "error" in model or not model.get("parameters"):
-        return
-    try:
-        spec = SolidFurniture(**model["parameters"])
-        parts = spec.parts()
-    except (TypeError, ValueError):
-        return
-    name = model.get("name", "")
-    frame = Frame.of_placement(model.get("placement"))
-    owner = Owner(name, "solid", _clean_label(model.get("label", name)), frame, _origin(name, frame),
-                  f"{name}.Placement", units.get(name, ""))
-    origin = owner.origin
-    boxes = []
-    for part in parts:
-        low, high = part.bounds()
-        if min(h - lo for lo, h in zip(low, high)) <= 0:
-            continue
-        boxes.append(Box(name, part.role, part.name, frame, origin, tuple(Lin.constant(v) for v in low),
-                         tuple(Lin.constant(v) for v in high), "solid", SIDES, part.group, -1))
-    scene.add(owner, boxes)
-
-
 BOX_WORDS = {"-x": "left face", "+x": "right face", "-y": "front", "+y": "back", "-z": "bottom", "+z": "top"}
 
 
@@ -416,7 +391,7 @@ def _bound(scene: Scene, model: dict[str, Any], units: dict[str, str]) -> None:
 
 def scene_of(project: dict[str, Any] | None, without: Iterable[str] = ()) -> Scene:
     """Every referenceable part of a project (``without``: bound parts left out, e.g. the ones being solved)."""
-    from mobilya.domain.production import cabinet_codes, fixed_numbers, piece_codes
+    from mobilya.domain.production import cabinet_codes, fixed_numbers
     project = project or {}
     scene = Scene()
     skip = set(without)
@@ -426,10 +401,6 @@ def scene_of(project: dict[str, Any] | None, without: Iterable[str] = ()) -> Sce
         _cabinet(scene, model, units)
     if project.get("room"):
         _room(scene, project["room"])
-    solids = [m for m in project.get("solids", ()) if "error" not in m]
-    units = piece_codes([m.get("name", "") for m in solids], fixed_numbers(solids))
-    for model in solids:
-        _solid(scene, model, units)
     for model in project.get("face_boxes", ()) or ():       # stage BP5: boxes of faces (own templates)
         if model.get("name") not in skip:
             face_box(scene, model)

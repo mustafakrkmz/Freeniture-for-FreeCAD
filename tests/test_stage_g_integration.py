@@ -151,7 +151,7 @@ def user_project(workbench):
     """The user's own project, open before the lesson: it must stay exactly as it was."""
     from tests.test_gui_integration import ok
     app = workbench.app()
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     ok(app, app.new_project)
     pick(app.preset_selector, "bookcase")
     ok(app, app.create_cabinet)
@@ -225,7 +225,7 @@ def test_lesson_3_kitchen_in_freecad(gui, documents, tmp_path):
     app = lesson.app
     file_names(app, tmp_path)
     kitchen = app.kitchen
-    lesson.do("room_mode", lambda: choose(app.solid.type_choice, "room"))
+    lesson.do("room_mode", lambda: choose(app.types.type_choice, "room"))
 
     def room():
         open_step(kitchen.sections[1])
@@ -254,7 +254,7 @@ def test_lesson_3_kitchen_in_freecad(gui, documents, tmp_path):
     lesson.do("room_pdf", room_pdf)
     assert any(path.suffix == ".pdf" for path in tmp_path.iterdir())
     finished(gui, lesson, document, before, "kitchen")
-    choose(gui.app().solid.type_choice, "cabinet")
+    choose(gui.app().types.type_choice, "cabinet")
 
 
 def test_lesson_4_production_in_freecad(gui, documents, tmp_path, monkeypatch):
@@ -296,33 +296,6 @@ def test_lesson_4_production_in_freecad(gui, documents, tmp_path, monkeypatch):
     folders = [path for path in tmp_path.iterdir() if path.is_dir() and path.name.startswith("CNC_")]
     assert folders and any(folders[0].rglob("*.nc"))
     finished(gui, lesson, document, before, "production")
-
-
-def test_lesson_5_solid_table_in_freecad(gui, documents, tmp_path):
-    import FreeCAD
-    document, before = user_project(gui)
-    lesson = Lesson(gui, "solid_table")
-    app = lesson.app
-    file_names(app, tmp_path)
-    solid = app.solid
-    lesson.do("solid_mode", lambda: choose(solid.type_choice, "solid"))
-    lesson.do("template", lambda: pick(solid.form.preset_selector, "dining_table_6"))
-    lesson.do("joints", lambda: (open_step(solid.form.sections[5]),
-                                 choose(solid.form.choices["tenon_style"], "mitred")))
-    lesson.do("add", lambda: click(solid.create_button))
-    pieces = [o for o in FreeCAD.getDocument(app.document).Objects if getattr(o, "FurnitureKind", "") ==
-              "solid_furniture"]
-    assert len(pieces) == 1
-
-    def checks():
-        gui.show_outputs()
-        settle()
-        app.tabs.setCurrentWidget(solid.tab)
-        solid.details.setCurrentWidget(solid.checks_text)
-    lesson.do("checks", checks)
-    lesson.do("stock_csv", lambda: (solid.details.setCurrentIndex(0), click(solid.stock_button)))
-    finished(gui, lesson, document, before, "solid_table")
-    choose(gui.app().solid.type_choice, "cabinet")
 
 
 def test_lesson_6_hinges_and_inches_in_freecad(gui, documents):

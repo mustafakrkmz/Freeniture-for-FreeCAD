@@ -17,7 +17,7 @@ from tests.api_fakes import ApiCad
 # A 1366 × 768 screen: the dock at most 520 px wide (846 px stay for the 3D view), at most 620 px high (FreeCAD's
 # title, menu, one toolbar row, status bar and the dock's title take the rest).
 PANEL_LIMIT = (520, 620)
-MODES = ("cabinet", "solid", "room", "bound")     # the furniture types, bound parts of stage BP1 included
+MODES = ("cabinet", "room", "bound")     # the furniture types, bound parts of stage BP1 included
 
 
 @pytest.fixture(scope="module")
@@ -151,7 +151,7 @@ def test_lesson_3_kitchen(window, tmp_path):
     save_names(window, tmp_path)
     kitchen = window.kitchen
     lesson = Lesson(window, "kitchen")
-    lesson.do("room_mode", lambda: choose(window.solid.type_choice, "room"))
+    lesson.do("room_mode", lambda: choose(window.types.type_choice, "room"))
 
     def room():
         click(kitchen.sections[1].header)
@@ -198,20 +198,6 @@ def test_lesson_4_production(window, tmp_path):
         app_module.QFileDialog = original
     assert window.lessons.run is None
     assert any(path.suffix == ".pdf" for path in tmp_path.iterdir())
-
-
-def test_lesson_5_solid_table(window, tmp_path):
-    save_names(window, tmp_path)
-    solid = window.solid
-    lesson = Lesson(window, "solid_table")
-    lesson.do("solid_mode", lambda: choose(solid.type_choice, "solid"))
-    lesson.do("template", lambda: pick(solid.form.preset_selector, "dining_table_6"))
-    lesson.do("joints", lambda: (click(solid.form.sections[5].header),
-                                 choose(solid.form.choices["tenon_style"], "mitred")))
-    lesson.do("add", lambda: click(solid.create_button))
-    lesson.do("checks", lambda: (window.tabs.setCurrentWidget(solid.tab), solid.details.setCurrentWidget(solid.checks_text)))
-    lesson.do("stock_csv", lambda: (solid.details.setCurrentIndex(0), click(solid.stock_button)))
-    assert window.lessons.run is None
 
 
 def test_lesson_6_supplier_hinges_and_inches(window):
@@ -353,10 +339,10 @@ def test_tip_numbers_come_from_the_domain():
 # ---------------------------------------------------------------------------------------------- accessibility
 def test_no_button_is_read_as_a_bare_sign(window):
     for mode in MODES:
-        choose(window.solid.type_choice, mode)
+        choose(window.types.type_choice, mode)
         for root in (window.panel, window.outputs):
             assert not access.unnamed_buttons(root), [b.text() for b in access.unnamed_buttons(root)]
-    choose(window.solid.type_choice, "cabinet")
+    choose(window.types.type_choice, "cabinet")
     plus = window.form.fields["width"].plus
     assert plus.accessibleName() == f"{tr('Width')}: {tr('Increase')}"
     window.create_cabinet()
@@ -424,12 +410,12 @@ def test_larger_text_keeps_the_panel_on_a_small_screen(qt_app, tmp_path, scale):
         assert ("%.1fpt" % (10 * scale) if scale != 1.0 else "10pt") in window.panel.styleSheet()
         widths = {}
         for mode in MODES:
-            choose(window.solid.type_choice, mode)
+            choose(window.types.type_choice, mode)
             QApplication.processEvents()
             widths[mode] = window.panel.minimumSizeHint().width()
         window.lessons.start("first_cabinet")
         for mode in MODES:
-            choose(window.solid.type_choice, mode)
+            choose(window.types.type_choice, mode)
             QApplication.processEvents()
             size = window.panel.minimumSizeHint()
             assert size.width() <= max(widths[mode], 420), (mode, size)      # the lesson box never widens it

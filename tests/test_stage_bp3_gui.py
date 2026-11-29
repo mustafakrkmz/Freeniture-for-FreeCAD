@@ -39,7 +39,7 @@ def window(qt_app, tmp_path):
 
 
 def _open(window):
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))
     return window.bound
 

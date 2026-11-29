@@ -9,7 +9,6 @@ import pytest
 from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.drilling import drilling_plan
 from mobilya.domain.hardware import hardware
-from mobilya.domain.solid.model import SolidFurniture
 from mobilya.errors import FurnitureError
 from mobilya.services import labour
 from mobilya.services.cutlist import from_model
@@ -18,7 +17,6 @@ from mobilya.services.labour import (
 )
 from mobilya.services.materials import load_catalog, save_catalog
 from mobilya.services.project import analyze
-from mobilya.ui.solid_pdf import SolidSheet
 from tests.helpers import ROOT_CATALOG, model_at, pdf_page_count
 
 
@@ -79,15 +77,12 @@ def test_setup_counts_once_and_lines_follow_the_rates():
 def test_quote_totals_and_item_prices_add_up():
     catalog = priced_catalog()
     analysis = analyze(models(), catalog)
-    chair = SolidFurniture()
-    species = replace(catalog.species_for(chair.species), price=30000.0)
-    solids = [SolidSheet("Masa", chair, species, "M1-S1")]
-    items, material, unpriced = quote_items(analysis, catalog, solids, 0.25)
-    assert [key for key, *_ in items] == ["M1-D1", "M1-D2", "M1-S1"]
-    assert material == pytest.approx(analysis.cost.total + items[-1][3])
+    items, material, unpriced = quote_items(analysis, catalog)
+    assert [key for key, *_ in items] == ["M1-D1", "M1-D2"]
+    assert material == pytest.approx(analysis.cost.total)
     assert sum(cost for *_, cost in items) == pytest.approx(material, rel=1e-6)
     settings = LabourSettings.from_json({"quote": {"overhead": 10, "margin": 20, "vat": 20}})
-    work = project_work(analysis, solids)
+    work = project_work(analysis)
     quote = build_quote(items, work, settings, material, "TL", unpriced)
     assert quote.labour == pytest.approx(sum(line.amount for line in labour_lines(work, settings)))
     assert quote.net == pytest.approx((quote.material + quote.labour) * 1.1 * 1.2)

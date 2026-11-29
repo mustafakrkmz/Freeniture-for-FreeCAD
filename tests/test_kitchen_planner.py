@@ -98,7 +98,7 @@ from tests.test_stage_k_gui import build_room, qt_app, window  # noqa: E402,F401
 
 def test_the_kitchen_menu_and_its_smart_step(window):
     kitchen = build_room(window, "single", (3600,))
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     assert choice.buttons()[choice.findData("room")].text() == "Mutfak"
     assert kitchen.sections[3].title == "Akıllı mutfak"
     assert kitchen.plan is not None and "Buzdolabı" in kitchen.plan_preview.text()

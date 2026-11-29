@@ -9,15 +9,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "windows" if os.name == "nt" else "offs
 import pytest
 
 from mobilya.domain.presets import PRESETS_BY_KEY
-from mobilya.domain.solid.model import SolidFurniture
-from mobilya.domain.solid.stock import group_stock, stock_rows
 from mobilya.errors import FurnitureError
 from mobilya.services.barcodes import (
     CODE128_PATTERNS, BarcodeError, add_ecc_and_interleave, alignment_positions, code128_modules, code128_values,
     encode_data, format_bits, qr_matrix, version_bits,
 )
 from mobilya.services.cutlist import from_project, group_rows
-from mobilya.services.labels import LAYOUTS, LabelOptions, cabinet_labels, custom_layout, solid_labels
+from mobilya.services.labels import LAYOUTS, LabelOptions, cabinet_labels, custom_layout
 from tests.helpers import model_at, pdf_page_count
 
 
@@ -165,10 +163,6 @@ def test_every_piece_gets_its_own_label():
     assert door.qr_text == "M1-D1-501;Mutfak" and door.material_text == "Suntalam 18 mm"
     side = next(label for label in labels if label.part_id == "M1-D1-01")
     assert side.edges == (True, False, False, False) and side.holes > 0 and side.grain == "length"
-    solid = solid_labels(group_stock(stock_rows(SolidFurniture(), "Masa", "M1-S1")), "Mutfak")
-    assert {label.part_id for label in solid} >= {"M1-S1-01", "M1-S1-02", "M1-S1-03", "M1-S1-04"}
-    assert all(label.grain == "length" and label.part_id for label in solid)
-    assert not any(label.part_id.endswith(("-91", "-92")) for label in solid)       # offcut blocks
 
 
 # ---------------------------------------------------------------------- PDF

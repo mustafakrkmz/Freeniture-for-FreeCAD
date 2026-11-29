@@ -51,8 +51,6 @@ def test_the_cheat_sheet_matches_the_catalogue():
     session = api.Session()
     cabinets = session.execute("templates_list", {"kind": "cabinet"})["cabinet"]
     assert set(sheet["cabinet_presets"]) == {t["key"] for t in cabinets}
-    solids = {t["key"] for t in session.execute("templates_list", {"kind": "solid"})["solid"]}
-    assert set(sheet["solid_presets"].split()) == solids
     spec = get("cabinet_create").schema()["properties"]["spec"]["properties"]
     for field, text in sheet["cabinet_spec"].items():
         schema = spec[field]
@@ -64,8 +62,6 @@ def test_the_cheat_sheet_matches_the_catalogue():
             assert parts[2] == "|".join(map(str, schema["enum"])), field
         elif "maximum" in schema:
             assert parts[2] == f"{schema.get('minimum', 0)}-{schema['maximum']}", field
-    solid_spec = get("solid_create").schema()["properties"]["spec"]["properties"]
-    assert all(str(solid_spec[f]["default"]) == t.split("; ")[1] for f, t in sheet["solid_spec"].items())
     bound = get("bound_create").schema()["properties"]["spec"]["properties"]
     assert sheet["bound_layout_mode"] == "|".join(bound["layout"]["properties"]["mode"]["enum"])
     assert {key.split(" ")[0] for key in sheet["joint_sets"].split("|")} == {s.key for s in DEFAULT_SETS}

@@ -243,7 +243,7 @@ def first_cabinet(shots: Shots, tmp: Path) -> None:
 def kitchen(shots: Shots, tmp: Path) -> None:
     from tests.kitchen_fakes import MemoryCad
     app = new_app(tmp, "kitchen", MemoryCad())
-    choose(app.solid.type_choice, "room")
+    choose(app.types.type_choice, "room")
     settle()
     shots.widget(app.panel, "15_kitchen_templates")
 
@@ -286,7 +286,7 @@ def kitchen(shots: Shots, tmp: Path) -> None:
 
     # K+: an island in front of a straight kitchen; the island step offers only what fits the room.
     app = new_app(tmp, "island", MemoryCad())
-    choose(app.solid.type_choice, "room")
+    choose(app.types.type_choice, "room")
     kitchen = app.kitchen
     kitchen.use_template("straight_36")
     settle()
@@ -302,24 +302,6 @@ def kitchen(shots: Shots, tmp: Path) -> None:
     pdfs.mkdir(parents=True, exist_ok=True)
     kitchen.export_pdf_path(pdfs / "island.pdf")
     shots.pdf_page(pdfs / "island.pdf", "28_island_plan")
-    close(app)
-
-
-def solid_wood(shots: Shots, tmp: Path) -> None:
-    from tests.kitchen_fakes import MemoryCad
-    app = new_app(tmp, "solid", MemoryCad())
-    app.new_project()
-    solid = app.solid
-    choose(solid.type_choice, "solid")
-    settle()
-    shots.widget(app.panel, "23_solid_table")
-    choose(solid.form.choices["kind"], "chair")
-    open_step(solid.form.sections, 1)
-    settle()
-    shots.widget(app.panel, "24_solid_chair")
-    app.outputs.show()
-    app.tabs.setCurrentWidget(solid.tab)
-    shots.widget(app.outputs, "25_solid_tab")
     close(app)
 
 
@@ -393,7 +375,7 @@ def bound_parts(shots: Shots, tmp: Path) -> None:
     app.form.set_spec(Cabinet(width=800, height=1200, depth=400, plinth_height=0, door_count=0, shelf_count=0))
     app.create_cabinet()
     bound = app.bound
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     bound.place_section.set_expanded(True)          # stage BP2 closes the face lists on the simple page
     choose(bound.placing, "spread")
     bound.end.set_face(FaceRef(app.selected, "top", "-z"))
@@ -481,7 +463,7 @@ def own_templates(shots: Shots, tmp: Path) -> None:
         "b": {"first": wall("floor", "+z"), "second": wall("ceiling", "-z")}},
         "label": "Niş bölmesi" if turkish else "Niche partition"})
     app.refresh()
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     app.bound.selected = app.project["bound"][0]["name"]
     app.own_templates.open_save()
     niche = _root(app.own_templates.dialog)
@@ -504,7 +486,7 @@ def bound_click(shots: Shots, tmp: Path) -> None:
     name_project(app, typed("project"))
     app.form.set_spec(Cabinet(width=800, height=720, depth=560, plinth_height=0, door_count=0, shelf_count=2))
     app.create_cabinet()
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     back = next(p for p in app.project["cabinets"][0]["parts"] if p["role"] == "back")
     app.bound.clicks.view_clicked([(app.selected, "back")],
                                   (app.selected, "back.Face1", (400.0, back["position_mm"][1], 600.0)))
@@ -566,7 +548,7 @@ def new_steps(shots: Shots, tmp: Path) -> None:
         shots.widget(form.step(key), name)
     close(app)
     app = new_app(tmp, "smart", MemoryCad())
-    choose(app.solid.type_choice, "room")
+    choose(app.types.type_choice, "room")
     kitchen = app.kitchen
     from mobilya.domain.room import new_opening, preset
     room = preset("single", [3600])
@@ -681,7 +663,6 @@ def make(out: Path, language: str) -> list[Path]:
             tmp = Path(folder)
             first_cabinet(shots, tmp)
             kitchen(shots, tmp)
-            solid_wood(shots, tmp)
             part_exceptions(shots, tmp)
             this_part(shots, tmp)
             bound_parts(shots, tmp)

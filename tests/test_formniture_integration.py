@@ -15,7 +15,7 @@ CABINET = Cabinet(width=800, height=720, depth=560, plinth_height=0, door_count=
 
 def _cabinet(app):
     import FreeCAD
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     app.new_project()
     app.form.set_spec(CABINET)
     app.label_input.setText("Formniture")

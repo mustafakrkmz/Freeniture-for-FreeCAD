@@ -7,7 +7,7 @@ from mobilya.domain.cabinet import Cabinet
 from mobilya.i18n import tr
 from ..registry import ApiError
 
-MAX_LABEL = 80        # mobilya.cad.cabinets.MAX_LABEL and mobilya.cad.solid.pieces.MAX_LABEL
+MAX_LABEL = 80        # mobilya.cad.cabinets.MAX_LABEL
 CABINET_FIELDS = frozenset(f.name for f in fields(Cabinet))
 
 

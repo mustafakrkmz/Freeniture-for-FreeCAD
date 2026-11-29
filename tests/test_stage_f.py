@@ -388,7 +388,7 @@ def test_choosing_a_library_adds_its_sheets_and_keeps_the_old_names(tmp_path):
 
 def test_the_default_catalog_writes_its_local_file_as_before():
     data = Catalog().to_json()
-    assert set(data) == {"currency", "kerf", "trim", "sheets", "band_prices", "hardware_prices", "species", "labour"}
+    assert set(data) == {"currency", "kerf", "trim", "sheets", "band_prices", "hardware_prices", "labour"}
 
 
 # --- the command layer --------------------------------------------------------------------------------------

@@ -15,10 +15,9 @@ Words you see on the screen are written in **bold**.
 2. [The screen](#2-the-screen)
 3. [My first cabinet](#3-my-first-cabinet)
 4. [A kitchen](#4-a-kitchen)
-5. [Tables and chairs](#5-tables-and-chairs)
-6. [Sending it to the workshop](#6-sending-it-to-the-workshop)
-7. [Common problems](#7-common-problems)
-8. [Shortcuts and tips](#8-shortcuts-and-tips)
+5. [Sending it to the workshop](#5-sending-it-to-the-workshop)
+6. [Common problems](#6-common-problems)
+7. [Shortcuts and tips](#7-shortcuts-and-tips)
 
 ---
 
@@ -51,10 +50,9 @@ start copies an older `Mobilya` folder there. The outputs go to `Documents\Freen
   open from it too (see "Board stock and materials" and "Edge bands" below).
 - **3D**, **Front**, **Top**, **Side** turn the 3D view; **Doors** hides the doors so you can see inside.
 - **Furniture type**: **Board furniture** or **Kitchen**. Board furniture is made as a cabinet, by its sizes and a
-  template. Solid-wood furniture, the **Canvas** and the **Bound part** are experimental and
-  hidden; with them shown (see "Hidden menus" below) the top row also has **Solid-wood furniture**, and a second row
-  under **Board furniture** asks how you design it: **Cabinet furniture**, **Canvas** (a box split into spaces) or
-  **Bound part** (a board between faces you choose).
+  template. The **Bound part** is experimental and hidden; with it shown (see "Hidden menus" below) a second row
+  under **Board furniture** asks how you design it: **Cabinet furniture** or **Bound part** (a board between faces
+  you choose).
 - **The cabinets and the product tree share one window**, **Freeniture: cabinets and parts**, on the right of
   FreeCAD: the cabinet list on top (with **New cabinet**, **Duplicate** and **Delete**), the product tree under it.
   Drag it elsewhere like any FreeCAD window, or double-click its title to float it; FreeCAD remembers where it is.
@@ -64,12 +62,11 @@ start copies an older `Mobilya` folder there. The outputs go to `Documents\Freen
   drawers (each drawer front with its box), fillers, panels and worktop ▸ the part. Beside each part its cut size
   (largest first, the thickness last) and its material. Click a part: its cabinet is selected, **This part** opens
   and the part is selected in 3D; click a cabinet to select it (the form). A part clicked in 3D is marked in the tree
-  too. For now it has the cabinets only (no solid-wood pieces, bound parts or canvas, and no hardware such as
+  too. For now it has the cabinets only (no bound parts, and no hardware such as
   handles, hinges and runners).
 - Numbered steps; one step is open at a time. A step's header is a thin white bar with a blue left edge; the open
   step's header is blue with an orange edge. Click a header to open the step: whatever step you open, its header goes
-  to the top of the panel with its fields right under it (the last steps too, and in the Kitchen and solid-wood
-  panels as well).
+  to the top of the panel with its fields right under it (the last steps too, and in the Kitchen panel as well).
 - At the end of a step, **Next step: …** (it looks like a link) opens the next one.
 - The small yellow help box, and the big buttons at the bottom: a new cabinet has only **＋ Add cabinet**; while a
   cabinet is edited **✓ Apply changes** comes first (wider), with **＋ Add cabinet** beside it (one more cabinet with
@@ -80,7 +77,7 @@ start copies an older `Mobilya` folder there. The outputs go to `Documents\Freen
     again;
   - **grey**: it cannot be used now (no cabinet selected, or the values cannot make a cabinet).
 - **Choices are picture tiles**: a small picture with one or two words under it, in every step of the cabinet form, the
-  kitchen, the solid-wood, bound-part and canvas panels, **This part**, the packing and Formniture. The setting's name
+  kitchen and bound-part panels, **This part**, the packing and Formniture. The setting's name
   stands above its tiles; hold the mouse over a tile for its full words (the long explanations are in the tooltip).
   Colours (legs, metal tips, handles, Cabineo, metal drawer sides) are tiles with a colour sample: metals shine, woods
   show a grain, long names are shortened (Stainless, Matt black, Beech; the full name in the tooltip). Tiles of an angle
@@ -110,8 +107,7 @@ cabinet at a glance (it is off by default; off, the panel is as described above)
 
 Press **Drawings and lists** on the toolbar. A large tab opens with the outputs in the order of the work:
 **Drawing**, **Drawing sheets**, **Exploded view**, **Assembly guide**, **Cut list**, **Sheet plan**, **Holes**,
-**Hardware**, **Packing**, **Cost**, **Production**, then **Solid wood** (when the experimental features are shown)
-and **Room**, and **Render** last. Each output is made on its tab, with its options (**Save drawing as PDF**,
+**Hardware**, **Packing**, **Cost**, **Production**, then **Room**, and **Render** last. Each output is made on its tab, with its options (**Save drawing as PDF**,
 **Drilling plan PDF**, **Production report PDF**, **Render**, STEP…); these buttons are no longer in the menu or on
 the toolbar, and **Find a command…** finds them too.
 
@@ -142,7 +138,7 @@ opened. The drilling plan, the hole list and the CNC programs always have every 
 
 **3D view** on the toolbar goes back to the model. Click a board in 3D to select its cabinet in the panel.
 
-When something new is added — a cabinet, a kitchen, a template, a solid-wood piece — the 3D view
+When something new is added — a cabinet, a kitchen, a template — the 3D view
 comes to the front, turns to the isometric view and fits everything in.
 
 ![A cabinet in FreeCAD (picture taken in FreeCAD)](cabinet_preview.png)
@@ -159,8 +155,8 @@ change only what you see and select.
 - **Smart X-Ray** (**X, A**): only the parts in front of the selected part become 80 % transparent, again whenever the
   selection or the view changes. Press again to end it.
 - **Select Through** (**X, S**): press it, then click where you want to select. Everything under the cursor (parts,
-  faces, edges, vertices) is listed front to back; the one you choose opens **This part**, the **Bound part** or the
-  **Canvas** as a normal click does. In FreeCAD 1.1 it opens FreeCAD's own **Clarify Selection**.
+  faces, edges, vertices) is listed front to back; the one you choose opens **This part** or the **Bound part** as a
+  normal click does. In FreeCAD 1.1 it opens FreeCAD's own **Clarify Selection**.
 - **Shift+click** (in the Freeniture workbench): selects the part behind the one under the cursor (the whole part, not
   a face). Shift+click the same spot again for the next one back; after the last one, the front one again. The panel
   says "… selected (2 of 3 under the cursor)". Other workbenches keep their own Shift.
@@ -206,7 +202,7 @@ Freeniture hides FreeCAD's expert panels and toolbars. **Simple interface** on t
 
 **Lessons** on the Help toolbar (or **Help ▸ Lessons…** in the **Freeniture** menu) lists the short lessons: your
 first cabinet; doors, drawers and one part; a kitchen; sending it to the workshop; supplier hinges and inches. The
-lessons of the experimental features (a solid-wood table, a bound shelf in a niche, your own template) are listed
+lessons of the experimental features (a bound shelf in a niche, your own template) are listed
 only while those features are shown (see "Hidden menus" below).
 
 The button's picture tells you how far you are: a blue cap with an orange **!** while some lessons are still to do,
@@ -275,7 +271,7 @@ cutters, templates and quote history open their own windows from here.
 - **CNC and machine**: the **Machine profile…**, the **Cutter Manager…**, the **CNC files** formats, and the panel
   saw: **Saw kerf**, **Edge trim** and **Plan for** of the sheet plan.
 - **Render**: Blender's path, the light, camera and quality a render starts with, the look of each material and the
-  quote's picture (see "Render" in chapter 6).
+  quote's picture (see "Render" in chapter 5).
 - **Interface**: **Interface language** (English, Türkçe…; the panel and windows change at once, the menu and
   toolbar texts when FreeCAD is restarted), **Units**, **Text size**, **Simple interface**, **New panel (trial)** and
   **Exception marks**.
@@ -286,13 +282,13 @@ cutters, templates and quote history open their own windows from here.
 - **Files and backups**: **Back up the settings…** saves every preference in one file; **Restore settings…** lists
   what will change before anything changes and keeps the old file as `preferences.json.bak`. An older plain
   `preferences.json` is read too. **Open the data folder** shows where Freeniture keeps its data.
-- **Hidden menus**: solid-wood furniture, the canvas and bound parts are hidden by default. The page warns that they
-  are completely experimental, planned for later versions and not yet for production. Tick **Show the experimental
-  features** and the panel, the lessons and the assistant
-  get them back at once; **Edit in canvas** in the menu comes back after FreeCAD is restarted. While they are hidden
-  the panel offers only **Board furniture · Kitchen** and, under board furniture, only the cabinet; the **Solid wood**
-  tab, **Edit in canvas** and their lessons are hidden, and the assistant refuses their commands and says why. An
-  older project with such parts opens either way and keeps them; a bound part selected in 3D still opens its page.
+- **Hidden menus**: bound parts are hidden by default. The page warns that they are completely experimental,
+  planned for later versions and not yet for production. Tick **Show the experimental features** and the panel, the
+  lessons and the assistant get them back at once. While they are hidden the panel offers only the cabinet under
+  board furniture; their lessons are hidden, and the assistant refuses their commands and says why. An older project
+  with bound parts opens either way and keeps them; a bound part selected in 3D still opens its page.
+  Solid-wood furniture and the furniture canvas were taken out of the program in November 2026: an older file with
+  them still opens, their objects stay in it as plain FreeCAD objects, and the panel says so once when it opens.
 
 ### The assistant connection (voice commands)
 
@@ -327,7 +323,7 @@ What it can do, by the command names it uses:
   `{'role': 'door_b2_1', 'key': 'hinges', 'value': 4}`); the other doors do not change. A bar handle longer than its
   door is refused with the reason (the handle no longer disappears quietly);
 - **view_xray** turns X-Ray on and off (`smart: true`: Smart X-Ray, only the parts in front of the selection);
-- **assembly_note** writes your note on a page of the assembly guide (see "Assembly guide" in chapter 6);
+- **assembly_note** writes your note on a page of the assembly guide (see "Assembly guide" in chapter 5);
 - **drawing_sheets** and **export_sheets_pdf** for the drawing sheets; **export_cutlist_csv** with `profile:
   "custom"` and `columns` for your own cut list columns;
 - **door_place**: doors on one or several bays, with their hinge side and number; **cabinet_options**: the joints,
@@ -777,7 +773,7 @@ turned, hairpin, metal cone).
 - The leg models (conical, prism, square, metal tip, turned, hairpin, metal cone) go up to 900 mm, so a table can
   stand on them.
 - Older projects' adjustable feet open as **Legs** with the **Screw-in levelling foot**.
-- The kitchen-wide plinth height when a kitchen is made, and the canvas's own plinth, stay where they were.
+- The kitchen-wide plinth height when a kitchen is made stays where it was.
 
 ### Handles, hinges and runners
 
@@ -1063,7 +1059,7 @@ the setting does is in its tooltip (hold the mouse over "ⓘ Point here for what
   door gets (397 − 50) / 2 = 173 mm.
 
 Every board takes another material, edge bands and grain (**Along**, **Across**, **None**: tiles). The material is
-chosen in the **material picker** (see "Board stock and materials" in chapter 6): a list with every material's colour,
+chosen in the **material picker** (see "Board stock and materials" in chapter 5): a list with every material's colour,
 and under it **Give to**: this part (or the parts chosen), **All doors and drawer fronts**, **All carcass boards**,
 **The back and drawer bottoms** or **The whole cabinet**.
 
@@ -1226,7 +1222,7 @@ A side, the top or the bottom has a group **Bend round the cabinet's edge** with
 
 A click on a door or a drawer front shows a **Formniture** row in its door group: **Design it in Formniture** (or
 **Edit in Formniture**) opens Formniture on that front, and **Take the design off** takes the design away. See
-"Formniture: the door designer" in chapter 6.
+"Formniture: the door designer" in chapter 5.
 
 ### A shelf or a partition between faces (bound part)
 
@@ -1659,43 +1655,7 @@ landscape. A project without a room says in one sentence that it needs one.
 
 ---
 
-## 5. Tables and chairs
-
-> **Experimental.** Solid-wood furniture is hidden by default and not yet meant for production: show it with
-> **⚙ ▸ Hidden menus** (see chapter 2). Tables, desks, benches and beds made of boards are cabinets: see "Tables,
-> desks, benches and beds" in chapter 3.
-
-1. Choose **Solid-wood furniture** under **Furniture type**.
-2. Answer **What are you making?** with a tile: **Table** (dining or work table), **Coffee table**, **Bench**,
-   **Chair** or **Trestle**. The leg shape, the stretchers, how the top is fixed, the chair back, the joints, the tenon
-   ends and the rotation are picture tiles too.
-3. Pick a **Template**; the form fills at once.
-
-   ![Solid-wood furniture](guide/en/23_solid_table.png)
-
-4. Go through **Size**, **Legs**, **Aprons and stretchers**, **Top**, **Joints**, **Wood**, **Position**.
-
-   ![Chair sizes](guide/en/24_solid_chair.png)
-
-5. Press **＋ Add piece**; later change it and press **✓ Apply changes**.
-6. The **Solid wood** tab shows the drawing, the **Stock list** and the joints, with **Drawing PDF** and
-   **Stock list CSV**.
-
-   ![Solid wood tab](guide/en/25_solid_tab.png)
-
-7. **Trestle table** and the arm chair templates (**Dining armchair**, **Armchair, turned front legs**) are in
-   the same lists. Under **Joints**, **Where two tenons meet** offers mitred tenons and **Stretcher tenons**
-   through, wedged or (trestle tables) keyed tenons. Under **Legs**, **Legs lean out** splays the legs.
-8. **One part only**: select the piece in the list, press **Change one part…**, choose the part (for example
-   **Front left leg**), change the value (**Longer or shorter (levelling)**: + 4 mm) and press **Apply to
-   this part**. The list above shows every such setting with **Back to the rule**. Each is one Undo step.
-9. **Cutting plan PDF** on the **Solid wood** tab plans the parts on rough boards (the boards' longest
-   length, usual width, checked ends, waney edges and saw kerf are set under the stock list) and prints the
-   cuts in order.
-
----
-
-## 6. Sending it to the workshop
+## 5. Sending it to the workshop
 
 Everything is in **Drawings and lists**. Freeniture asks where to save each file and never overwrites a file
 without asking.
@@ -1776,7 +1736,7 @@ without asking.
   (the front view is always the large face, the side and top views its edges) with the holes and grooves in red
   (solid on the face seen, dashed behind it or in an edge), its 3D view, and the barcode and QR code of its ID (as on
   its label); untick **PDF: a sheet for every part** to leave them out. Bound parts placed in a cabinet follow its
-  parts; bound and canvas boards in no cabinet get their sheets at the end: a board cut to a shape (a partition under
+  parts; bound boards in no cabinet get their sheets at the end: a board cut to a shape (a partition under
   a sloped ceiling) is drawn as it is cut, every edge with its true length, the banded edges thick. The front, side
   and top views draw a bent board with its arc (in section or the area it takes, by the view) and a shaped board with
   its own outline; the side section cuts the bend and the boards cut to fit it. The side section of the **Drawing**
@@ -1892,7 +1852,7 @@ letter another view of the sheet uses, or a circle that takes in nothing, is ref
   its L body in the inside corner and its screws in both boards. All screws are drawn after the boards, so the hatch of
   the board beside them does not cover them.
 - Not yet: a section of the whole project (every view is one cabinet's); hinge bodies and drawer runners are not
-  drawn (only their holes); separate objects bound to a cabinet (bound parts, canvas parts) are not in the views.
+  drawn (only their holes); separate objects bound to a cabinet (bound parts) are not in the views.
 
 ### Packing
 
@@ -2353,7 +2313,7 @@ name: renaming a material does not rename it on the parts.
   written, no photos are copied).
 - **Hatch**: the **Hatch** column gives a material its technical-drawing hatch ("Automatic: …" or one you choose), and
   **Hatch file (.pat)…** reads a .pat hatch file (the AutoCAD format); its patterns can then be chosen as "Own: NAME"
-  (see "Drawing sheets" in chapter 6).
+  (see "Drawing sheets" in chapter 5).
 
 - **Decor photo**: the column shows whether a material has the maker's picture of its decor. **Decor photo…** chooses
   the picture (.jpg or .png) and asks how many mm of the board it shows; the file is copied into the `decors` folder
@@ -2537,7 +2497,7 @@ a DXF) and drills.
   part's edge profile itself (the cutter outside the edge, open by its pilot's radius); without one, the warning to cut
   it with a profile cutter stays. In the standard profile the V90 cutter mills the 45° chamfers.
 
-## 7. Common problems
+## 6. Common problems
 
 - **A button is grey.** **＋ Add cabinet** is grey when the values cannot make a cabinet: the red line above it
   says why. **✓ Apply changes** needs a cabinet selected in the list (white with a dashed outline means it is
@@ -2575,7 +2535,7 @@ a DXF) and drills.
 
 ---
 
-## 8. Shortcuts and tips
+## 7. Shortcuts and tips
 
 | What | How |
 |---|---|

@@ -11,10 +11,9 @@ from .session import Session
 
 # panel task kind -> command
 KINDS = {"create": "cabinet_create", "update": "cabinet_update", "delete": "cabinet_delete",
-         "units_change": "units_change", "solid_create": "solid_create", "solid_update": "solid_update",
-         "solid_delete": "solid_delete", "room_create": "room_create", "room_update": "room_update",
+         "units_change": "units_change", "room_create": "room_create", "room_update": "room_update",
          "room_delete": "room_delete", "kitchen_create": "kitchen_create", "part_change": "part_change",
-         "rebuild": "cabinet_rebuild", "solid_part_change": "part_change",
+         "rebuild": "cabinet_rebuild",
          # Stage BP1: bound parts; the payload names the bound part in "bound".
          "bound_create": "bound_create", "bound_update": "bound_update", "bound_delete": "bound_delete",
          "bound_rebuild": "bound_rebuild",
@@ -34,18 +33,13 @@ def _given(values: dict[str, Any]) -> dict[str, Any]:
 
 
 def _args(kind: str, payload: dict[str, Any], selected: str | None) -> dict[str, Any]:
-    if kind in ("create", "solid_create"):
+    if kind == "create":
         return _given({"spec": payload["spec"], "label": payload.get("label"), "placement": payload.get("placement")})
     if kind == "update":
         return _given({"name": selected, "spec": payload["spec"], "label": payload.get("label"),
                        "placement": payload.get("placement"), "keep_run": False})
-    if kind == "solid_update":
-        return _given({"name": payload.get("solid"), "spec": payload["spec"], "label": payload.get("label"),
-                       "placement": payload.get("placement")})
     if kind == "delete":
         return {"name": selected}
-    if kind == "solid_delete":
-        return {"name": payload.get("solid")}
     if kind == "units_change":
         return {"units": [_given(unit) for unit in payload["units"]], "title": payload.get("title", "Fit run to wall")}
     if kind == "room_create":
@@ -65,9 +59,6 @@ def _args(kind: str, payload: dict[str, Any], selected: str | None) -> dict[str,
         return {"name": selected, "role": payload["role"]}
     if kind == "rebuild":               # stage O2: native edits of the selected cabinet's parts go back
         return {"name": selected}
-    if kind == "solid_part_change":     # stage D+: the same for the parts of the selected solid-wood piece
-        return {"name": payload.get("solid"), "solid": True, "title": payload.get("title", "Change part"),
-                "changes": [{"role": role, "key": key, "value": value} for role, key, value in payload["changes"]]}
     if kind == "bound_create":
         return _given({"spec": payload["spec"], "label": payload.get("label")})
     if kind == "bound_update":
@@ -84,8 +75,8 @@ def _args(kind: str, payload: dict[str, Any], selected: str | None) -> dict[str,
 
 def run(kind: str, payload: dict[str, Any], cad: Any, document: str | None, selected: str | None
         ) -> tuple[str | None, str | None, str | None]:
-    """Run one panel change; returns (document, selected cabinet, solid-wood piece) as ``run_task`` keeps them
-    (stage BP1: for the bound part kinds the third value is the bound part)."""
+    """Run one panel change; returns (document, selected cabinet, bound part) as ``run_task`` keeps them (the bound
+    part only for the bound part kinds, stage BP1)."""
     settings = None
     if payload.get("data_dir"):             # the panel's own user data: the app's settings
         from dataclasses import replace
@@ -96,19 +87,15 @@ def run(kind: str, payload: dict[str, Any], cad: Any, document: str | None, sele
     session.light = True
     result = session.execute(KINDS[kind], _args(kind, payload, selected))
     document = session.document
-    solid = payload.get("solid")
+    bound = None
     if kind == "create":
         selected = result["name"]
     elif kind == "delete":
         selected = None
-    elif kind == "solid_create":
-        solid = result["name"]
-    elif kind == "solid_delete":
-        solid = None
     elif kind == "kitchen_create":
         selected = result["names"][0] if result["names"] else selected
     elif kind == "own_template_create":     # stage BP5: the main cabinet is selected
         selected = (result.get("cabinets") or [selected])[0]
-    if kind in BOUND_KINDS:
-        solid = result.get("name") if kind in ("bound_create", "bound_update") else None
-    return document, selected, solid
+    if kind in ("bound_create", "bound_update"):
+        bound = result.get("name")
+    return document, selected, bound

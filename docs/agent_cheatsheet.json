@@ -28,14 +28,6 @@
   "sliding_wardrobe_3": "Sürgülü gardırop, 3 kapak 2400x2200x650",
   "gola_drawer_base": "Gola çekmeceli alt dolap 600x820x560"
  },
- "solid_presets": "dining_table_4 dining_table_6 work_table farmhouse_table coffee_table_shelf coffee_table_square coffee_table_turned splayed_coffee_table dining_bench hall_bench stool_bench dining_chair_slats kitchen_chair_rails side_chair_tapered armchair_slats armchair_turned trestle_wedged trestle_knockdown trestle_bench",
- "solid_spec": {
-  "length": "Boy (mm); 1400",
-  "width": "Genişlik (mm); 800",
-  "height": "Tabla üstüne yükseklik (mm); 750",
-  "top_thickness": "Tabla kalınlığı (mm); 28",
-  "kind": "Mobilya türü; table"
- },
  "cabinet_spec": {
   "width": "Genişlik (mm); 800",
   "height": "Yükseklik (mm); 720",
@@ -98,9 +90,6 @@
   "export_exploded_pdf": "path; holes",
   "export_cnc": "folder (YENİ klasör); formats dxf|gcode|svg|sheet|edge|horizontal|flip|mpr",
   "export_report_pdf": "path; fronts",
-  "export_solid_drawing_pdf": "path (masif)",
-  "export_stock_csv": "path (masif)",
-  "export_board_plan_pdf": "path (masif)",
   "export_json": "path",
   "project_save": "path",
   "_ortak": "overwrite: true eskisini .bak yapar; names: yalnız bu dolaplar"

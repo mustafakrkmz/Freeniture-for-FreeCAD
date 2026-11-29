@@ -35,7 +35,7 @@ def test_the_mouse_shows_the_board_a_click_would_make_and_changes_nothing(hoveri
     assert window.cad.transactions == steps and clicks.space is None and bound.selected is None
     clicks.hovered(None)                                                          # off the model: nothing shown
     assert window.hovered[-1] is None and box.hover_line.isHidden()
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("cabinet"))                            # the page is left: no more following
     assert window.tracked[-1][1] is None
 

@@ -13,8 +13,6 @@ from mobilya.domain import cabinet as cab
 from mobilya.domain import handles, legs
 from mobilya.domain.sliding import SYSTEMS as SLIDING_SYSTEMS
 from mobilya.domain import room as room_model
-from mobilya.domain.solid import model as solid
-from mobilya.domain.solid.joints import JOINT_KINDS, TENON_STYLES, THROUGH_STYLES
 from mobilya.i18n import tr
 
 # field: (label, unit, note). Labels reuse the panel's own texts where it has one.
@@ -296,71 +294,13 @@ CABINET_POSITIVE = ("width", "height", "depth", "panel_thickness", "back_thickne
                     "drawer_box_thickness", "frame_width", "frame_panel_thickness", "corner_width", "blind_width")
 CABINET_TEXTS = ("material", "back_material", "front_material", "worktop_material")
 
-SOLID_FIELDS = {
-    "kind": ("Furniture type", "", ""),
-    "length": ("Length", "mm", "Chair: overall width."),
-    "width": ("Width", "mm", "Chair: overall depth at the seat."),
-    "height": ("Height to the top surface", "mm", "Chair: overall height."),
-    "top_thickness": ("Top thickness", "mm", ""),
-    "plank_width": ("Widest plank", "mm", ""),
-    "end_overhang": ("Overhang at the ends", "mm", ""),
-    "overhang": ("Overhang at the front and back", "mm", ""),
-    "leg_size": ("Leg size (square)", "mm", ""),
-    "leg_shape": ("Leg shape", "", ""),
-    "foot_size": ("Foot size at the floor", "mm", ""),
-    "apron_height": ("Apron height", "mm", ""),
-    "rail_thickness": ("Apron thickness", "mm", ""),
-    "apron_setback": ("Apron set back from the leg face", "mm", ""),
-    "stretchers": ("Stretchers", "", ""),
-    "stretcher_elevation": ("Stretchers above the floor", "mm", ""),
-    "stretcher_height": ("Stretcher height", "mm", ""),
-    "stretcher_thickness": ("Stretcher thickness", "mm", ""),
-    "shelf_height": ("Shelf height (top of the slats)", "mm", "0 = no shelf."),
-    "slat_width": ("Shelf slat width", "mm", ""),
-    "slat_thickness": ("Shelf slat thickness", "mm", ""),
-    "joint": ("Joint type", "", ""),
-    "tenon_length": ("Tenon length", "mm", "0 = automatic."),
-    "top_fixing": ("Top fixing", "", ""),
-    "species": ("Wood species", "", ""),
-    "seat_height": ("Seat height", "mm", ""),
-    "back_angle": ("Back angle", "°", ""),
-    "back_leg_depth": ("Back leg depth", "mm", ""),
-    "back_style": ("Chair back", "", ""),
-    "back_count": ("Number of slats", "pcs", ""),
-    "back_slat_width": ("Slat width", "mm", ""),
-    "back_slat_thickness": ("Slat thickness", "mm", ""),
-    "back_rail_height": ("Back rail height", "mm", ""),
-    "overrides": ("Part exceptions", "", "Settings of single parts after the rules, by the part's role "
-                                         "(see part_adjustable and part_change)."),
-    "tenon_style": ("Where two tenons meet", "", "mitred: tenons meeting in a leg are mitred and longer."),
-    "stretcher_tenon": ("Stretcher tenons", "", "through, wedged; tusk (keyed) on trestle tables."),
-    # Quality round (N5): the stage D+ fields, with the panel's own labels.
-    "post_width": ("Post width", "mm", ""),
-    "foot_height": ("Foot height", "mm", ""),
-    "arm_height": ("Arm height (top of the arms)", "mm", "0 = no arms."),
-    "arm_width": ("Arm width", "mm", ""),
-    "arm_thickness": ("Arm thickness", "mm", ""),
-    "arm_overhang": ("Arms past the front legs", "mm", ""),
-    "splay_x": ("Legs lean out at the ends", "°", ""),
-    "splay_y": ("Legs lean out at the front and back", "°", ""),
-}
-SOLID_CHOICES = {"kind": solid.KINDS, "leg_shape": solid.LEG_SHAPES, "stretchers": solid.STRETCHER_TYPES,
-                 "joint": JOINT_KINDS, "top_fixing": solid.TOP_FIXINGS, "back_style": solid.BACK_STYLES,
-                 "tenon_style": TENON_STYLES, "stretcher_tenon": THROUGH_STYLES}
-SOLID_POSITIVE = ("length", "width", "height", "top_thickness", "plank_width", "leg_size", "foot_size",
-                  "apron_height", "rail_thickness", "stretcher_height", "stretcher_thickness", "slat_width",
-                  "slat_thickness", "seat_height", "back_leg_depth", "back_slat_width", "back_slat_thickness",
-                  "back_rail_height")
-
-
 WALL_TEXTS = {"length": ("Wall length", "mm"), "thickness": ("Wall thickness", "mm"),
               "height": ("Wall height", "mm"), "angle": ("Corner angle with the previous wall", "°")}
 OPENING_TEXTS = {"id": ("Opening number", ""), "kind": ("Opening type", ""), "wall": ("Wall", ""),
                  "position": ("From the start of the wall", "mm"), "width": ("Width", "mm"),
                  "height": ("Height", "mm"), "elevation": ("Height above the floor", "mm"), "depth": ("Depth", "mm"),
                  "hinge": ("Hinge side", ""), "swing": ("Opens", "")}
-NAME_TEXTS = {"cabinet": "Internal name of the cabinet (from project_describe), e.g. Cabinet001.",
-              "solid": "Internal name of the solid-wood piece (from project_describe), e.g. SolidPiece001."}
+NAME_TEXTS = {"cabinet": "Internal name of the cabinet (from project_describe), e.g. Cabinet001."}
 WORD_UNITS = ("pcs", "steps")      # translated; mm and ° read the same in every language
 
 
@@ -461,21 +401,6 @@ def cabinet_spec_schema(description: str = "") -> dict[str, Any]:
     return {"type": "object", "properties": cabinet_properties(), "additionalProperties": False,
             "description": tr(description or "Cabinet parameters; the fields given override the template or the "
                                              "current values.")}
-
-
-def solid_properties() -> dict[str, Any]:
-    properties = _dataclass_properties(solid.SolidFurniture, SOLID_FIELDS, SOLID_CHOICES, {}, SOLID_POSITIVE,
-                                       ("species",))
-    # Stage D+: a list of exceptions of single parts, as objects or as the native "role/key=value" lines.
-    properties["overrides"] = {"type": ["array", "string"], "items": part_exception_schema(), "default": [],
-                               "description": properties["overrides"]["description"]}
-    return properties
-
-
-def solid_spec_schema(description: str = "") -> dict[str, Any]:
-    return {"type": "object", "properties": solid_properties(), "additionalProperties": False,
-            "description": tr(description or "Solid-wood piece parameters; the fields given override the template "
-                                             "or the current values.")}
 
 
 def placement_schema(description: str = "") -> dict[str, Any]:

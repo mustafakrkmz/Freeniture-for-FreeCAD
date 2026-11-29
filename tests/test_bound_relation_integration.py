@@ -13,7 +13,7 @@ pytestmark = pytest.mark.integration
 def test_new_relation_by_clicking_in_freecad(gui, documents):
     app = gui.app()
     doc, root = new_cabinet(app)
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     bound = app.bound
     clicks, box = bound.clicks, bound.clicks.box
     click_in_view(doc, root, shown(root, "back"), world(400, 552, 600))
@@ -39,7 +39,7 @@ def test_new_relation_by_clicking_in_freecad(gui, documents):
 def test_between_two_faces_by_clicking_in_freecad(gui, documents):
     app = gui.app()
     doc, root = new_cabinet(app)
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     bound = app.bound
     clicks, box = bound.clicks, bound.clicks.box
     left, right = shown(root, "left").Shape.BoundBox, shown(root, "right").Shape.BoundBox     # in the cabinet's frame
@@ -62,14 +62,14 @@ def test_send_to_production_takes_the_bound_parts_placed_in_the_cabinet(gui, doc
     from mobilya.services.bound_joints import joints_of
     app = gui.app()
     doc, root = new_cabinet(app)
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     bound = app.bound
     click_in_view(doc, root, shown(root, "back"), world(400, 552, 600))
     click(bound.clicks.box.create_button)
     settle()
     shelf = next(m for m in app.project["bound"] if m["name"] == app.hosted_page.name)
     assert shelf.get("host") == root.Name
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     app.select_cabinet(root.Name)
     settle()
     assert app.selected == root.Name

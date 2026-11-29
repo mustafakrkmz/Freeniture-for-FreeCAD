@@ -78,16 +78,13 @@ def _bbox(obj):
     return box.XLength, box.YLength, box.ZLength
 
 
-def test_techdraw_pages_for_a_cabinet_a_piece_and_the_project(cad, tmp_path, monkeypatch):
+def test_techdraw_pages_for_a_cabinet_and_the_project(cad, tmp_path, monkeypatch):
     import FreeCAD
     from mobilya.cad import techdraw
-    from mobilya.domain.solid.model import SolidFurniture
     from mobilya.errors import FurnitureError
     doc = cad.new_project("E5")
     cabinet = cad.create_cabinet(doc, Cabinet(width=800, height=820, depth=560, plinth_height=100, door_count=2),
                                  "Alt dolap", {"x": 0, "y": 0, "z": 0, "rotation": 0})["name"]
-    piece = cad.create_solid(doc, asdict_solid(SolidFurniture()), "Masa", {"x": 0, "y": -1500, "z": 0,
-                                                                          "rotation": 0})["name"]
     fc = FreeCAD.getDocument(doc)
     before = len(fc.Objects)
     result = run_task("techdraw", {"document": doc, "drawing": "cabinet", "target": cabinet, "project": "Mutfak",
@@ -106,33 +103,25 @@ def test_techdraw_pages_for_a_cabinet_a_piece_and_the_project(cad, tmp_path, mon
     assert fc.UndoNames[0] == "Çizim sayfası oluştur"   # named in the interface language
     fc.undo()                                  # FreeCAD's own Undo, as the user would
     assert len(fc.Objects) == before
-    run_task("techdraw", {"document": doc, "drawing": "solid", "target": piece, "project": "Mutfak", "code": "M1-S1"},
-             cad)
     run_task("techdraw", {"document": doc, "drawing": "project", "project": "Mutfak", "code": "M1"}, cad)
     pages = [o for o in fc.Objects if o.TypeId == "TechDraw::DrawPage"]
-    assert len(pages) == 2
+    assert len(pages) == 1
     source = fc.getObject("Mobilya_DrawingSource")
     assert source.FurnitureKind == "drawing_source" and source.ViewObject.Visibility is False
     project = cad.inspect_project(doc)
-    assert len(project["cabinets"]) == 1 and not project["errors"] and len(cad.inspect_solids(doc)) == 1
+    assert len(project["cabinets"]) == 1 and not project["errors"]
     path = tmp_path / "cizim.FCStd"
     cad.save_document(doc, path)
     reopened = FreeCAD.getDocument(cad.reopen_document(doc, path))
-    assert len([o for o in reopened.Objects if o.TypeId == "TechDraw::DrawPage"]) == 2
+    assert len([o for o in reopened.Objects if o.TypeId == "TechDraw::DrawPage"]) == 1
     # Without TechDraw the user gets an explanation, not a half-made page.
     monkeypatch.setattr(techdraw, "available", lambda: False)
     with pytest.raises(FurnitureError, match="TechDraw"):
         run_task("techdraw", {"document": reopened.Name, "drawing": "project", "project": "Mutfak", "code": "M1"}, cad)
-    assert len([o for o in reopened.Objects if o.TypeId == "TechDraw::DrawPage"]) == 2
-
-
-def asdict_solid(spec):
-    from dataclasses import asdict
-    return asdict(spec)
+    assert len([o for o in reopened.Objects if o.TypeId == "TechDraw::DrawPage"]) == 1
 
 
 def test_project_json_round_trip_rebuilds_the_same_project(cad, tmp_path):
-    from mobilya.domain.solid.model import SolidFurniture
     from mobilya.services.materials import load_catalog
     from mobilya.services.project import analyze, next_position
     from mobilya.services.project_json import comparable, export_data, validation_errors, write_json
@@ -141,9 +130,8 @@ def test_project_json_round_trip_rebuilds_the_same_project(cad, tmp_path):
 
     def exported(document):
         project = cad.inspect_project(document)
-        solids = cad.inspect_solids(document)
         analysis = analyze(project["cabinets"], catalog, project["worktops"], project["code"] or "M1")
-        return export_data(project, analysis, catalog, solids)
+        return export_data(project, analysis, catalog)
 
     doc = cad.new_project("Kimlik mutfak")
     run_task("project_code", {"document": doc, "code": "KM"}, cad)
@@ -158,7 +146,6 @@ def test_project_json_round_trip_rebuilds_the_same_project(cad, tmp_path):
         names.append(cad.create_cabinet(doc, spec, f"Alt {index + 1}", next_position(project["cabinets"], spec, 0.0))
                      ["name"])
     cad.delete_cabinet(doc, names[1])                       # a gap: the last cabinet stays D3
-    cad.create_solid(doc, asdict_solid(SolidFurniture()), "Masa", {"x": 0, "y": -1500, "z": 0, "rotation": 0})
     first = exported(doc)
     assert validation_errors(first) == []
     assert [c["id"] for c in first["cabinets"]] == ["KM-D1", "KM-D3"]

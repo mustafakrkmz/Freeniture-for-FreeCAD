@@ -7,7 +7,7 @@ Model checks read the lesson's own project through the API's read commands; see 
 from typing import Any
 
 from .lessons import (
-    Lesson, Step, all_of, exported, has_cabinet, has_exception, has_room, has_solid, no_finding, panel_in, panel_is,
+    Lesson, Step, all_of, exported, has_cabinet, has_exception, has_room, no_finding, panel_in, panel_is,
     panel_test, register,
 )
 
@@ -79,8 +79,8 @@ KITCHEN = Lesson(
     "kitchen", "A kitchen with a sink and a hob",
     "Draw the room, add the sink, the dishwasher, the hob and the hood; the worktop follows.", (
         Step("room_mode", "At the top of the panel choose 'Kitchen'.",
-             "A project can hold cabinets, a room and solid-wood pieces together.",
-             "room", "solid.type_choice=room", panel_is("mode", "room")),
+             "A project can hold cabinets and a room together.",
+             "room", "types.type_choice=room", panel_is("mode", "room")),
         Step("room", "Step 'Room and walls': choose one wall, make wall 1 3000 mm long and press 'Create the room'.",
              "Walls are see-through solids. L, U and galley rooms turn the runs at the corners.",
              "room", "kitchen.room_button", has_room, lasting=True),
@@ -131,30 +131,6 @@ PRODUCTION = Lesson(
                     exported("CNC files saved (folder, number of files): {result}"))),
     ), order=40)
 
-SOLID_TABLE = Lesson(
-    "solid_table", "A solid-wood table",
-    "A table from timber: template, mortise and tenon joints, the stock list.", (
-        Step("solid_mode", "At the top of the panel choose 'Solid-wood furniture'.",
-             "Tables, benches and chairs are made of timber parts with joints, not of boards.",
-             "table", "solid.type_choice=solid", panel_is("mode", "solid")),
-        Step("template", "Pick 'Dining table for 6' in the Template list.", "",
-             "table", "solid.form.preset_selector", panel_is("solid.preset", "dining_table_6")),
-        Step("joints", "Step 'Joints': under 'Where two tenons meet' choose 'Mitred tenons meeting in the leg'.",
-             "Two tenons meeting in one leg are mitred so both stay long; the drawing shows the joint.",
-             "tenon", "solid.form.choices[tenon_style]=mitred", panel_is("solid.tenon_style", "mitred")),
-        Step("add", "Press '＋ Add piece': the table is built in 3D with its joints cut.",
-             "Each part is one solid and no two parts share wood (checked).",
-             "table", "solid.create_button", has_solid(tenon_style="mitred"), lasting=True),
-        Step("checks", "In 'Drawings and lists', tab 'Solid wood', open 'Joints and checks': every joint with its "
-                       "sizes and the strength checks.",
-             "Sag of the top and the rails, slender legs, tipping, wood movement of the top.",
-             "tenon", "tab:solid.checks_text", all_of(panel_is("tab", "solid"), panel_is("solid.details", "checks"))),
-        Step("stock_csv", "Open 'Stock list' next to it and press 'Stock list CSV': every part's net and rough size, "
-                          "for buying the timber.",
-             "Rough = net + planing and length allowance; m³, board feet and weight per species.",
-             "stock", "solid.stock_button", exported("Stock list saved: {result}")),
-    ), order=50)
-
 CATALOGUES = Lesson(
     "catalogues", "Supplier hinges and inches",
     "Drill for a maker's hinges and show the sizes in inches.", (
@@ -179,7 +155,7 @@ CATALOGUES = Lesson(
              "inch", "catalogue_button", panel_is("unit", "mm")),
     ), order=60)
 
-SHIPPED = (FIRST_CABINET, FRONTS_AND_ONE_PART, KITCHEN, PRODUCTION, SOLID_TABLE, CATALOGUES)
+SHIPPED = (FIRST_CABINET, FRONTS_AND_ONE_PART, KITCHEN, PRODUCTION, CATALOGUES)
 for _lesson in SHIPPED:
     register(_lesson, replace_existing=True)
 

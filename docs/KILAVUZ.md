@@ -16,11 +16,10 @@ Bilgisayar bilgisi gerekmez. Her adımda tek bir iş yaparsınız.
 2. [Ekranı tanıyalım](#2-ekranı-tanıyalım)
 3. [İlk dolabım](#3-ilk-dolabım)
 4. [Bir mutfak](#4-bir-mutfak)
-5. [Masa ve sandalye](#5-masa-ve-sandalye)
-6. [Atölyeye gönderme](#6-atölyeye-gönderme)
-7. [Ayarlar ve ajan bağlantısı](#7-ayarlar-ve-ajan-bağlantısı)
-8. [Sık karşılaşılan sorunlar](#8-sık-karşılaşılan-sorunlar)
-9. [Kısayollar ve ipuçları](#9-kısayollar-ve-ipuçları)
+5. [Atölyeye gönderme](#5-atölyeye-gönderme)
+6. [Ayarlar ve ajan bağlantısı](#6-ayarlar-ve-ajan-bağlantısı)
+7. [Sık karşılaşılan sorunlar](#7-sık-karşılaşılan-sorunlar)
+8. [Kısayollar ve ipuçları](#8-kısayollar-ve-ipuçları)
 
 ---
 
@@ -71,14 +70,13 @@ aşağıya:
   "Levha stoku ve malzemeler" ve "Kenar bantları").
 - **3B**, **Ön**, **Üst**, **Yan**: 3B görünümü çevirir. **Kapaklar** kutusu kapakları gizler; içini görürsünüz.
 - **Mobilya türü**: **Levha mobilya** ya da **Mutfak**. Levha mobilyada yol **Dolap**'tır (ölçüleri ve şablonuyla).
-  Masif mobilya, **Tuval** ve **Bağlı parça** deneyseldir ve varsayılan olarak gizlidir (aşağıda "Gizli menüler");
-  açılınca üst sırada **Masif mobilya** da çıkar, levha mobilyanın altında **Dolap / Tuval / Bağlı parça** satırı
-  görünür. Mobilya türü seçimi adımların üstündedir.
+  **Bağlı parça** deneyseldir ve varsayılan olarak gizlidir (aşağıda "Gizli menüler"); açılınca levha mobilyanın
+  altında **Dolap / Bağlı parça** satırı görünür. Mobilya türü seçimi adımların üstündedir.
 - Numaralı adımlar: **1. Dolap tipi ve adı**, **2. Dış ölçüler**… (dolapta 12 adım; aşağıda "Dolap formunun
   adımları"). Adım başlıkları ince şeritlerdir: kapalı adım beyaz, solunda mavi bir kenar; açık adım mavi, solunda
   turuncu bir kenar. Her seferinde bir adım açık kalır. Bir adımın başlığına tıklayınca o adım açılır, öbürleri
   kapanır; açılan adımın başlığı panelin en üstüne oturur, alanları hemen altında görünür. Bu, son adımlarda da,
-  Mutfak ve masif mobilya panellerinde de böyledir.
+  Mutfak panelinde de böyledir.
 - Açık adımın altında **Sonraki adım: …** bir bağlantı gibi durur; tıklayınca sıradaki adım açılır.
 - Sarı kutu (küçük): tıkladığınız alanın açıklaması.
 - En altta büyük düğmeler. Yeni dolapta yalnız **＋ Dolabı ekle**; bir dolabı düzenlerken önce (geniş)
@@ -125,7 +123,7 @@ dolaplar ve parçalar**. Soldaki panelde yalnız adımlar ve **Bu parça** kalı
 - Pencere FreeCAD'in her penceresi gibi sürüklenip başka yere konabilir ya da başlığına çift tıklanıp ayrı (yüzen)
   pencere yapılabilir; FreeCAD yerini hatırlar. Freeniture araç çubuğundaki (ve menüdeki) **Dolaplar ve parçalar**
   düğmesi onu açar ya da kapatır.
-- Ağaçta şimdilik yalnız dolaplar vardır (masif parçalar, bağlı parçalar ve tuval yok); kulp, menteşe ve ray gibi
+- Ağaçta şimdilik yalnız dolaplar vardır (bağlı parçalar yok); kulp, menteşe ve ray gibi
   donanım da ağaçta yoktur.
 
 ### Yeni panel (deneme): dolabın genel görünümü
@@ -151,7 +149,7 @@ olarak kapalıdır; kapalıyken panel yukarıda anlatıldığı gibidir.
 
 Sekmeler işin sırasıyla dizilir: **Teknik çizim**, **Teknik resim** (paftalar), **Patlatılmış görünüm**, **Montaj
 kılavuzu**, **Kesim listesi**, **Levha planı**, **Delikler**, **Aksesuar**, **Paketleme**, **Maliyet**, **Üretim**,
-**Masif ahşap** (deneysel, gizliyken görünmez), **Oda** ve en sonda **Render**. Sekmelerin üstünde, her sekmeden
+**Oda** ve en sonda **Render**. Sekmelerin üstünde, her sekmeden
 erişilen iki düğme durur: **CNC programları…** (aşağıda "CNC dosyaları") ve **Üretime gönder…** (aşağıda "Üretime
 gönder"). Panelde bir değer değiştirdiğinizde çizim hemen değişir. Alttaki kutuda yapılan işler sırayla yazılır.
 
@@ -163,7 +161,7 @@ Modele dönmek için araç çubuğunda **3B görünüm**'e basın. Dolabın her 
 
 > İpucu: 3B görünümde bir levhaya tıklayın. O levhanın dolabı panelde seçilir.
 
-Yeni bir dolap (mutfak, şablon ya da masif ürün) eklenince 3B görünüm öne gelir, izometrik görünüme
+Yeni bir dolap (mutfak ya da şablon) eklenince 3B görünüm öne gelir, izometrik görünüme
 döner ve her şeyi ekrana sığdırır.
 
 ### Ölçmek: Dolap ölçüsü ve Şerit metre
@@ -196,8 +194,8 @@ değiştirmez; yalnız görünüşü ve seçimi etkiler.
 - **Akıllı X-Ray** (**X, A**): yalnız seçili parçanın önündeki parçalar %80 şeffaf olur; seçim ya da bakış yönü
   değişince yenilenir. Yeniden basınca kapanır.
 - **Arkadan Seç** (**X, S**): basın, sonra seçmek istediğiniz yere tıklayın. İmlecin altındaki her şey (parça, yüz,
-  kenar, köşe) önden arkaya listelenir; seçtiğiniz, normal bir tıklama gibi **Bu parça**'yı, **Bağlı parça**'yı ya da
-  **Tuval**'i açar. FreeCAD 1.1'de FreeCAD'in kendi **Clarify Selection** penceresi açılır.
+  kenar, köşe) önden arkaya listelenir; seçtiğiniz, normal bir tıklama gibi **Bu parça**'yı ya da **Bağlı parça**'yı
+  açar. FreeCAD 1.1'de FreeCAD'in kendi **Clarify Selection** penceresi açılır.
 - **Shift+tık** (Freeniture tezgâhında): imlecin altındaki parçanın arkasındaki parçayı (bütün parçayı, yüzünü değil)
   seçer. Aynı yere yeniden Shift+tık bir arkasını, en arkadakinden sonra yine öndekini seçer. Panelde
   "… seçildi (imlecin altındaki 3 parçadan 2.)" yazar. Başka tezgâhlarda Shift'e dokunulmaz.
@@ -226,9 +224,9 @@ FreeCAD'in **Geri al** düğmesi her zaman görünür kalır.
 ### Dersler
 
 Araç çubuğundaki **Dersler** düğmesi (**Freeniture · Yardım** araç çubuğunda) ya da **Freeniture ▸ Yardım ▸ Dersler…**
-kısa dersleri listeler: ilk dolabınız; kapaklar, çekmeceler ve tek bir parça; bir mutfak; atölyeye göndermek; masif
-bir masa; üretici menteşeleri ve inç; nişe bağlı bir raf; kendi şablonunuz. Masif masa, nişe raf ve kendi şablonunuz
-dersleri deneysel özellikleri anlatır; deneysel özellikler gizliyken listede görünmez (aşağıda
+kısa dersleri listeler: ilk dolabınız; kapaklar, çekmeceler ve tek bir parça; bir mutfak; atölyeye göndermek;
+üretici menteşeleri ve inç; nişe bağlı bir raf; kendi şablonunuz. Nişe raf ve kendi şablonunuz dersleri deneysel
+özellikleri anlatır; deneysel özellikler gizliyken listede görünmez (aşağıda
 "Gizli menüler").
 
 Düğmenin simgesi size yol gösterir: bitmemiş ders varken turuncu **!** rozetli mavi bir kep, bütün dersler bitince
@@ -853,7 +851,7 @@ metal uç: Altın (pirinç)"); tabla vidası, M8 dübel, pabuç vidası, baza kl
 kendi renginde çizer.
 
 Eski projelerdeki "ayar ayakları" **Ayaklar ▸ Vidalı ayar ayağı** olarak açılır. Mutfak oluştururken verilen mutfak
-geneli baza yüksekliği ve tuvalin kendi baza boşluğu eskisi gibi yerindedir.
+geneli baza yüksekliği eskisi gibi yerindedir.
 
 ### Aksesuarlar: kulplar
 
@@ -1271,7 +1269,7 @@ pasosu yazılmaz, uyarılarda adıyla söylenir.
 
 ### Yüzler arasında raf ya da bölme (bağlı parça)
 
-> **Deneysel.** Bağlı parça, tuval ve masif mobilya henüz üretim için değildir; varsayılan olarak gizlidir. Açmak
+> **Deneysel.** Bağlı parça henüz üretim için değildir; varsayılan olarak gizlidir. Açmak
 > için **⚙ ▸ Gizli menüler**'de **Deneysel özellikleri göster**'i işaretleyin (aşağıda "Gizli menüler"). Bu
 > bölümler ve "Kendi şablonunuz" yalnız o zaman geçerlidir.
 
@@ -1308,8 +1306,7 @@ parça sayfasında **Tüm ayarları göster**'i açın.
 - 3B'de ya da ağaçta bir bağlı levhaya tıklamak onu listede seçer; değiştirin ve **✓ Değişiklikleri uygula**'ya basın.
 - Bağlı parça sayfasındaki seçimler de resimli karolardır: uç (**Yüze kadar**, **Sabit ölçü**), yerleşim (**Eşit
   dağıt**, **Yüze koy**, **Tekrarla**) ve düzleme göre konum (**Ötesinde**, **Ortada**, **Berisinde**). Tıklayarak
-  levha koyarken levha türü (**Raf**, **Dikme**, **Ara levha**), arkalık tipi ve çekmece önü de karodur; tuvalde
-  önler, işlev ve çizgi türü de öyle.
+  levha koyarken levha türü (**Raf**, **Dikme**, **Ara levha**), arkalık tipi ve çekmece önü de karodur.
 
 #### Bağlı parçanın birleştirmeleri
 
@@ -1767,55 +1764,7 @@ yapar. Odası olmayan projede düğme tek cümleyle oda gerektiğini söyler.
 
 ---
 
-## 5. Masa ve sandalye
-
-> **Deneysel.** Masif mobilya henüz üretim için değildir ve varsayılan olarak gizlidir. Bu bölüm yalnız **⚙ ▸ Gizli
-> menüler**'de **Deneysel özellikleri göster** işaretliyken geçerlidir (aşağıda "Gizli menüler"). Levhadan masa,
-> sehpa, bank ve yatak için dolap formunu kullanın (yukarıda "Masa, bank ve yatak").
-
-Masif ahşaptan masa, sehpa, bank ve sandalye de yapabilirsiniz.
-
-1. **Mobilya türü**'nde **Masif mobilya**'yı seçin.
-2. **Ne yapıyorsunuz?** karolarından birini seçin: **Masa**, **Sehpa**, **Bank**, **Sandalye** ya da **Sehpa ayaklı**.
-   **Ayak biçimi**, **Alt kayıtlar**, **Tabla bağlantısı**, **Sandalye sırtı**, **Kayıt-ayak birleştirmesi**, zıvana
-   uçları ve **Dönüş** de resimli karolarla seçilir.
-3. **Şablon** listesinden birini seçin. Örneğin **4 kişilik yemek masası**. Form hemen dolar.
-
-![Masif mobilya](guide/23_solid_table.png)
-
-4. Adımları sırayla açın: **Ölçüler**, **Ayaklar**, **Kuşaklar ve alt kayıtlar**, **Tabla**, **Birleştirmeler**,
-   **Ahşap**, **Konum**. Değiştirmek istediğinizi değiştirin.
-
-![Sandalyenin ölçüleri](guide/24_solid_chair.png)
-
-5. **＋ Mobilyayı ekle**'ye basın.
-6. Sonra değiştirmek için mobilyayı listeden seçin, değeri değiştirin, **✓ Değişiklikleri uygula**'ya basın.
-
-**Çizimler ve listeler**'deki **Masif ahşap** sekmesinde çizim, **Kereste listesi** ve birleştirmeler görünür.
-**Teknik çizim PDF** ve **Kereste listesi CSV** buradan kaydedilir.
-
-![Masif ahşap sekmesi](guide/25_solid_tab.png)
-
-> İpucu: Bir projede dolaplar ve masif mobilyalar birlikte durabilir. Mutfak masası mutfağın yanına eklenir.
-
-7. **Sehpa ayaklı masa** ve kolçaklı sandalye şablonları (**Kolçaklı yemek sandalyesi**, **Kolçaklı sandalye,
-   torna ön ayaklar**) aynı listelerdedir. **Birleştirmeler** adımında **İki zıvananın buluştuğu yer** uçları
-   gönyeli zıvanayı, **Alt kayıt zıvanaları** geçme, kamalı ya da (sehpa ayaklı masada) kilit kamalı zıvanayı
-   sunar. **Ayaklar** adımında **Ayakların dışa açısı** ayakları dışa açar.
-8. **Yalnızca bir parça**: listeden mobilyayı seçin, **Tek bir parçayı değiştir…**'e basın, parçayı seçin
-   (örneğin **Ön Sol Ayak**), değeri değiştirin (**Daha uzun ya da kısa (terazileme)**: + 4 mm) ve **Bu parçaya
-   uygula**'ya basın. Üstteki liste bu ayarların hepsini **Kurala dön** düğmesiyle gösterir. Her biri tek Geri
-   Al adımıdır.
-9. **Masif ahşap** sekmesindeki **Kesim planı PDF** parçaları kaba kalaslara yerleştirir (kalasların en uzun
-   boyu, olağan genişliği, uç çatlak payı, kabuklu kenar payı ve testere payı kereste listesinin altında
-   ayarlanır) ve kesimleri sırasıyla basar.
-
-> İpucu: Düz olmayan zeminde masa sallanıyorsa, kısa kalan ayağı birkaç mm uzatın: tabla düz kalır, yalnız o
-> ayak değişir.
-
----
-
-## 6. Atölyeye gönderme
+## 5. Atölyeye gönderme
 
 Atölyenin istediği her şey **Çizimler ve listeler**'dedir. Her dosya için Freeniture nereye kaydedeceğinizi sorar.
 Var olan bir dosyanın üzerine sormadan yazmaz.
@@ -1967,7 +1916,7 @@ Ardından dolabın her parçası sırayla kendi sayfasında gelir: ön, yan ve �
 parçanın geniş yüzüdür, yan ve üst görünüş cumbalarıdır), görünüşlerde kırmızı delikler ve kanallar (bakılan
 yüzdekiler düz, arka yüzdekiler ve cumba delikleri kesikli), yanda parçanın perspektif görünüşü, altında parça kimliğinin barkodu ve karekodu (etiketteki gibi). İstemezseniz
 **PDF: her parça için bir sayfa** işaretini kaldırın. Dolaba yerleştirilmiş bağlı parçalar o dolabın parçalarından
-sonra, hiçbir dolapta olmayan bağlı ve tuval levhaları çizimin sonunda kendi sayfasını alır: biçimli kesilen bir
+sonra, hiçbir dolapta olmayan bağlı levhalar çizimin sonunda kendi sayfasını alır: biçimli kesilen bir
 levha (eğimli tavan altındaki bir bölme gibi) kesildiği haliyle, her kenarı gerçek uzunluğuyla çizilir; bantlı
 kenarlar kalındır.
 
@@ -2064,7 +2013,7 @@ kendi biçimleriyle, kanalları ve kaplamalarıyla çizilir.
   köşede L gövdesiyle ve iki levhadaki vidalarıyla çizilir. Vidalar levhalardan sonra çizilir, yanındaki levhanın
   taraması vidanın üstünü örtmez.
 - Bilinenler: proje kesiti yoktur (her görünüş bir dolabındır); menteşe gövdesi ve çekmece rayları çizilmez (yalnız
-  delikleri); dolaba bağlı ayrı nesneler (bağlı parçalar, tuval parçaları) görünüşlere girmez; görünüşlere ölçüler
+  delikleri); dolaba bağlı ayrı nesneler (bağlı parçalar) görünüşlere girmez; görünüşlere ölçüler
   kendiliğinden konmaz (**Ölçü** ve **Toplam ölçüler** ile siz koyarsınız; kesitten alınan detayda ölçü zincirleri
   vardır).
 
@@ -2643,7 +2592,7 @@ fiyatlarla aynı dosyadadır (`materials.local.json`).
 
 ---
 
-## 7. Ayarlar ve ajan bağlantısı
+## 6. Ayarlar ve ajan bağlantısı
 
 ### Ayarlar ve yönetim merkezi
 
@@ -2686,20 +2635,21 @@ Dil…** de aynı işi görür.
 
 ### Gizli menüler: deneysel özellikler
 
-Masif mobilya, tuval ve bağlı parça tamamen deneyseldir: sonraki sürümler için planlanmıştır, henüz üretim için
-değildir. Varsayılan olarak gizlidirler:
+Bağlı parça tamamen deneyseldir: sonraki sürümler için planlanmıştır, henüz üretim için değildir. Varsayılan
+olarak gizlidir:
 
-- Panelde **Mobilya türü** yalnız **Levha mobilya** ve **Mutfak**'tır; levha mobilyada yalnız **Dolap** vardır
-  (Dolap / Tuval / Bağlı parça satırı görünmez).
-- **Masif ahşap** sekmesi, "Tuvalde düzenle" menü ve araç çubuğu düğmesi ve "Masif masa", "Bağlı parça: nişte raf",
-  "Kendi şablonunuz" dersleri de gizlidir.
-- Ajan bu özelliklerin komutlarını çalıştıramaz ve nedenini söyler.
+- Panelde levha mobilyada yalnız **Dolap** vardır (Dolap / Bağlı parça satırı görünmez).
+- "Bağlı parça: nişte raf" ve "Kendi şablonunuz" dersleri de gizlidir.
+- Ajan bağlı parça komutlarını çalıştıramaz ve nedenini söyler.
 
-**⚙ ▸ Gizli menüler** sayfasında bu uyarı ve **Deneysel özellikleri göster** kutusu vardır. İşaretleyince panel, dersler
-ve ajan hemen geri gelir; menüdeki "Tuvalde düzenle" FreeCAD yeniden başlatılınca gelir.
+**⚙ ▸ Gizli menüler** sayfasında bu uyarı ve **Deneysel özellikleri göster** kutusu vardır. İşaretleyince panel,
+dersler ve ajan hemen geri gelir.
 
-Bu parçaları içeren eski bir proje her iki durumda da açılır ve parçalarını korur; 3B'de seçilen bir bağlı parça
+Bağlı parça içeren eski bir proje her iki durumda da açılır ve parçalarını korur; 3B'de seçilen bir bağlı parça
 sayfasını açar (o anda türünün düğmesi görünür).
+
+Masif mobilya ve mobilya tuvali Kasım 2026'da programdan kaldırıldı. Onları içeren eski bir dosya yine açılır: o
+nesneler dosyada düz FreeCAD nesneleri olarak kalır, panel bunu dosya açılırken bir kez söyler.
 
 ### Yeni dolap varsayılanları
 
@@ -2776,7 +2726,7 @@ yerinize değiştirebilir: "raf sayısını 7 yap", "bunu 900 mm yap", "kapaklar
   (`shelf_support`: pins, rafix, hidden, fixed; `shelf_pin_line`: shelves ya da full, `pin_line_bottom`,
   `pin_line_top`); tek bir levhanın kalınlığı (`part_change` ile `thickness`).
 
-## 8. Sık karşılaşılan sorunlar
+## 7. Sık karşılaşılan sorunlar
 
 ### Düğme gri, basılmıyor
 
@@ -2851,7 +2801,7 @@ başlatın ve tekrar deneyin. Sorun sürerse günlük dosyasıyla birlikte bize 
 
 ---
 
-## 9. Kısayollar ve ipuçları
+## 8. Kısayollar ve ipuçları
 
 | Ne yapmak istiyorsunuz? | Nasıl? |
 |---|---|

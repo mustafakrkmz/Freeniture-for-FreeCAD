@@ -117,9 +117,7 @@ def upgrade_numbers(name: str) -> bool:
     from . import cabinets, numbering
     doc = document(name)
     frozen = numbering.freeze(doc)
-    from .solid import pieces
-    upgraded = pieces.upgrade_pieces(doc)       # D+: renamed roles of older solid-wood pieces
-    return cabinets.upgrade_cabinets(doc) or upgraded or frozen
+    return cabinets.upgrade_cabinets(doc) or frozen
 
 
 def set_project_code(name: str, code: str) -> str:
@@ -200,16 +198,14 @@ def export_step(name: str, path: str) -> str:
     doc = document(name)
     target = _check_target(path, {".step", ".stp"}, ".step")
     roots = cabinet_roots(doc)
-    from .solid.pieces import export_objects
-    pieces = export_objects(doc)   # stage D: solid-wood parts
     from . import bound
     boards = bound.export_objects(doc)     # stage BP1: bound parts
-    if not roots and not pieces and not boards:
+    if not roots and not boards:
         raise RuntimeError(tr("There is no cabinet to export."))
     doc.recompute()
     # Only what is shown: drilled cuts instead of their hidden panels, fittings and worktops; never the drill tools.
     shown = [obj for root in roots for obj in holes.shown_objects(root) + list(fittings.objects(root).values())]
-    _export_in_place(shown + worktops.shown(doc) + pieces + boards, str(target))
+    _export_in_place(shown + worktops.shown(doc) + boards, str(target))
     if not target.is_file() or target.stat().st_size == 0:
         raise RuntimeError(tr("The STEP file could not be verified."))
     return str(target)

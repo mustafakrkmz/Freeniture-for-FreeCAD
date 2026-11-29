@@ -58,9 +58,9 @@ class QuoteController(QObject):
         title = QLabel(tr("Labour and quote"))
         title.setStyleSheet("font-weight: 650; font-size: 10.5pt;")
         layout.addWidget(title)
-        hint = QLabel(tr("Workshop time is estimated from the cut list, banding, holes, grooves, worktops, assembly, "
-                         "hardware and solid-wood joints. Double-click an hourly rate or a setup time to enter yours; "
-                         "they are saved with the prices."))
+        hint = QLabel(tr("Workshop time is estimated from the cut list, banding, holes, grooves, worktops, assembly "
+                         "and hardware. Double-click an hourly rate or a setup time to enter yours; they are saved "
+                         "with the prices."))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -176,7 +176,7 @@ class QuoteController(QObject):
         if path.suffix.lower() != ".csv":
             path = path.with_suffix(".csv")
         project = (self.app.project or {}).get("label", "") or self.app.project_code()
-        work = project_work(self.app.analysis, self._solids())
+        work = project_work(self.app.analysis)
         detail = self.timesheet_detail.isChecked()           # E++: per cabinet, for type and material factors
         self.app._offline_export(lambda: write_timesheet(timesheet_rows(work, self.settings, project, detail),
                                                          path.resolve()),
@@ -241,24 +241,16 @@ class QuoteController(QObject):
         self._show_number()
 
     # ------------------------------------------------------------------ data
-    def _solids(self) -> list:
-        try:
-            return self.app.solid.sheets("project")
-        except (ValueError, AttributeError):
-            return []
-
     def refresh(self) -> None:
         settings = self.settings
         for key, box in self.rate_inputs.items():
             box.blockSignals(True)
             box.setValue(settings.quote[key])
             box.blockSignals(False)
-        solids = self._solids()
         analysis = self.app.analysis
-        work = project_work(analysis, solids)
+        work = project_work(analysis)
         self.lines = labour_lines(work, settings)
-        items, material, unpriced = quote_items(analysis, self.app.catalog, solids,
-                                                getattr(self.app.solid, "waste", 0.25))
+        items, material, unpriced = quote_items(analysis, self.app.catalog)
         self.quote = build_quote(items, work, settings, material, self.app.catalog.currency, unpriced) \
             if items else None
         counted = summed_bases(work)
@@ -280,7 +272,7 @@ class QuoteController(QObject):
         self.table.blockSignals(False)
         quote = self.quote
         if quote is None:
-            self.totals.setText(tr("Add a cabinet or a solid-wood piece to get a quote."))
+            self.totals.setText(tr("Add a cabinet to get a quote."))
         else:
             currency = quote.currency
             self.totals.setText(tr(

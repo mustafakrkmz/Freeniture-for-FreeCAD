@@ -133,7 +133,6 @@ def project_of(doc: Any) -> dict[str, Any]:
     from dataclasses import asdict
     from . import holes, room as room_model
     from .cabinets import _placement, cabinet_roots
-    from .solid import pieces
     cabinets = []
     for root in cabinet_roots(doc):
         params = getattr(root, "Parameters", None)
@@ -148,7 +147,7 @@ def project_of(doc: Any) -> dict[str, Any]:
         except ValueError:
             pass
         cabinets.append(model)
-    project: dict[str, Any] = {"cabinets": cabinets, "solids": [], "bound": []}
+    project: dict[str, Any] = {"cabinets": cabinets, "bound": []}
     room_root = room_model.container(doc)
     if room_root is not None:
         try:
@@ -160,13 +159,6 @@ def project_of(doc: Any) -> dict[str, Any]:
     boxes = face_box.inspect(doc)               # stage BP5: boxes of faces
     if boxes:
         project["face_boxes"] = boxes
-    for root in pieces.roots(doc):
-        try:
-            project["solids"].append({"name": root.Name, "label": root.Label, "placement": pieces._placement(root),
-                                      "number": numbering.stored(root),
-                                      "parameters": asdict(pieces.spec_of(root))})
-        except (ValueError, TypeError):
-            LOG.exception("Solid-wood piece %s could not be read for the bound parts", root.Name)
     for root in roots(doc):
         model = {"name": root.Name, "label": root.Label, "frame": frame_of(root).to_json(),
                  "copies": [_bound_dict(obj, role) for role, obj in sorted(boards(root).items())]}

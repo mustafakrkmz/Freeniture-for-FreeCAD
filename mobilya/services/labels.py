@@ -107,7 +107,7 @@ def custom_layout(columns: int, rows: int, margin_left: float, margin_top: float
 class Label:
     part_id: str
     name: str
-    unit: str                          # cabinet or solid-wood piece label
+    unit: str                          # cabinet label
     project: str
     size: tuple[float, float, float]   # finished length × width × thickness, mm
     material: str
@@ -156,21 +156,6 @@ def cabinet_labels(rows: Iterable[CutlistRow], project: str, bands: Iterable[Any
                                 outline=tuple(getattr(row, "outline", ())),
                                 outline_bands=tuple(getattr(row, "outline_bands", ())),
                                 band_code=band_code(row, bands)))
-    return labels
-
-
-def solid_labels(rows: Iterable, project: str) -> list[Label]:
-    """Solid-wood stock rows (``domain.solid.stock.StockRow``): grain always along the length.
-
-    Extras cut from offcuts (buttons, corner blocks) are too small to label and are left out.
-    """
-    labels = []
-    for row in rows:
-        if row.group == "extra":
-            continue
-        for part_id in _ids(row.part_id, row.quantity):
-            labels.append(Label(part_id, row.part_name, row.piece, project, tuple(row.net), row.species,
-                                grain="length", note=row.note))
     return labels
 
 

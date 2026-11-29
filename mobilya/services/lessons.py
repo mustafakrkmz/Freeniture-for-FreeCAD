@@ -57,7 +57,7 @@ class Lesson:
     title: str
     summary: str
     steps: tuple[Step, ...]
-    mode: str = "cabinet"           # the panel page the lesson starts on: cabinet | solid | room
+    mode: str = "cabinet"           # the panel page the lesson starts on: cabinet | room | bound
     order: float = 0.0              # place in the list (a later stage can slot a lesson in between)
 
     def __post_init__(self) -> None:
@@ -174,10 +174,6 @@ def cabinets(context: Context) -> list[dict[str, Any]]:
     return list((context.project() or {}).get("cabinets", []))
 
 
-def solids(context: Context) -> list[dict[str, Any]]:
-    return list((context.project() or {}).get("solids", []))
-
-
 def _matches(parameters: dict[str, Any], where: dict[str, Any]) -> bool:
     for key, wanted in where.items():
         value = parameters.get(key)
@@ -196,10 +192,6 @@ def has_cabinet(count: int = 1, **where: Any) -> Check:
     """At least ``count`` cabinets in the lesson's project whose parameters match ``where`` (a value, a number
     within 0.5 mm, or a test)."""
     return lambda context: sum(_matches(c.get("parameters", {}), where) for c in cabinets(context)) >= count
-
-
-def has_solid(count: int = 1, **where: Any) -> Check:
-    return lambda context: sum(_matches(s.get("parameters", {}), where) for s in solids(context)) >= count
 
 
 def has_room(context: Context) -> bool:

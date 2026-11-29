@@ -61,8 +61,7 @@ def _finish(obj: Any) -> str:
 
 def render_parts(document_name: str) -> dict[str, Any]:
     """{"parts": every shown part (cabinets with their handles, legs, glass and appliances; worktops; bound parts;
-    solid-wood pieces; the room's walls), "view": the 3D view's camera or None}."""
-    from .solid import pieces
+    the room's walls), "view": the 3D view's camera or None}."""
     doc = document(document_name)
     found: list[dict[str, Any] | None] = []
     for root in cabinet_roots(doc):
@@ -92,10 +91,6 @@ def render_parts(document_name: str) -> dict[str, Any]:
             owner = next((p for p in obj.InList if getattr(p, "FurnitureKind", "") == bound.KIND), None)
             found.append(_part(obj, "board", getattr(obj, "PanelMaterial", ""),
                                owner.Name if owner is not None else "", ""))
-    for obj in pieces.export_objects(doc):
-        if _shown(obj):
-            found.append(_part(obj, "solid", getattr(obj, "WoodSpecies", ""), "solid",
-                               getattr(obj, "FurnitureRole", "")))
     walls = room.container(doc)
     if walls is not None:
         for obj in room.objects(walls).values():

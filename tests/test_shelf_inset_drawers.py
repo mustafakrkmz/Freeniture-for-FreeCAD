@@ -56,7 +56,7 @@ def test_a_project_file_of_version_1_0_keeps_what_it_was_made_with():
     from mobilya.services.project_json import export_data
     data = export_data({"label": "P", "code": "AK", "cabinets": [dict(model_at(Cabinet(shelf_count=2)), name="Cabinet")],
                         "solids": []})
-    assert data["schema_version"] == SCHEMA_VERSION == "1.1"
+    assert data["schema_version"] == SCHEMA_VERSION == "1.2"
     assert read_project(data).items[0].parameters["top_mount"] == "over"
     older = dict(data, schema_version="1.0")
     older["cabinets"] = [dict(c, parameters={k: v for k, v in c["parameters"].items()

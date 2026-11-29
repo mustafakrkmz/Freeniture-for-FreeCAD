@@ -216,7 +216,7 @@ def test_a_beginner_plans_a_kitchen_in_the_real_panel(cad, tmp_path):
     from mobilya.ui.qt import QTest, Qt
     app = MobilyaApp(Settings(output_dir=tmp_path, data_dir=tmp_path / "data"), cad=cad)
     try:
-        choice = app.solid.type_choice
+        choice = app.types.type_choice
         choice.setCurrentIndex(choice.findData("room"))
         kitchen = app.kitchen
         kitchen.shape.setCurrentIndex(kitchen.shape.findData("l"))

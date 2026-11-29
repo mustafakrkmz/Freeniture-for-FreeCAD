@@ -38,14 +38,14 @@ def window(qt_app, tmp_path):
 
 
 def _open(window):
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))
     return window.bound
 
 
 def test_the_step_starts_as_a_shelf_and_adds_it_in_one_step(window):
     bound = _open(window)
-    assert not bound.page.isHidden() and window.cabinet_page.isHidden() and window.solid.page.isHidden()
+    assert not bound.page.isHidden() and window.cabinet_page.isHidden()
     # A new part starts as a shelf of the first cabinet: on its bottom, between its sides, to its back.
     assert bound.start.face() == FaceRef("Cabinet", "bottom", "+z")
     assert bound.span_a.first.face() == FaceRef("Cabinet", "left", "+x")
@@ -153,7 +153,7 @@ def test_the_step_fits_the_narrow_panel_and_the_simple_mode(window):
     bound.expert.setChecked(True)
     assert not bound.board_section.isHidden() and not bound.span_a.first.gap.isHidden()
     assert _fits(bound.page.minimumSizeHint().width())
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("cabinet"))
     assert bound.page.isHidden() and not window.cabinet_page.isHidden()
     choice.setCurrentIndex(choice.findData("room"))

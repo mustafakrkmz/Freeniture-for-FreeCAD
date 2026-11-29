@@ -68,10 +68,6 @@ Dolap 2:      ...            (dolap sırası: yan yana, soldan sağa)
 | Tezgâh | `worktop_thickness` (0 = yok), `worktop_material` |
 | Gövde bağlantısı | `connector`: `minifix` / `confirmat` / `dowel` / `pocket` |
 
-Masif mobilya (masa, sehpa, bank, sandalye): `cabinet_create` yerine
-`{"command": "solid_create", "args": {"preset": "dining_table_4", "spec": {"length": 1400, "width": 800}}}`;
-çıktıları `export_cutlist_csv`, `export_solid_drawing_pdf`, `export_stock_csv`, `export_board_plan_pdf`.
-
 ## 3. Çalıştır
 
 Depo klasöründe (`tools\` burada), PowerShell'de. Çıktılar `MOBILYA_OUTPUT_DIR` klasörüne gider; **kısa bir yol**

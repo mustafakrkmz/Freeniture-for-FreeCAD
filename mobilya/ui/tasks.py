@@ -1,8 +1,8 @@
 """Model operations requested by the panel; each returns the fresh native state of the project.
 
 They run in FreeCAD's GUI thread (FreeCAD documents are not thread-safe); each mutation is one
-document transaction, so FreeCAD's own Undo reverts it in one step. Model changes of cabinets, solid-wood
-pieces, the room and kitchens go through the command layer (``mobilya.api.panel``), the same validated
+document transaction, so FreeCAD's own Undo reverts it in one step. Model changes of cabinets, bound
+parts, the room and kitchens go through the command layer (``mobilya.api.panel``), the same validated
 commands scripts, batch jobs and assistants use.
 """
 from pathlib import Path
@@ -19,9 +19,6 @@ MUTATIONS = {"create", "update", "delete"}
 KINDS = MUTATIONS | {"new_project", "open", "select", "refresh", "fronts", "save", "save_in_place",
                      "export_csv", "export_step", "project_code", "techdraw", "import_json"}
 READ_ONLY = {"refresh", "select"}
-# Stage D: solid-wood pieces; the payload names the piece in "solid" (the cabinet selection stays in "name").
-SOLID_KINDS = {"solid_create", "solid_update", "solid_delete"}
-KINDS |= SOLID_KINDS
 # Stage K: the kitchen room, a whole kitchen from a template, several units changed at once.
 KITCHEN_KINDS = {"room_create", "room_update", "room_delete", "kitchen_create", "units_change"}
 KINDS |= KITCHEN_KINDS
@@ -29,8 +26,6 @@ KINDS |= KITCHEN_KINDS
 KINDS |= {"part_change"}
 # Stage O2: the selected cabinet built again by its settings (native edits of its parts go back); 3D marks.
 KINDS |= {"rebuild", "marks"}
-# Stage D+: the same for the parts of the solid-wood piece named in "solid".
-KINDS |= {"solid_part_change"}
 # Stage BP1: bound parts; the payload names the bound part in "bound".
 BOUND_KINDS = api_panel.BOUND_KINDS
 KINDS |= BOUND_KINDS
@@ -60,9 +55,9 @@ def run_task(kind: str, payload: dict[str, Any], cad: Any) -> dict[str, Any]:
             raise FurnitureError(tr("The project was closed in FreeCAD; open it again."))
         document, selected = None, None
     needs_document = (MUTATIONS - {"create"}) | {"save", "save_in_place", "export_step", "fronts", "export_csv",
-                                                 "solid_update", "solid_delete", "project_code", "techdraw",
+                                                 "project_code", "techdraw",
                                                  "room_update", "room_delete", "units_change", "part_change",
-                                                 "rebuild", "marks", "solid_part_change",
+                                                 "rebuild", "marks",
                                                  "face_box_create", "face_box_update", "face_box_adopt", "explode", "sheets",
                                                  "shape_sketch", "shape_take",
                                                  "rules_project"} | BOUND_KINDS
@@ -73,9 +68,7 @@ def run_task(kind: str, payload: dict[str, Any], cad: Any) -> dict[str, Any]:
     elif kind == "open":
         document, selected = cad.open_document(Path(path)), None
     elif kind in api_panel.KINDS:
-        document, selected, solid = api_panel.run(kind, payload, cad, document, selected)
-        if kind in BOUND_KINDS:
-            bound, solid = solid, payload.get("solid")
+        document, selected, bound = api_panel.run(kind, payload, cad, document, selected)
     elif kind == "fronts":
         cad.set_fronts_visible(document, bool(payload["visible"]))
     elif kind == "marks":
@@ -99,8 +92,6 @@ def run_task(kind: str, payload: dict[str, Any], cad: Any) -> dict[str, Any]:
     if kind not in BOUND_KINDS:
         bound = payload.get("bound")
     project = cad.inspect_project(document) if document else None
-    if project is not None and hasattr(cad, "inspect_solids"):
-        project["solids"] = cad.inspect_solids(document)
     if project is not None and hasattr(cad, "inspect_room"):
         project["room"] = cad.inspect_room(document)
     if project and _cabinet(project, selected) is None:
@@ -124,8 +115,7 @@ def run_task(kind: str, payload: dict[str, Any], cad: Any) -> dict[str, Any]:
                           payload.get("profile", "generic"), catalog=payload.get("catalog"),
                           columns=payload.get("columns"))
     return {"kind": kind, "environment": environment, "document": document, "project": project,
-            "selected": selected, "path": path, "solid": solid if kind in SOLID_KINDS else payload.get("solid"),
-            "bound": bound}
+            "selected": selected, "path": path, "bound": bound}
 
 
 def _import_project(payload: dict[str, Any], cad: Any) -> str:
@@ -136,13 +126,10 @@ def _import_project(payload: dict[str, Any], cad: Any) -> str:
     cad.set_project_code(document, imported.code)
     names: dict[str, str] = {}          # stage BP1: production unit -> the object rebuilt for it
     for item in imported.items:
-        if item.kind == "cabinet":
-            name = cad.create_cabinet(document, Cabinet(**item.parameters), item.label, item.placement)["name"]
-        else:
-            name = cad.create_solid(document, item.parameters, item.label, item.placement)["name"]
+        name = cad.create_cabinet(document, Cabinet(**item.parameters), item.label, item.placement)["name"]
         if item.order < 10_000:
             cad.set_production_number(document, name, item.order)
-            names[("D" if item.kind == "cabinet" else "S") + str(item.order)] = name
+            names["D" + str(item.order)] = name
     if imported.room and hasattr(cad, "create_room"):     # stage K
         names["room"] = cad.create_room(document, imported.room)["name"]
     for unit, label, size, placement, *mode in imported.boxes:   # stage BP5: boxes of faces (and their mode)

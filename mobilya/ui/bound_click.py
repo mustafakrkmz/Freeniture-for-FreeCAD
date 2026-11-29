@@ -353,7 +353,7 @@ class BoundClicks(QObject):
         controller.new_button.clicked.connect(self.reset)
         body = controller.place_section.parentWidget().layout()
         body.insertWidget(0, self.box)              # at the top of the form: the click flow comes first
-        self.app.solid.type_choice.currentIndexChanged.connect(lambda *_: self._mode_changed())
+        self.app.types.type_choice.currentIndexChanged.connect(lambda *_: self._mode_changed())
         self.app.operation_done.connect(self._operation_done)
         self._tips()
         self.set_full(controller.expert.isChecked())

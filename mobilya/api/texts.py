@@ -7,7 +7,7 @@ schema helpers (``describe``, ``placement_schema``...) are listed here for the c
 import ast
 from pathlib import Path
 
-HELPERS = {"describe": (0, 2), "placement_schema": (0,), "cabinet_spec_schema": (0,), "solid_spec_schema": (0,)}
+HELPERS = {"describe": (0, 2), "placement_schema": (0,), "cabinet_spec_schema": (0,)}
 
 
 def _helper_literals() -> set[str]:
@@ -26,9 +26,8 @@ def api_keys() -> set[str]:
     from . import registry, schemas
     registry._load()
     keys = {c.summary for c in registry.REGISTRY.values()} | {c.description for c in registry.REGISTRY.values()}
-    for table in (schemas.CABINET_FIELDS, schemas.SOLID_FIELDS):
-        for label, _unit, note in table.values():
-            keys |= {label, note}
+    for label, _unit, note in schemas.CABINET_FIELDS.values():
+        keys |= {label, note}
     keys |= {label for label, _unit in schemas.WALL_TEXTS.values()}
     keys |= {label for label, _unit in schemas.OPENING_TEXTS.values()}
     keys |= set(schemas.NAME_TEXTS.values()) | set(schemas.WORD_UNITS)

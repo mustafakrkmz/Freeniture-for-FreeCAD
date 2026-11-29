@@ -56,7 +56,7 @@ OWN_TEMPLATE = Lesson(
         Step("shelves", "Choose 'Bound part' at the top of the panel. In '1. Placing' choose 'Spread evenly' with 3 "
                         "copies, then press '＋ Add bound part'.",
              "Spread evenly: equal gaps between the bottom and the top, whatever the height. One Undo step.",
-             "own_template", "solid.type_choice=bound", has_spread_shelves, lasting=True),
+             "own_template", "types.type_choice=bound", has_spread_shelves, lasting=True),
         Step("save", "On this page press 'Template ▾' and choose 'Save as template…'. Give it a name (e.g. 'Cabinet "
                      "with three shelves') and press 'Save template'.",
              "Freeniture makes the template again at its own sizes and compares every board and joint before it saves "

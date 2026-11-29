@@ -305,9 +305,8 @@ class _SelectionObserver:
             if controller.show_hosted_board(owner):              # placed in a cabinet: one of its parts
                 return
             bound = getattr(controller, "bound", None)          # stage BP1: a bound part or one of its boards
-            if bound is not None and bound.select_part(owner):
-                return
-            controller.solid.select_piece(owner)   # a solid-wood piece or one of its parts
+            if bound is not None:
+                bound.select_part(owner)
             return
         if not roles:                       # the cabinet itself: its steps
             controller.close_part_page()

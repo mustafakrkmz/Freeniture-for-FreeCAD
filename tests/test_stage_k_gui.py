@@ -36,7 +36,7 @@ def click(button) -> None:
 
 
 def room_mode(window):
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("room"))
     return window.kitchen
 
@@ -64,10 +64,10 @@ def add_appliance(kitchen, kind, key=None, variant=None):
 
 
 def test_room_and_appliances_is_a_third_choice_that_stays_out_of_the_way(window):
-    choice = window.solid.type_choice
-    # Stage BP1 adds the bound parts as the fourth choice.
-    assert [choice._data[i] for i in range(choice.count())] == ["cabinet", "solid", "room", "bound"]
-    assert choice.buttons()[2].text() == "Mutfak"
+    choice = window.types.type_choice
+    # Stage BP1 adds the bound parts as the third choice.
+    assert [choice._data[i] for i in range(choice.count())] == ["cabinet", "room", "bound"]
+    assert choice.buttons()[1].text() == "Mutfak"
     assert window.kitchen.page.isHidden() and not window.cabinet_page.isHidden()
     kitchen = room_mode(window)
     assert not kitchen.page.isHidden() and window.cabinet_page.isHidden()
@@ -172,7 +172,7 @@ def test_a_hob_or_a_sink_only_goes_where_it_fits(window):
 def test_fit_to_wall_adds_the_filler_in_one_step(window):
     kitchen = build_room(window, "single", (1837,))
     room_mode(window).set_mode("cabinet")
-    window.solid.type_choice.setCurrentIndex(0)
+    window.types.type_choice.setCurrentIndex(0)
     window.preset_selector.setCurrentIndex(window.preset_selector.findData("kitchen_base"))
     window.apply_preset()
     for _ in range(3):
@@ -227,7 +227,7 @@ def test_a_room_changed_in_freecad_can_be_rebuilt(window):
 
 def test_the_position_step_offers_the_walls(window):
     kitchen = build_room(window)
-    window.solid.type_choice.setCurrentIndex(0)
+    window.types.type_choice.setCurrentIndex(0)
     form = window.form
     assert form.row_visible("wall") and form.wall() == "auto"
     assert not form.row_visible("x") and not form.row_visible("rotation")
@@ -251,7 +251,7 @@ def test_the_form_keeps_the_appliance_of_a_unit(window):
     kitchen = build_room(window, "single", (3600,))
     add_appliance(kitchen, "oven", variant="tall")
     add_appliance(kitchen, "dishwasher")
-    window.solid.type_choice.setCurrentIndex(0)
+    window.types.type_choice.setCurrentIndex(0)
     oven_model, slot_model = window.project["cabinets"]
     window.select_cabinet(oven_model["name"])
     form = window.form
@@ -352,7 +352,7 @@ def test_the_room_drawing_has_a_page_for_every_wall_with_something_on_it(window,
 
 def test_an_appliance_that_cannot_be_built_is_explained_not_raised(window):
     kitchen = build_room(window, "single", (3600,))
-    window.solid.type_choice.setCurrentIndex(0)
+    window.types.type_choice.setCurrentIndex(0)
     window.preset_selector.setCurrentIndex(window.preset_selector.findData("kitchen_base"))
     window.apply_preset()
     window.inputs["height"].setValue(720)                # a low base run: no 600 mm oven niche fits
@@ -390,8 +390,8 @@ def test_the_form_has_one_done_hint_and_modes_never_show_two_pages(window):
     assert len(hints()) == 1
     kitchen = room_mode(window)
     assert not window.create_button.isEnabled() and not window.can("add")
-    window.solid.set_mode("solid")
-    assert kitchen.page.isHidden() and not window.solid.page.isHidden() and kitchen.mode == "solid"
+    window.types.type_choice.setCurrentIndex(window.types.type_choice.findData("bound"))
+    assert kitchen.page.isHidden() and not window.bound.page.isHidden()
 
 
 def test_a_room_whose_data_cannot_be_read_can_be_rebuilt_or_deleted(window, monkeypatch):

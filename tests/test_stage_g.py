@@ -36,10 +36,10 @@ def cabinet(**parameters):
     return {"name": "Cabinet", "parameters": {"width": 800, "overrides": [], **parameters}}
 
 
-def test_six_lessons_ship_in_order_with_four_to_eight_steps():
+def test_five_lessons_ship_in_order_with_four_to_eight_steps():
     shipped = lessons.lessons()
-    assert [lesson.key for lesson in shipped][:6] == ["first_cabinet", "fronts_and_parts", "kitchen", "production",
-                                                     "solid_table", "catalogues"]
+    assert [lesson.key for lesson in shipped][:5] == ["first_cabinet", "fronts_and_parts", "kitchen", "production",
+                                                     "catalogues"]
     for lesson in SHIPPED:
         assert 4 <= len(lesson.steps) <= 8, lesson.key
         for step in lesson.steps:

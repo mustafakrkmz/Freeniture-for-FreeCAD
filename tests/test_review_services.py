@@ -233,46 +233,6 @@ def test_the_panel_task_passes_the_catalogue_to_the_optimizer_export(tmp_path):
     assert all(r["CanRotate"] == "1" for r in data if r["Material"] == "Suntalam")
 
 
-# ---------------------------------------------------------------- 4. solid-wood hardware in the quote
-def _solid_sheet(catalog, spec=None):
-    from mobilya.domain.solid.model import SolidFurniture
-    spec = spec or SolidFurniture()
-    return SimpleNamespace(label="Masa", spec=spec, species=catalog.species_for(spec.species), code="M1-S1")
-
-
-def test_solid_hardware_is_priced_in_the_quote():
-    from mobilya.domain.solid.stock import solid_hardware
-    from mobilya.services.labour import quote_items
-    from mobilya.services.materials import load_catalog
-    catalog = load_catalog(ROOT_CATALOG)
-    sheet = _solid_sheet(catalog)
-    hardware = solid_hardware(sheet.spec)
-    assert hardware
-    items, material, unpriced = quote_items(None, catalog, [sheet])
-    catalog.hardware_prices.update({h.key: 100.0 for h in hardware})
-    priced, priced_material, priced_unpriced = quote_items(None, catalog, [sheet])
-    extra = sum(100.0 * h.quantity for h in hardware)
-    assert priced[0][3] == pytest.approx(items[0][3] + extra)
-    assert priced_material == pytest.approx(material + extra)
-    assert unpriced - priced_unpriced == len({h.key for h in hardware})     # unpriced hardware is reported
-
-
-def test_solid_hardware_fitting_time_is_counted():
-    from mobilya.domain.solid.stock import solid_hardware
-    from mobilya.services.labour import HARDWARE_TIME, _hardware_minutes, project_work
-    from mobilya.services.materials import load_catalog
-    sheet = _solid_sheet(load_catalog(ROOT_CATALOG))
-    hardware = solid_hardware(sheet.spec)
-    work = [w for w in project_work(None, [sheet]) if w.operation == "hardware"]
-    assert len(work) == 1 and work[0].item == "M1-S1"
-    assert work[0].minutes == pytest.approx(sum(_hardware_minutes(h.key) * h.quantity for h in hardware))
-    assert dict(work[0].values)["count"] == sum(h.quantity for h in hardware)
-    figure8 = [h for h in hardware if h.key == "solid_figure8"]
-    if figure8:
-        assert _hardware_minutes("solid_figure8") == HARDWARE_TIME["solid_figure8"]
-    assert {w.operation for w in project_work(None, [sheet])} == {"solid", "hardware"}
-
-
 # ---------------------------------------------------------------- 5. material spellings share sheets
 def test_material_spellings_share_one_sheet():
     from mobilya.services.cutlist import CutlistRow
@@ -476,7 +436,7 @@ def _writers():
     def report(target, monkeypatch):
         from mobilya.ui import report as report_module
         monkeypatch.setattr(report_module, "build_document", lambda *args: _BrokenDocument())
-        report_module.write_pdf(None, {"label": "P"}, target, solid=("piece",))
+        report_module.write_pdf(SimpleNamespace(models=[1]), {"label": "P"}, target)
 
     def sheet(target, monkeypatch):
         from mobilya.ui import sheet_pdf
@@ -487,13 +447,8 @@ def _writers():
         from mobilya.ui import room_pdf
         monkeypatch.setattr(room_pdf, "plan_extent", _broken)
         room_pdf.write_room_pdf(None, [{}], target)
-
-    def solid(target, monkeypatch):
-        from mobilya.ui import solid_pdf
-        monkeypatch.setattr(solid_pdf, "_paint_sheet", _broken)
-        solid_pdf.write_solid_drawing_pdf([object()], target)
     return {"labels": labels, "drawing": drawing, "drilling": drilling, "report": report, "sheet": sheet,
-            "room": room, "solid": solid}
+            "room": room}
 
 
 @pytest.mark.parametrize("writer", sorted(_writers()))
@@ -505,7 +460,7 @@ def test_a_failed_pdf_leaves_no_temporary_file(qt_app, tmp_path, monkeypatch, wr
 
 
 @pytest.mark.parametrize("module", ["labels_pdf", "drawing_pdf", "drilling_pdf", "report", "sheet_pdf",
-                                    "room_pdf", "solid_pdf"])
+                                    "room_pdf"])
 def test_every_pdf_writer_publishes_through_the_shared_helper(module):
     source = (Path(__file__).resolve().parents[1] / "mobilya" / "ui" / f"{module}.py").read_text(encoding="utf-8")
     assert "os.link" not in source and "publish(temporary, target)" in source and "temporary_pdf(target)" in source

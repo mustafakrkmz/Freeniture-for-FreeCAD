@@ -1486,7 +1486,7 @@ class SettingsCenter(QDialog):
     def show_experimental(self, on: bool) -> None:
         from mobilya import experimental
         experimental.set_enabled(on)
-        self.app.solid.apply_experimental()
+        self.app.types.apply_experimental()
         self.show_message(tr("Experimental features shown.") if on else tr("Experimental features hidden."), True)
 
     # ------------------------------------------------------------------ backup

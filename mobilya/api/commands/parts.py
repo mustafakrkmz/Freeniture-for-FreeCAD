@@ -1,11 +1,10 @@
-"""Per-part exceptions (stages O1, O2, solid wood D+): what a part offers, the exception list, setting and
+"""Per-part exceptions (stages O1, O2): what a part offers, the exception list, setting and
 resetting exceptions; what "This part" shows, its up/down steps, native FreeCAD edits that can be kept, rebuilding a
 cabinet by its rules.
 
-The commands are thin and serve cabinets and solid-wood pieces alike (``name`` is either): for a cabinet
-``mobilya.services.overrides`` and ``services.part_editor`` decide and ``LocalCad.change_parts`` builds the change,
-for a piece ``mobilya.services.solid_overrides`` and ``LocalCad.change_solid_parts`` — the same checks as the panel
-and the CAD layer, one FreeCAD transaction each. The "click to adjust" interface (O2) and an assistant use the same
+The commands are thin: ``mobilya.services.overrides`` and ``services.part_editor`` decide and
+``LocalCad.change_parts`` builds the change — the same checks as the panel and the CAD layer, one FreeCAD transaction
+each. The "click to adjust" interface (O2) and an assistant use the same
 commands.
 """
 from dataclasses import asdict
@@ -15,7 +14,6 @@ from mobilya.domain.cabinet import Cabinet
 from mobilya.i18n import tr
 from mobilya.services import overrides as ov
 from mobilya.services import part_editor as pe
-from mobilya.services import solid_overrides as so
 from mobilya.services.exploded import ExplodeSettings
 from mobilya.services.overrides import PART_TRANSACTIONS
 from .. import preview
@@ -36,8 +34,7 @@ def _key_schema() -> dict[str, Any]:
         "mount (the top: inside or over the sides), "
         "thickness (mm: a side, the top, the bottom, a shelf, a partition or an upright in its own thickness; the "
         "outer size stays), shape (a board's own shape: round corner=S1L1 radius=50; notch corner=S1L2 length=100 "
-        "width=70; arch edge=L2 rise=50 …, see part_shape_sketch); solid wood: species, length_offset (mm), "
-        "height, thickness, elevation (mm), deleted.")}
+        "width=70; arch edge=L2 rise=50 …, see part_shape_sketch).")}
 
 
 def _changes_schema() -> dict[str, Any]:
@@ -50,43 +47,30 @@ def _changes_schema() -> dict[str, Any]:
 
 
 class _Target:
-    """A cabinet or a solid-wood piece with the service that decides its exceptions."""
+    """A cabinet with the service that decides its exceptions."""
 
     def __init__(self, session: Any, name: str) -> None:
-        self.solid = not session.light and any(m["name"] == name for m in session.solids()) and \
-            not any(c["name"] == name for c in session.cabinets())
-        if self.solid:
-            from mobilya.domain.solid.model import SolidFurniture
-            self.model = session.solid(name)
-            self.spec = SolidFurniture(**self.model["parameters"])
-            self.elevation = 0.0
-        else:
-            self.model = session.cabinet(name)
-            self.spec = build_cabinet(self.model["parameters"], None)
-            self.elevation = float(self.model.get("placement", {}).get("z", 0.0))
+        self.model = session.cabinet(name)
+        self.spec = build_cabinet(self.model["parameters"], None)
+        self.elevation = float(self.model.get("placement", {}).get("z", 0.0))
 
     def call(self, function: str, *args: Any) -> Any:
-        if self.solid:
-            return getattr(so, function)(self.spec, *args)
         return getattr(ov, function)(self.spec, *args, self.elevation)
 
     def kind(self, role: str) -> str | None:
-        return (so if self.solid else ov).part_kind(self.spec, role)
+        return ov.part_kind(self.spec, role)
 
     def editable(self) -> list:
-        return (so if self.solid else ov).editable_parts(self.spec)
+        return ov.editable_parts(self.spec)
 
     def missing(self, role: str) -> str:
-        return tr("{part} is not in the piece now.", part=role) if self.solid else \
-            tr("{part} is not in the cabinet now.", part=role)
+        return tr("{part} is not in the cabinet now.", part=role)
 
 
 
 def _cabinet(session: Any, name: str) -> tuple[Cabinet, dict[str, Any], float]:
     """The cabinet's spec, model and elevation (the O2 commands serve cabinets only)."""
     target = _Target(session, name)
-    if target.solid:
-        raise ValueError(tr("{part} follows the rules only; it has no part settings.", part=name))
     return target.spec, target.model, target.elevation
 
 def _rows(target: _Target) -> list[dict[str, Any]]:
@@ -103,7 +87,7 @@ def _adjustable(item: Any) -> dict[str, Any]:
 # ---------------------------------------------------------------------------------------------- reading
 @command("part_adjustable", "What a part can change",
          "Without a role: every part and door of the cabinet that can take an exception, with its kind (shelf, door, "
-         "front, board), or every part of a solid-wood piece (leg, rail, stretcher, slat, plank, part). With a role: "
+         "front, board). With a role: "
          "its settings with kind, unit, range, allowed steps (e.g. the 32 mm pin row through the rule height), "
          "current value, rule value and whether it is changed.",
          access=READ, needs_document=True, required=("name",),
@@ -156,36 +140,20 @@ def _check_change(session: Any, args: dict[str, Any]) -> None:
 def _change(session: Any, args: dict[str, Any], dry_run: bool, title: str) -> dict[str, Any]:
     changes = [(item["role"], item["key"], item["value"]) for item in args["changes"]]
     if session.light and not dry_run:
-        if args.get("solid"):           # the panel's own call for the selected solid-wood piece
-            session.cad.change_solid_parts(session.document, args["name"], changes, title)
-        else:
-            session.cad.change_parts(session.document, args["name"], changes, title)
+        session.cad.change_parts(session.document, args["name"], changes, title)
         return {"document": session.document, "name": args["name"]}
     target, after = _planned(session, args)
     before, model = target.spec, target.model
     target.spec = after
     if dry_run:
-        if target.solid:
-            woods = session.catalog.woods(after)
-            result = preview.solid_preview(after, woods[after.species], model.get("label", ""),
-                                           preview.piece_ids(session).get(model["name"], ""), woods)
-        else:
-            result = preview.cabinet_preview(after, model.get("label", ""), preview.project_units(session).get(
-                model["name"], ""), target.elevation)
+        result = preview.cabinet_preview(after, model.get("label", ""), preview.project_units(session).get(
+            model["name"], ""), target.elevation)
         result.update(exceptions=_rows(target), changed=after != before)
         return result
     cad = session.require_cad()
-    if target.solid:
-        done = cad.change_solid_parts(session.document, model["name"], changes, title)
-    else:
-        done = cad.change_parts(session.document, model["name"], changes, title)
+    done = cad.change_parts(session.document, model["name"], changes, title)
     session.changed()
-    if target.solid:
-        from mobilya.domain.solid.checks import check_solid
-        woods = session.catalog.woods(after)
-        warnings = [{"code": w.code, "message": w.message} for w in check_solid(after, woods[after.species], woods)]
-    else:
-        warnings = preview.warnings(after)
+    warnings = preview.warnings(after)
     return {"document": session.document, "name": model["name"], "changed": bool(done.get("changed")),
             "exceptions": _rows(target), "warnings": warnings}
 
@@ -193,16 +161,12 @@ def _change(session: Any, args: dict[str, Any], dry_run: bool, title: str) -> di
 @command("part_change", "Change parts of a cabinet",
          "Sets (or with null resets) exceptions of single parts after the rules: a shelf on its pin row, fixed or "
          "left out, a door on the other hinge side, framed or glass, another handle or its position, another material, "
-         "edge banding or grain; on a solid-wood piece one leg longer or shorter (levelling), one rail higher, lower, "
-         "thicker or thinner, a stretcher moved or left out, a slat left out, a part in another species. Several "
-         "settings are checked together and built together; an impossible one is refused with the reason. One Undo "
+         "edge banding or grain. Several settings are checked together and built together; an impossible one is refused with the reason. One Undo "
          "step (none when nothing changes).",
          access=MODEL, undo_steps=1, needs_document=True, required=("name", "changes"), check=_check_change,
          properties=lambda: {"name": name_schema(), "changes": _changes_schema(),
                              "title": {"type": "string", "enum": list(PART_TRANSACTIONS), "default": "Change part",
-                                       "description": tr("Name of the Undo step.")},
-                             "solid": {"type": "boolean", "default": False,
-                                       "description": tr("The name is a solid-wood piece (the panel's own calls).")}},
+                                       "description": tr("Name of the Undo step.")}},
          examples=({"name": "Cabinet", "changes": [{"role": "shelf_02", "key": "height", "value": 512}]},
                    {"name": "Cabinet", "changes": [{"role": "door_1", "key": "hinge_side", "value": "right"},
                                                    {"role": "door_1", "key": "handle_offset", "value": -100}]}))

@@ -426,9 +426,8 @@ def test_drawings_show_fittings_of_the_stage_b_templates(qt_app, key):
 
 
 def test_an_empty_project_shows_notices_not_the_template_of_the_form(window):
-    """No cabinet or solid-wood piece yet: every output tab says so instead of drawing the form's template."""
-    covers = {needs: [c for c, n in window._covers if n == needs] for needs in ("cabinet", "board", "any", "solid")}
+    """No cabinet yet: every output tab says so instead of drawing the form's template."""
+    covers = {needs: [c for c, n in window._covers if n == needs] for needs in ("cabinet", "board", "any")}
     assert all(c.isVisibleTo(c.page) for group in covers.values() for c in group)
     fake_project(window)
     assert not any(c.isVisibleTo(c.page) for needs in ("cabinet", "board", "any") for c in covers[needs])
-    assert all(c.isVisibleTo(c.page) for c in covers["solid"])        # still no solid-wood piece

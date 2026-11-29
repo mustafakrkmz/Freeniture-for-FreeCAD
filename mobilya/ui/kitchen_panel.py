@@ -265,14 +265,14 @@ class KitchenController(QObject):
         self._loading = False
         self._done: list[str] = []
         self._unit_error = ""
-        choice = app.solid.type_choice
+        choice = app.types.type_choice
         choice.addItem(tr("Kitchen"), "room")
         choice.setToolTip(choice.toolTip() + " " + tr("Kitchen: the room's walls, windows and doors, a smart kitchen "
                                                       "planner, the appliances, an island and the checks."))
         choice.currentIndexChanged.connect(lambda *_: self.set_mode(choice.currentData()))
         layout = app.panel.layout()
         self.page = self._build_page()
-        layout.insertWidget(layout.indexOf(app.solid.page) + 1, self.page, 1)
+        layout.insertWidget(layout.indexOf(app.types.anchor) + 1, self.page, 1)
         self.page.hide()
         self.tab = self._build_tab()
         app.tabs.addTab(self.tab, tr("Room"))
@@ -1364,14 +1364,13 @@ class KitchenController(QObject):
         splitter = getattr(self.app, "tree_splitter", None)
         if splitter is not None:
             splitter.setVisible(mode != "room")
-        if mode not in ("cabinet", "solid", "room"):
+        if mode not in ("cabinet", "room"):
             return
         self.mode = mode
         room = mode == "room"
         self.page.setVisible(room)
         if room:
             self.app.cabinet_page.setVisible(False)
-            self.app.solid.page.setVisible(False)
             self.app.tabs.setCurrentWidget(self.tab)
             self.refresh()
         self.app._controls()

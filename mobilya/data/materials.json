@@ -57,15 +57,5 @@
     {"code": "EB3", "name": "Antrasit", "color": "#3c3f44", "thickness": 2, "width": 22, "price": 0},
     {"code": "EB4", "name": "Meşe", "color": "#b98a55", "thickness": 0.8, "width": 22, "price": 0}
   ],
-  "hardware_prices": {},
-  "species": [
-    {"name": "Meşe", "density": 720, "price": 0, "movement": 0.00365, "modulus": 11000},
-    {"name": "Kayın", "density": 720, "price": 0, "movement": 0.00431, "modulus": 14000},
-    {"name": "Dişbudak", "density": 690, "price": 0, "movement": 0.00274, "modulus": 12000},
-    {"name": "Ceviz", "density": 640, "price": 0, "movement": 0.00274, "modulus": 11500},
-    {"name": "Kiraz", "density": 580, "price": 0, "movement": 0.00248, "modulus": 10000},
-    {"name": "Akçaağaç", "density": 700, "price": 0, "movement": 0.00353, "modulus": 12500},
-    {"name": "Kestane", "density": 560, "price": 0, "movement": 0.00234, "modulus": 8500},
-    {"name": "Çam", "density": 520, "price": 0, "movement": 0.0029, "modulus": 9500}
-  ]
+  "hardware_prices": {}
 }

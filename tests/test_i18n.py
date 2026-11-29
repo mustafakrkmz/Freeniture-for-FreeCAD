@@ -99,8 +99,6 @@ def test_texts_passed_through_variables_are_in_the_catalog():
         "The hob is right next to the fridge in '{unit}' ({gap} mm): keep at least {clearance} mm, one cabinet, "
         "between them.",
         "The hob is only {gap} mm from the tall '{unit}': keep at least {clearance} mm; move the hob or the tall unit.",
-        "The furniture type must be a table, coffee table, bench, chair or trestle table.",
-        "The chair back must have upright slats or horizontal rails.",
         "Appliance cabinet", "Standard", "Cancel", "Close", "Save"}
     assert texts <= all_keys()
     assert all(t in catalog for t in texts)

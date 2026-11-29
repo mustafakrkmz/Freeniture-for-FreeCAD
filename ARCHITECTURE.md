@@ -16,7 +16,6 @@ mobilya/api     command layer: catalogue, schemas, validation, previews, batch r
 mobilya/cad     local.py       LocalCad: one FreeCAD transaction per call, errors → FurnitureError
                 cabinets.py    cabinet ⇄ native objects; holes.py 3D holes; project.py files/STEP;
                                fittings.py handles/legs; worktops.py worktop boards of the base runs
-                solid/         solid-wood pieces ⇄ native solids (pieces.py), primitives → OCC (shapes.py)
                 bound.py       bound parts: boards bound by expressions to the faces around them (BP1)
                 bound_joints.py  their joints: drilled cuts with tools that follow the boards, cabinets' JointHoles (BP3);
                                shaped boards: the box minus its offcuts, the solid kept as BoardShape (BP4)
@@ -28,8 +27,6 @@ mobilya/cad     local.py       LocalCad: one FreeCAD transaction per call, error
 mobilya/services   cut list, nesting, materials, costing, project analysis, drilling export;
                    stage E: barcodes, labels, machining/G-code/SVG, labour and quote, JSON data
 mobilya/domain     Cabinet + parts, expressions, presets, drilling model, hardware, checks, layout
-mobilya/domain/solid  solid-wood pieces: model, chair, trestle, joints, geometry + hull, exceptions, boards,
-                   stock list, checks, species
 mobilya/domain/bound  bound parts (BP1): specification, panel models, frames and faces, scene, solver;
                    joint rules and rule sets, the joint planner (BP3); faces at an angle: convex board solids
                    (outline.py), the solver for them (angled.py), the shaped board's outputs (shaped.py) (BP4);
@@ -186,66 +183,15 @@ Simple mode hides FreeCAD's expert docks and toolbars (keeping Freeniture, workb
 Edit/Undo) and restores exactly what it hid. Settings live in
 `User parameter:BaseApp/Preferences/Mod/Mobilya` (`SimpleMode`, `Language`).
 
-## Solid-wood furniture (stage D)
+## Removed features (November 2026)
 
-Tables, coffee tables, benches and chairs live beside the cabinets in the same project and share
-the panel, the transactions, the observers and the outputs; their code sits in its own modules.
-
-- `domain/solid/model.py`: `SolidFurniture` (one frozen specification for every type; fields that
-  do not apply to a type are ignored) and the frame builder for tables, coffee tables and benches.
-  A piece stands in its own frame (X length, Y front→back from the front of the top, Z up from the
-  floor). `assembly()` returns the parts (`SolidPart`: stable role, display name, group, net blank
-  length×width×thickness with the grain along the length, body primitives, cuts, tenons) and the
-  joints; it is cached per specification and language. Blocking errors are raised in
-  `__post_init__` (e.g. tapered legs with stretchers, a shelf on a dining table, tenons longer than
-  the legs allow; since the quality round every joint is tried there with `joint_lengths(_all_ends)`,
-  so an accepted spec always builds); `PARAMETERS` maps the fields to native properties, `from_native`
-  fills missing ones with defaults.
-- `domain/solid/chair.py`: chairs. Back legs upright to the top of the seat rails, then a box
-  tilted by the back angle about X (the piece is sawn from a wider board); back rails and slats share
-  the tilt, so their mortises are square to the rake. The seat (planks across the chair, to
-  `seat_extent` = the back face of the back seat rail) is two boxes per plank where it meets the back
-  legs: full width in front of them, a tongue between them (`seat_boards`); `seat_fixing` says where it
-  is screwed in round holes (back; an arm chair: front) and the room it keeps (`back_play`, `front_play`:
-  half its movement, from `species.design_movement`); `seat_clearances`/`seat_slot` give the checks and the
-  figure with the catalogue's woods.
-- `domain/solid/geometry.py`: FreeCAD-free primitives — `Box` (optionally tilted about X),
-  `Cylinder` (holes), `Prism`, `Loft` (tapered legs: one ruled solid through the foot, the end of the
-  taper and the top) and `Revolve` (turned sections) — with volumes, bounds, convex sections and
-  overlap/containment tests. The CAD layer, the drawings and the checks all use them.
-- `domain/solid/joints.py`: one description of a rail end (`RailEnd`: host, axis, direction,
-  shoulder plane, thickness and height ranges, flush with the host top, tilt) gives mortise and
-  tenon (a third of the rail on a chisel size, shoulders, haunch when flush), dowels (32 mm pitch;
-  `dowel_row`: at least two, 2 Ø apart, a smaller size on a low rail, refused under `min_dowel_rail`),
-  bridle (open slot) and slat stub tenons. `reach_limit` keeps each tenon `MIN_WALL` short of the far
-  face and `MIN_GAP` away from the perpendicular mortise in the same host.
-- `domain/solid/stock.py`: stock rows (net and rough sizes, notes), grouping, totals per species
-  (m³, board feet, purchase with waste, yield, weight, cost) and the hardware (stable keys
-  `solid_…`). `checks.py`: joint geometry checks, wood movement, top and shelf sag, leg
-  slenderness, tipping, wide single tenons; `figures` gives the numbers for the outputs. They read the
-  piece as built (`_frame_rails` with the exceptions, `unbraced_length` per leg, `wood_of` a part's own
-  wood for movement and stiffness, the weight with the offcut pieces). `species.py`: `WoodSpecies`
-  and the shipped defaults; `presets.py`: 3–4 templates per type.
-- `services/materials.py` keeps the species in the same catalogue as the sheets (`species` in
-  `materials.json` and the user's `materials.local.json`, matched by name, local entries win);
-  `services/solid_stock.py` writes the stock list CSV.
-- CAD (`cad/solid/pieces.py`): a piece is an `App::Part` (`FurnitureKind="solid_furniture"`)
-  with a native parameter object (`App::FeaturePython` without proxy) outside its group and one
-  `Part::Feature` per part, tagged `FurnitureRole`/`FurnitureOwner`/`FurnitureGroup`/`WoodSpecies`/
-  `BlankSize`. The shapes are the finished parts (fused body minus joints, built by
-  `cad/solid/shapes.py`); a change replaces only the shapes, so every role keeps its object, roles
-  that no longer exist are deleted, and `_verify` checks each part is one valid solid with the
-  domain's volume (±0.5 %). `SolidSignature` reveals parts made stale by editing the parameters in
-  FreeCAD. Transactions: "Create/Change/Delete solid-wood piece". STEP exports every part.
-  Not driven by expressions: tapers, turnings and joints are not box expressions; the parameter
-  object is native and editable, and Apply regenerates.
-- UI: `ui/solid_panel.py` (`SolidController`, created by `MobilyaApp`): the furniture-type choice,
-  its own page beside `MobilyaApp.cabinet_page` (piece list, `SolidForm`, add/apply) and the
-  **Solid wood** outputs tab. Model changes go through `MobilyaApp._dispatch` → `tasks.run_task`
-  (`solid_create`/`solid_update`/`solid_delete`); `run_task` adds `project["solids"]`
-  (`LocalCad.inspect_solids`). Hooks in the app: `_success` → `solid.on_result`,
-  `_refresh_analysis` → `solid.refresh`, `_controls` → `solid.controls`. `ui/solid_form.py`,
-  `ui/solid_drawings.py` (views, joint detail), `ui/solid_pdf.py` (drawing PDF, report chapter).
+Solid-wood furniture (stages D and D+: `domain/solid`, `cad/solid`, the solid panel, form, drawings and PDF, the
+stock list and the rough-board cutting plan) and the furniture canvas (`domain/canvas`, `cad/canvas`, its panel and
+view) were taken out of the program; the branch `yedek/ahsap-bagli-tuval-oncesi` keeps them. The furniture type
+switch moved to `ui/furniture_types.py` (`app.types`). An older document keeps their objects as plain FreeCAD
+objects: `cad.cabinets.retired` counts them by `FurnitureKind` (`RETIRED_KINDS`), the panel says so once when the
+file opens, and bound part code ignores a canvas's boards (`CanvasOwner`). Project JSON 1.2 has no `solid_pieces`;
+a 1.1 file still validates and its pieces are left out on import.
 
 ## Production outputs (stage E)
 
@@ -258,7 +204,7 @@ painted with QPainter in `ui`, so it is tested with plain pytest and works witho
   The unit number comes from the root's internal name (`Cabinet001` → `D2`) or, for an imported
   project, from its `ProductionNumber` property (`fixed_numbers`); the part number from the role
   table. `cutlist.unit_ids` maps cabinets to units; `CutlistRow.part_id`, `StockRow.part_id`,
-  `DrilledCabinet.code`, `DrawingSheet.code`, `SolidSheet.code` carry it to every output; grouped
+  `DrilledCabinet.code`, `DrawingSheet.code` carry it to every output; grouped
   rows join their IDs. Old callers without a code get the old output.
 - **Lists**: `services/cutlist.py` writes the CSV `PROFILES` (generic, optimizer, excel) and the
   edge-banding list (`band_rows`, `band_summary`; edges L1/L2/W1/W2 from the band counts).
@@ -289,7 +235,7 @@ painted with QPainter in `ui`, so it is tested with plain pytest and works witho
 ## Production follow-ups (E+)
 
 - **Persistent unit numbers** (`domain/production.assign_numbers`, `cad/numbering.py`): every
-  cabinet and solid piece gets `ProductionNumber` at creation from a per-document counter in
+  cabinet and bound part gets `ProductionNumber` at creation from a per-document counter in
   `Document.Meta` (`MobilyaNextCabinetNumber`, `MobilyaNextPieceNumber`) that never goes down and
   that FreeCAD's Undo does not touch. Older files (no counter) keep the name-rule numbers, frozen by
   `numbering.freeze` outside any transaction (on open/switch in the panel and before every model
@@ -321,7 +267,7 @@ painted with QPainter in `ui`, so it is tested with plain pytest and works witho
 - **Pictorial views** (`services/pictorial.py`, `ui/pictorial_paint.py`): domain parts as convex
   solids (boxes, tilted boxes, lofts, turned bodies as faceted frustums, fittings), back faces
   culled, solids ordered by axis separation (a topological sort; `ordering_problems` for tests),
-  flat shading and edge lines. `drawing_pdf.sheet_layout` / `solid_pdf.solid_layout` place the views,
+  flat shading and edge lines. `drawing_pdf.sheet_layout` places the views,
   the 3D column, the joint detail, notes (`paint_notes` shrinks them) and the title block;
   `cad/techdraw.page_layout` places the TechDraw projection group and its isometric `DrawViewPart`.
 
@@ -371,7 +317,7 @@ painted with QPainter in `ui`, so it is tested with plain pytest and works witho
   moved fields overlapping). `paint_label` is untouched for automatic designs.
 - **Calibration per type and material** (`services/labour.py`, `services/labour_calibration.py`):
   `Work.kind/material` (`cabinet_kind`: corner, appliance, wall (hanging), tall (≥ 1500 mm), drawer,
-  open, base; worktop; `solid_<type>`), `LabourSettings.kind_factors/material_factors` and
+  open, base; worktop), `LabourSettings.kind_factors/material_factors` and
   `factor(work)`/`extra(work)` (exactly 1.0 without them, so every number stays as before);
   `timesheet_rows(detail=True)` writes `FIELDS_DETAIL`; `suggest` adds `GroupSuggestion`s fitted
   alternately on top of the suggested operation factor (≥ `MIN_RECORDS` rows, ≥ 2 types or materials);
@@ -474,7 +420,7 @@ name from the catalogue with JSON arguments.
   and its texts in English and Turkish). `Command.validate` builds the domain objects first, so anything the
   domain refuses comes back with its own translated message; the JSON Schema then refuses unknown
   arguments and wrong types.
-- `schemas.py`: JSON Schemas generated from `Cabinet`, `SolidFurniture`, `Wall` and `Opening` (types and
+- `schemas.py`: JSON Schemas generated from `Cabinet`, `Wall` and `Opening` (types and
   defaults from the dataclass fields, choices and ranges from the domain constants, units as `x-unit`,
   descriptions from the panel's own labels). `services/json_schema.py` ignores `x-` annotations.
 - `session.py`: `Session(cad, document)` — the project as the panel reads it (`inspect_project`,
@@ -489,7 +435,7 @@ name from the catalogue with JSON arguments.
   uses `change_units` like the panel). Exports reuse the panel's services and painters (PDFs need Qt: an
   offscreen `QApplication` is made in FreeCADCmd) and `files.py`'s rule: an existing target is refused
   unless `overwrite`, then kept as `.bak` and restored if writing fails.
-- `panel.py`: `run_task` passes the panel's create/update/delete, units_change, solid, room and kitchen
+- `panel.py`: `run_task` passes the panel's create/update/delete, units_change, bound part, room and kitchen
   tasks here; `Session.light` skips every model read, so the panel behaves and performs as before.
 - `runner.py` (batch files, `run_file`, `write_catalogue`), `stdio.py` (JSON lines, off by default,
   read-only unless started with `--allow-model` / `--allow-export`, no network), `__main__.py`
@@ -562,7 +508,7 @@ name from the catalogue with JSON arguments.
 
 Rules first, then exceptions keyed by the part's stable role.
 
-- `domain/overrides.py` (generic, reusable for solid wood): `Override(role, key, value)`, its native line
+- `domain/overrides.py` (generic): `Override(role, key, value)`, its native line
   `role/key=value`, `KeySpec` (what a key accepts), `normalise` (one sorted normal form; unknown keys, wrong
   values, duplicates and exclusive pairs refused), `OverrideState` (applied / orphan / blocked + reason) and
   `Adjustable` (what an editor offers: kind, unit, range, step and anchor such as the 32 mm pin row, current and rule
@@ -642,47 +588,6 @@ Clicking a part opens "This part" (Bu parça) with the actions of its kind.
   `part_step` (model: ▲/▼ for several parts, one step), `part_native_edits` (read: edits and checked proposals),
   `cabinet_rebuild` (model, one step).
 
-## Solid-wood follow-ups (stage D+)
-
-- `domain/solid/hull.py`: convex polyhedra (`Poly`: corners and outward faces) with volume, containment, clipping
-  by planes (`intersect`, `intersection_volume`) and the 3D separating-axis test (`penetration`). `geometry.overlap`
-  and `contains` use it whenever a `Poly` is involved (the older primitives keep their slab tests, so older pieces
-  are checked exactly as before). `removed_volume(body, cuts)` gives the exact wood a part loses when its cuts open
-  on a sloped face or meet; `SolidPart.correction` carries the difference to the older formula (0 for older parts).
-- Per-part exceptions on the O1 layer: `SolidFurniture.overrides` (native `Overrides`, JSON `parameters.overrides`
-  only when used) normalised by `domain/solid/exceptions.py` (`solid_override_keys(role)`: `species` for every part,
-  `length_offset` for legs, `height`/`thickness` for aprons and seat rails, plus `elevation`/`deleted` for
-  stretchers, `deleted` for slats and middle back rails). The builders apply them while making the rails
-  (`adjusted_rails`: the rules' limits, the 40 mm gap to the aprons, every leg keeping a stretcher, a trial of the
-  joints) before the joints are cut; what cannot be applied is logged in `Assembly.blocked`. `exception_states`,
-  `describe`, `exception_notes` (drawing notes, report). `SolidPart.species` reaches the stock rows, the weight
-  (`checks.weight(spec, species, others)`, `Catalog.woods(spec)`), the colours and the `WoodSpecies` tag. Service:
-  `services/solid_overrides.py` (the O1 API). The `part_*` commands serve cabinets and pieces (`_Target`); CAD:
-  `cad/solid/pieces.change_parts` (one transaction "Change part"…), `LocalCad.change_solid_parts`, panel task
-  `solid_part_change`. `pieces.upgrade_pieces` renames the roles of older files once (the lowest of several chair
-  back rails is now always `back_rail_bottom`). Signatures and the project JSON leave the D+ fields out while they
-  hold their defaults (`model.LATER_DEFAULTS`, `plain_parameters`), so older files stay fresh and exports unchanged.
-- Joints: `joints.make_joint(end, length, style, far, mitre)`; `Joint.style` "mitred" (`mitre_partners`,
-  `mitre_line`, `mitre_length`: only where the blind tenons are stopped short by each other and the outer wall and
-  the 0.8 depth share allow), "through", "wedged" (straight + flared convex pieces; kerf cuts; `JointExtra` wedges),
-  "tusk" (a visible projection, the key hole, a `JointExtra` key). `model.cut_joints` is the one joint cutter of
-  every builder; `rail_part`, `joint_extras` (wedges and keys as parts `wedge_<rail>_<leg>_<k>`, `key_<rail>_<leg>`,
-  production numbers `W…`/`K…`), `exact`. Checks: tenons in `Poly` mortises, mitred tips `MITRE_GAP` apart (the
-  shared cavity is not a collision), wedges and keys inside their holes (`extra_fit`), part collisions net of cuts.
-- `domain/solid/trestle.py`: kind `trestle` (feet, posts, bearers as `Prism`/members, the middle stretcher,
-  slotted screw holes from the top planks' movement — `screw_points` with `species.design_movement`, the check
-  `slot_needs` with the catalogue's woods — sag/slenderness/tipping); `chair.py` arms (`_Arm`, `arm_ends`,
-  seat notches, the back zone above the arms); splayed legs in `model.py` (`splay_x`, `splay_y`, `lean(z)`,
-  `splayed_leg` as sheared convex pieces, `_Rail.slope/ref/at(z)` for angled shoulders, `saw_angles`, feet in
-  `checks._feet`; the exceptions change the upright rails and `_splayed_rails` then moves every rail to the legs at
-  its own height).
-- `domain/solid/boards.py`: the cutting plan for rough boards (three-stage guillotine: crosscut, rip, cut to
-  length; the workshop's boards first, then boards to buy chosen by length in 500 mm steps), `services/board_plan.py`
-  (settings, JSON data), `ui/board_pdf.py` (the cutting sheet), commands `solid_board_plan`, `export_board_plan_pdf`.
-- UI: `ui/part_editor.py` (generic editor over `Adjustable`; reusable by O2) and `ExceptionsBox` on the solid page;
-  the form's joint styles, trestle fields, arms and splay; the joint detail draws mitres, through, wedged and keyed
-  tenons and angled shoulders; `pictorial` orders convex solids that only touch at a slope by their separating plane.
-
 ## Catalogues and units (stage F)
 
 - `domain/suppliers.py`: `HingeSystem` (cup Ø and depth, boring distance per angle or the maker's **overlay rule**
@@ -748,8 +653,8 @@ Boards whose size and place come from the faces around them ("bağlı parça").
   computes it), `Box` (a part as an axis-parallel box in its frame with the native expressions of its corners),
   `Plane`.
 - `domain/bound/scene.py`: `scene_of(project)` — every referenceable part of a project: cabinet boards by stable
-  role (O1 exceptions applied), the room's walls (each in its own frame), floor, ceiling and openings, solid-wood
-  parts (bounding boxes), other bound parts' copies; readable face names ("Dolap 1 ▸ Sol Yan ▸ iç yüz");
+  role (O1 exceptions applied), the room's walls (each in its own frame), floor, ceiling and openings,
+  other bound parts' copies; readable face names ("Dolap 1 ▸ Sol Yan ▸ iç yüz");
   `candidate_faces`.
 - `domain/bound/solver.py`: `solve` — host frame = the frame of the first face's box; every face as a plane of it
   (`plane_in`; faces not square to it are BP4's `Slant`s); the three directions across each other; spans and the copies of
@@ -876,17 +781,17 @@ Boards whose size and place come from the faces around them ("bağlı parça").
   `Step` (English text and expert detail, a picture key, a target control, a `check(context) -> bool`, `lasting`
   for model state), `register` / `lessons()` (a later stage adds its own lessons, e.g. bound parts), `LessonRun`
   (current step, Next/Back, `resume_at`: the first lasting step no longer done), `Progress` (JSON in the
-  preferences), check helpers (`has_cabinet(**where)`, `has_solid`, `has_room`, `has_exception`,
+  preferences), check helpers (`has_cabinet(**where)`, `has_room`, `has_exception`,
   `no_finding(codes)`, `panel_is/in/test`, `exported(message)`, `all_of`, `any_of`). A `Context` gives
   `project()` (`project_describe` of the lesson's own document), `read(command)` (any read command of the API,
   e.g. `checks_run`), `panel(key)` (the panel's state: mode, open tab, form values, "This part", unit, CNC formats)
   and `exported(message)` (an export finished with that message since the step began).
 - `services/lesson_book.py`: the six shipped lessons (first cabinet; doors, drawers and one part; kitchen; workshop
-  outputs; solid-wood table; supplier hinges and inches; BP2 adds a seventh, `lesson_bound.py`), targets written as attribute paths of `MobilyaApp`
-  (`form.fields[width]`, `solid.type_choice=room`, `tab:cutlist_tab`).
+  outputs; supplier hinges and inches; BP2 adds a seventh, `lesson_bound.py`), targets written as attribute paths of `MobilyaApp`
+  (`form.fields[width]`, `types.type_choice=room`, `tab:cutlist_tab`).
 - `ui/lesson_box.py`: `LessonController` (`app.lessons`, created by `MobilyaApp._teaching`) adds the lesson box at
   the top of the panel (its words scroll, the header and Back / Leave / Next always show), "🎓 Lessons" under the
-  help boxes of the cabinet and solid-wood forms, the `LessonList` dialog and the orange `Highlight` over the
+  help boxes of the cabinet form, the `LessonList` dialog and the orange `Highlight` over the
   target (`resolve` → `locate`: a closed step's header or the tab to open first; only the visible part, scrolled
   into view once). A 0.4 s timer asks the step's check; model reads are cached until the next `operation_done`.
   `PanelContext` reads through `Session(app.cad, lesson document).execute(...)`. A lesson starts with
@@ -1152,7 +1057,7 @@ order: Freeniture's own setting, FreeCAD's language, `MOBILYA_LANG`, the system 
 FreeCAD's English name), `coverage(code)` is the share translated (shown in **Language…** when incomplete);
 `tools/i18n_kit.py` makes templates of what is missing, merges them (placeholders checked, `.bak` kept) and reports
 the coverage of every catalogue.
-`translations/keys.py` lists every key (the solid-wood tables through `ui/solid_keys.py`); tests
+`translations/keys.py` lists every key; tests
 require a complete catalog with matching placeholders. It also finds `tr(CONSTANT)` (a module-level string),
 `tr(a or "…")` and `tr(x if c else y)` (quality round).
 

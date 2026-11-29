@@ -1,4 +1,4 @@
-"""Native FreeCAD TechDraw pages (stage E5): a cabinet, a solid-wood piece or the whole project.
+"""Native FreeCAD TechDraw pages (stage E5): a cabinet or the whole project.
 
 Each page has an A3 landscape template with its title block filled from the project, a projection
 group (front, top, side; first-angle projection as in ISO) at a standard scale and a few key
@@ -286,26 +286,24 @@ def _snapshot(doc: Any, objects: list) -> Any:
 
 def create_page(document_name: str, kind: str, name: str | None, project: str, code: str, author: str = ""
                 ) -> dict[str, Any]:
-    """``kind``: "cabinet" or "solid" (``name`` is the root object), "project" or (K+) "room"."""
+    """``kind``: "cabinet" (``name`` is the root object), "project" or (K+) "room"."""
     from .cabinets import cabinet_roots
-    from .solid.pieces import roots as solid_roots
     from . import worktops
     if kind == "room":          # K+: the kitchen's plan and wall elevations
         return create_room_page(document_name, project, code, author)
     doc = document(document_name)
-    if kind in ("cabinet", "solid"):
+    if kind == "cabinet":
         root = doc.getObject(name or "")
         if root is None:
-            raise RuntimeError(tr("Select a cabinet or piece first."))
+            raise RuntimeError(tr("Select a cabinet first."))
         part = f"{code}" if code else ""
-        direction = ISOMETRIC
-        if kind == "cabinet":       # an L corner unit is seen from its open (door) side, as on the PDF
-            from mobilya.services.pictorial import cabinet_direction
-            from .cabinets import _spec
-            direction = cabinet_direction(_spec(root))
+        # An L corner unit is seen from its open (door) side, as on the PDF.
+        from mobilya.services.pictorial import cabinet_direction
+        from .cabinets import _spec
+        direction = cabinet_direction(_spec(root))
         return make_page(doc, [root], root.Label, project, part, author, direction=direction)
     from .bound import roots as bound_roots
-    objects = cabinet_roots(doc) + solid_roots(doc) + bound_roots(doc)      # BP1: bound parts too
+    objects = cabinet_roots(doc) + bound_roots(doc)      # BP1: bound parts too
     worktop_root = next((obj for obj in doc.Objects if getattr(obj, "FurnitureKind", "") == "worktops"), None)
     if worktop_root is not None and worktops.shown(doc):
         objects.append(worktop_root)

@@ -388,45 +388,9 @@ def test_worktops_outside_freecad_are_still_numbered_in_plan_order():
     assert sorted(pieces, key=lambda p: (p.z, p.x0, -p.y1)) == pieces
 
 
-# --- solid wood: the figure-8 recess stays inside a thin apron ---------------------------------------------
-def test_figure8_recess_never_breaks_through_the_apron():
-    from mobilya.domain.solid.checks import joint_issues
-    from mobilya.domain.solid.geometry import Cylinder
-    from mobilya.domain.solid.model import FIGURE8_WALL, MIN_FIGURE8_RAIL, SolidFurniture
-    with pytest.raises(ValueError):
-        SolidFurniture(rail_thickness=12, apron_setback=5)
-    for thickness in (MIN_FIGURE8_RAIL, 19, 20, 22, 30):
-        piece = SolidFurniture(rail_thickness=thickness)
-        for apron in (p for p in piece.parts() if p.group == "apron"):
-            body = apron.body[0]
-            across = 0 if body.size[0] < body.size[1] else 1
-            outer_low = apron.role in ("apron_front", "apron_left")   # the inner face is the high one
-            for cut in (c for c in apron.cuts if isinstance(c, Cylinder)):
-                low, high = cut.bounds()[0][across], cut.bounds()[1][across]
-                wall = low - body.low[across] if outer_low else body.low[across] + body.size[across] - high
-                assert wall >= FIGURE8_WALL - 1e-6, (thickness, apron.role, wall)
-                # The screw (the recess centre) stays in the apron.
-                centre = cut.base[across]
-                assert body.low[across] < centre < body.low[across] + body.size[across]
-        assert not [w for w in joint_issues(piece) if w.code == "fixing_wall"]
-    # Thick aprons keep the recess where it always was: 2 mm over the inner face.
-    piece = SolidFurniture(rail_thickness=22)
-    apron = next(p for p in piece.parts() if p.role == "apron_front")
-    cut = next(c for c in apron.cuts if isinstance(c, Cylinder))
-    assert cut.base[1] + cut.radius == pytest.approx(apron.body[0].low[1] + apron.body[0].size[1] + 2)
-
-
-def test_buttons_still_fix_a_16_mm_apron():
-    from mobilya.domain.solid.model import SolidFurniture
-    SolidFurniture(rail_thickness=16, top_fixing="buttons")
-    with pytest.raises(ValueError):
-        SolidFurniture(rail_thickness=16, top_fixing="figure8")
-
-
 # --- Freeniture's own undo knows every Freeniture operation ------------------------------------------------------
 @pytest.mark.parametrize("label", ["Create cabinet", "Create kitchen", "Change room", "Fit run to wall",
-                                   "Change kitchen units", "Create room", "Delete room", "Create solid-wood piece",
-                                   "Change solid-wood piece", "Delete solid-wood piece", "Update cabinet"])
+                                   "Change kitchen units", "Create room", "Delete room", "Update cabinet"])
 def test_undo_accepts_every_mobilya_operation_in_any_language(label, monkeypatch):
     from mobilya import i18n
     from mobilya.cad import cabinets
@@ -518,18 +482,6 @@ def test_corner_cleats_need_room_under_each_shelf():
         parts = cabinet.parts()
         for a, b in __import__("itertools").combinations(parts, 2):
             assert not overlap(*box(a), *box(b)), (count, a.role, b.role)
-
-
-# --- solid wood: the shelf slats fit between the legs ------------------------------------------------------
-def test_a_shelf_slat_wider_than_the_space_between_the_legs_is_refused():
-    from mobilya.domain.solid.checks import joint_issues
-    from mobilya.domain.solid.model import SolidFurniture
-    narrow = dict(kind="bench", width=350, height=450, end_overhang=10, overhang=10, leg_size=50, top_thickness=28,
-                  apron_height=80, stretchers="box", shelf_height=200, slat_width=200)
-    with pytest.raises(ValueError):
-        SolidFurniture(length=220, **narrow)
-    fits = SolidFurniture(length=320, **narrow)               # exactly 200 mm between the legs
-    assert not [w for w in joint_issues(fits) if w.code == "part_collision"]
 
 
 # --- one broken panel elsewhere does not roll back every change ---------------------------------------------

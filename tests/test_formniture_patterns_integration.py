@@ -21,7 +21,7 @@ def test_a_sketch_pattern_and_repeated_frames_cut_into_a_door(gui, documents, tm
     from formniture.domain import motifs
     from formniture.ui import workbench as formniture
     app = gui.app()
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     app.new_project()
     app.form.set_spec(CABINET)
     app.create_cabinet()

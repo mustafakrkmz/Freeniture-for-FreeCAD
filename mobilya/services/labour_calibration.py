@@ -16,11 +16,11 @@ CSV columns (semicolon or comma; decimal point or comma; header names in any cas
 
     project;operation;operation_name;estimated_min;setup_min;factor;measured_min;note
 
-``operation`` is one of cutting, banding, drilling, grooving, worktop, assembly, hardware, solid
+``operation`` is one of cutting, banding, drilling, grooving, worktop, assembly, hardware
 (the Turkish names are accepted too); ``factor`` may be missing (1).
 
 E++ per cabinet type and per material: the time sheet can also be written per cabinet
-(``detail=True``: one row per cabinet, worktop group or solid-wood piece and operation, with its
+(``detail=True``: one row per cabinet, worktop group or bound part and operation, with its
 ``item``, ``kind`` and ``material``; ``setup_min`` is 0 there, ``measured_min`` is the work on that
 item alone). From many such rows ``suggest`` also proposes a factor per type and per material of
 an operation, on top of the operation's suggested factor: fitted alternately (type given material,
@@ -52,7 +52,7 @@ ALIASES = {
     "delik": "drilling", "kanal": "grooving", "kanal açma": "grooving", "tezgâh": "worktop", "tezgah": "worktop",
     "tezgâh kesimleri ve birleşimleri": "worktop", "tezgah kesimleri ve birleşimleri": "worktop",
     "tezgah kesikleri ve birleşimleri": "worktop", "montaj": "assembly", "aksesuar": "hardware",
-    "aksesuar montajı": "hardware", "masif": "solid", "masif işleme": "solid", "masif ahşap işleme": "solid",
+    "aksesuar montajı": "hardware",
     # older interface words, still accepted in sheets filled in before the terminology change
     "hırdavat": "hardware", "hırdavat montajı": "hardware", "donanım": "hardware",
 }
@@ -90,7 +90,7 @@ def timesheet_rows(work: Iterable[Work], settings: LabourSettings, project: str,
                    detail: bool = False) -> list[dict[str, str]]:
     """One row per operation of the project: the estimate (factor applied), setup, factor, measured empty.
 
-    E++ ``detail``: one row per work item (cabinet, worktops, solid-wood piece) and operation instead, with its
+    E++ ``detail``: one row per work item (cabinet, worktops, bound part) and operation instead, with its
     type and material; the factor is the item's whole factor (operation × type × material), the setup 0."""
     if detail:
         rows = []

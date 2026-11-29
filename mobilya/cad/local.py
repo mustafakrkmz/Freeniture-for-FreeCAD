@@ -204,36 +204,6 @@ class LocalCad:
             LOG.info("The TechDraw page could not be opened automatically", exc_info=True)
         return result
 
-    # Stage D: solid-wood pieces (tables, coffee tables, benches, chairs).
-    @_guard
-    def create_solid(self, document: str, spec: dict[str, Any], label: str | None = None,
-                     placement: dict[str, float] | None = None) -> dict[str, str]:
-        from .solid import pieces
-        return pieces.create_piece(document, spec, label, placement)
-
-    @_guard
-    def update_solid(self, document: str, name: str, spec: dict[str, Any], label: str | None = None,
-                     placement: dict[str, float] | None = None) -> dict[str, str]:
-        from .solid import pieces
-        return pieces.update_piece(document, name, spec, label, placement)
-
-    @_guard
-    def change_solid_parts(self, document: str, name: str, changes: list, title: str = "Change part"
-                           ) -> dict[str, Any]:
-        """Stage D+: exceptions of a solid-wood piece's parts set or reset, one Undo step."""
-        from .solid import pieces
-        return pieces.change_parts(document, name, changes, title)
-
-    @_guard
-    def delete_solid(self, document: str, name: str) -> str:
-        from .solid import pieces
-        return pieces.delete_piece(document, name)
-
-    @_guard
-    def inspect_solids(self, document: str) -> list[dict[str, Any]]:
-        from .solid import pieces
-        return pieces.inspect_pieces(document)
-
     # Stage K: the kitchen room and changes to several units at once.
     @_guard
     def create_room(self, document: str, spec: dict[str, Any]) -> dict[str, str]:

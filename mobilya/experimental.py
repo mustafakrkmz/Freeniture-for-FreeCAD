@@ -1,4 +1,4 @@
-"""Experimental features (November 2026): solid-wood furniture and bound parts (the furniture canvas was taken
+"""Experimental features (November 2026): bound parts (the furniture canvas and solid-wood furniture were taken
 out of the program the same month).
 
 They are planned for later versions and hidden unless the user shows them (⚙ › Hidden menus). Hidden means: no type
@@ -11,10 +11,10 @@ PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/Mobilya"
 PARAM = "ExperimentalFeatures"
 # The panel's furniture types, the commands of the assistant (by the start of their names), the FreeCAD commands
 # and the lessons that belong to them.
-MODES = ("solid", "bound")
-COMMAND_PREFIXES = ("solid_", "bound_", "face_box_")
+MODES = ("bound",)
+COMMAND_PREFIXES = ("bound_", "face_box_")
 FREECAD_COMMANDS = ()
-LESSONS = ("solid_table", "bound_niche", "own_template")
+LESSONS = ("bound_niche", "own_template")
 
 _session = {"on": False}
 

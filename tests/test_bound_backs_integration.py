@@ -45,7 +45,7 @@ def test_one_click_on_the_volumes_back_gives_the_carcass_its_back(gui, documents
     app = gui.app()
     app.new_project()
     settle()
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     assert app._dispatch("face_box_create", {**app._context(), "args": {
         "size": {"width": WIDTH, "height": HEIGHT, "depth": DEPTH}, "placement": {"x": 0, "y": 0, "z": 0}}})
     doc = FreeCAD.getDocument(app.document)

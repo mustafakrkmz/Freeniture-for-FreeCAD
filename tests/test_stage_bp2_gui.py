@@ -45,7 +45,7 @@ def window(qt_app, tmp_path):
 
 
 def _bound(window):
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))
     return window.bound
 
@@ -233,7 +233,7 @@ def test_a_tree_click_a_dirty_form_and_a_miss_are_explained(window):
     clicks.view_clicked([("Cabinet", "back")], BACK_CLICK)
     assert clicks.space is None and bound.selected is not None
     # Outside the bound part page a click opens "This part" as before.
-    choice = window.solid.type_choice
+    choice = window.types.type_choice
     choice.setCurrentIndex(choice.findData("cabinet"))
     assert not clicks.wants_clicks() and window.drawn[-1] is None
 
@@ -265,14 +265,14 @@ def test_the_bound_part_lesson_by_clicking(window):
     lesson = Lesson(window, "bound_niche")
     assert window.document != user
     lesson.do("cabinet", lambda: click(window.create_button))
-    lesson.do("mode", lambda: choose(window.solid.type_choice, "bound"))
+    lesson.do("mode", lambda: choose(window.types.type_choice, "bound"))
     clicks = window.bound.clicks
     lesson.do("click", lambda: clicks.view_clicked([("Cabinet", "back")], BACK_CLICK))
     lesson.do("shelf", lambda: click(clicks.box.create_button))
     QApplication.processEvents()
     lesson.do("edit", lambda: click(window.hosted_page.edit_button))
     lesson.do("copies", lambda: clicks.box.count.setValue(2))
-    lesson.do("follow", lambda: (choose(window.solid.type_choice, "cabinet"), window.inputs["width"].setValue(700),
+    lesson.do("follow", lambda: (choose(window.types.type_choice, "cabinet"), window.inputs["width"].setValue(700),
                                  click(window.update_button)))
     assert window.lessons.run is None and "bound_niche" in window.prefs.get("lessons_done")
     assert window.document == user

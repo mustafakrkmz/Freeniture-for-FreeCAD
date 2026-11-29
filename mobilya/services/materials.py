@@ -15,7 +15,6 @@ from typing import Any
 
 from mobilya.domain import suppliers
 from mobilya.domain.appliances import DEFAULT_APPLIANCES, DEFAULTS_BY_KEY, ApplianceType, find_type, merge_types
-from mobilya.domain.solid.species import DEFAULT_SPECIES, WoodSpecies, find_species
 from mobilya.errors import FurnitureError
 from mobilya.services import board_materials
 from mobilya.services.board_materials import BoardMaterial
@@ -80,7 +79,6 @@ class Catalog:
     sheets: list[SheetMaterial] = field(default_factory=list)
     band_prices: dict[str, float] = field(default_factory=dict)       # band thickness -> price / m
     hardware_prices: dict[str, float] = field(default_factory=dict)   # item name -> unit price
-    species: list[WoodSpecies] = field(default_factory=lambda: list(DEFAULT_SPECIES))  # solid wood, price per m³
     labour: dict[str, Any] = field(default_factory=dict)   # stage E4: hourly rates, setup times, quote rates
     # Stage K: the appliance catalogue; shipped types plus the user's own (a local entry replaces a shipped one).
     appliances: list[ApplianceType] = field(default_factory=lambda: list(DEFAULT_APPLIANCES))
@@ -143,22 +141,6 @@ class Catalog:
         sheets = [s for s in self.sheets if _key(s.material, s.thickness) != wanted] + [sheet]
         return replace(self, sheets=sorted(sheets, key=lambda s: (s.material.casefold(), s.thickness)))
 
-    def species_for(self, name: str) -> WoodSpecies:
-        return find_species(self.species, name)
-
-    def woods(self, spec) -> dict[str, WoodSpecies]:
-        """D+: every wood of a solid-wood piece by name (its own and those of parts with a species of their own)."""
-        names = [spec.species] + [p.species for p in spec.parts() if p.species]
-        return {name: self.species_for(name) for name in dict.fromkeys(names)}
-
-    def species_names(self) -> list[str]:
-        return [species.name for species in self.species]
-
-    def with_species(self, species: WoodSpecies) -> "Catalog":
-        wanted = species.name.strip().casefold()
-        kept = [s for s in self.species if s.name.strip().casefold() != wanted]
-        return replace(self, species=kept + [replace(species, known=True)])
-
     def appliance(self, key: str) -> ApplianceType | None:
         return find_type(self.appliances, key)
 
@@ -211,8 +193,6 @@ class Catalog:
             for name in SHEET_INFO:
                 if not sheet.get(name):
                     sheet.pop(name, None)
-        for species in data["species"]:
-            species.pop("known", None)
         # Only the user's own or changed appliances are stored: shipped values can still improve with updates.
         data["appliances"] = [a.to_json() for a in self.appliances if DEFAULTS_BY_KEY.get(a.key) != a]
         if not data["appliances"]:
@@ -235,8 +215,6 @@ class Catalog:
                 sheets=sheets,
                 band_prices={str(k): float(v) for k, v in data.get("band_prices", {}).items()},
                 hardware_prices={str(k): float(v) for k, v in data.get("hardware_prices", {}).items()},
-                species=[WoodSpecies(**{k: v for k, v in item.items() if k != "known"})
-                         for item in data.get("species", [])],
                 labour=dict(data.get("labour") or {}),
                 appliances=merge_types(DEFAULT_APPLIANCES, [ApplianceType.from_json(item)
                                                             for item in data.get("appliances", [])]),
@@ -272,8 +250,6 @@ def load_catalog(defaults: Path, overrides: Path | None = None, libraries: tuple
             local = Catalog.from_json(json.loads(overrides.read_text(encoding="utf-8")))
             for sheet in local.sheets:
                 catalog = catalog.with_sheet(sheet)
-            for species in local.species:
-                catalog = catalog.with_species(species)
             if local.labour:
                 catalog.labour = local.labour
             catalog.appliances = merge_types(catalog.appliances, [a for a in local.appliances

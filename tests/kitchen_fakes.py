@@ -110,9 +110,6 @@ class MemoryCad:
         self._doc(document)["assembly_notes"] = written(read(text))
         return self._doc(document)["assembly_notes"]
 
-    def inspect_solids(self, document: str) -> list:
-        return []
-
     # stage K
     def create_room(self, document: str, spec: dict) -> dict[str, str]:
         doc = self._doc(document)

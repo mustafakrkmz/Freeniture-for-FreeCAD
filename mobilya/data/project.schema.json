@@ -4,7 +4,7 @@
  "title": "Freeniture project data",
  "description": "A furniture project exported by the FreeCAD Freeniture workbench: cabinets and solid-wood pieces with their parameters, every produced part with its production ID, sizes, material, edge bands, grain, holes and grooves, the worktop boards, hardware and costs. Lengths are millimetres. Parameters rebuild the project (import); everything else is information for other programs.",
  "type": "object",
- "required": ["format", "schema_version", "generator", "created", "units", "project", "cabinets", "worktops", "solid_pieces", "hardware"],
+ "required": ["format", "schema_version", "generator", "created", "units", "project", "cabinets", "worktops", "hardware"],
  "additionalProperties": false,
  "properties": {
   "format": {"const": "mobilya-project", "description": "Always mobilya-project."},
@@ -25,7 +25,7 @@
   },
   "cabinets": {"type": "array", "items": {"$ref": "#/$defs/cabinet"}},
   "worktops": {"type": "array", "items": {"$ref": "#/$defs/worktop"}},
-  "solid_pieces": {"type": "array", "items": {"$ref": "#/$defs/solid_piece"}},
+  "solid_pieces": {"type": "array", "items": {"$ref": "#/$defs/solid_piece"}, "description": "Files written before November 2026 (schema 1.1) only: their solid-wood pieces, left out on import."},
   "bound_parts": {"type": "array", "items": {"$ref": "#/$defs/bound_part"}, "description": "Optional (stage BP1): boards sized and placed by the faces around them. The faces are named by production unit (D3, S1, B2, room), the role of the part and a side in that object's frame, so an import binds them to the same parts."},
   "face_boxes": {"type": "array", "items": {"$ref": "#/$defs/face_box"}, "description": "Optional (stage BP5): boxes of faces, the space a design without a cabinet stands in (an own template). Bound parts name their faces by the box's id (box1), role inside and a side."},
   "room": {"type": "object", "description": "Optional (stage K): the kitchen room as stored in the FreeCAD file: walls (length, thickness, height, corner angle), layout (chain or galley), galley width, origin, shape and openings (windows, doors, columns, niches, box-outs, service markers); stage BP4: sloped ceilings (slopes: wall, knee-wall height, angle, or a height reached at a distance), only when there are some. An import rebuilds it."},

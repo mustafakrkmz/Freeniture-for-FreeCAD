@@ -99,8 +99,6 @@ def _changes(session: Any, args: dict[str, Any]) -> list[dict[str, Any]]:
         if text is None:
             raise ValueError(tr("There is no machining template '{name}'.", name=args["template"]))
     target = _Target(session, args["name"])
-    if target.solid:
-        raise ValueError(tr("{part} follows the rules only; it has no part settings.", part=args["name"]))
     table = target.spec.overrides_by_role()
     changes = []
     for role in args["roles"]:

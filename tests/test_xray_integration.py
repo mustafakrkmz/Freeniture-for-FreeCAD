@@ -104,7 +104,7 @@ def test_select_through_the_door_and_the_bound_part_takes_the_face(cad):
     faces = [i for i, e in enumerate(entries) if e["kind"] == "face" and "Shelf_01" in e["sub"]]
     assert faces and entries[0]["sub"].startswith("Door_")          # the door is in front, nearest first
     assert xray.clarify_command() == ""                               # FreeCAD 1.0 has no Clarify Selection
-    choice = app.solid.type_choice
+    choice = app.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))                  # the bound part page waits for a click
     _settle()
     entry = xray.choose_at(view, _shelf_point(view, shelf), chosen=faces[0])

@@ -62,7 +62,7 @@ def project_select(session: Any, args: dict[str, Any], dry_run: bool) -> dict[st
 
 
 @command("project_describe", "Describe the project",
-         "Everything in the project: units, every cabinet and solid-wood piece with its parameters, position, "
+         "Everything in the project: units, every cabinet with its parameters, position, "
          "production ID and parts (stable roles, sizes, materials), the worktops, the room and what is out of date.",
          access=READ, needs_document=True,
          properties=lambda: {"parts": {"type": "boolean", "default": True, "description": tr(
@@ -75,7 +75,6 @@ def project_describe(session: Any, args: dict[str, Any], dry_run: bool) -> dict[
     project = session.project() or {}
     detail = args.get("parts", True)
     units = preview.project_units(session)
-    pieces = preview.piece_ids(session)
     cabinets = [preview.cabinet_entry(model, units.get(model["name"], ""), detail) for model in session.cabinets()]
     if args.get("brief"):
         from dataclasses import asdict
@@ -84,30 +83,18 @@ def project_describe(session: Any, args: dict[str, Any], dry_run: bool) -> dict[
         for entry in cabinets:
             entry["parameters"] = {k: v for k, v in entry.get("parameters", {}).items()
                                    if k not in plain or plain[k] != v}
-    solids = []
-    for model in session.solids():
-        entry = {"name": model["name"], "label": model.get("label", ""), "unit_id": pieces.get(model["name"], ""),
-                 "parameters": model.get("parameters", {}), "placement": model.get("placement", {}),
-                 "part_count": model.get("part_count", 0), "stale": bool(model.get("stale"))}
-        if detail:
-            entry["parts"] = [{"role": p.get("role"), "name": p.get("label"), "group": p.get("group")}
-                              for p in model.get("parts", [])]
-        solids.append(entry)
     room = project.get("room")
     result = {"units": {"length": "mm", "angle": "degree"}, "document": session.document,
             "label": project.get("label", ""), "file": project.get("file", ""), "code": session.code(),
-            "next_ids": {"cabinet": preview.next_unit_id(session), "solid": preview.next_piece_id(session)},
-            "cabinets": cabinets, "solids": solids,
+            "next_ids": {"cabinet": preview.next_unit_id(session)},
+            "cabinets": cabinets,
             "worktops": [{"role": w.get("role"), "label": w.get("label"), "size": w.get("size_mm"),
                           "material": w.get("material"), "cabinets": w.get("cabinets", [])}
                          for w in project.get("worktops", [])],
             "worktops_stale": bool(project.get("worktops_stale")),
             "room": None if not room else {"spec": room.get("spec"), "stale": bool(room.get("stale"))},
-            "errors": project.get("errors", []) + [{"name": m["name"], "label": m.get("label", ""),
-                                                    "error": m["error"]}
-                                                   for m in project.get("solids", []) if "error" in m],
-            "counts": {"cabinets": len(cabinets), "solids": len(solids),
-                       "parts": sum(c["part_count"] for c in cabinets) + sum(s["part_count"] for s in solids)}}
+            "errors": project.get("errors", []),
+            "counts": {"cabinets": len(cabinets), "parts": sum(c["part_count"] for c in cabinets)}}
     if project.get("bound"):            # stage BP1: only projects with bound parts list them
         from .bound import entry, next_unit
         from mobilya.services.bound import unit_ids

@@ -30,7 +30,7 @@ def gui():
         controller._catalog_dirty = False
         controller.bound.clicks.disarm()
         controller.lessons._stop()
-        choice = controller.solid.type_choice
+        choice = controller.types.type_choice
         choice.setCurrentIndex(choice.findData("cabinet"))
 
 
@@ -42,7 +42,7 @@ def documents(gui):
     app = gui.app()
     app.bound.clicks.disarm()
     app.lessons._stop()
-    choice = app.solid.type_choice
+    choice = app.types.type_choice
     choice.setCurrentIndex(choice.findData("cabinet"))
     for name in set(FreeCAD.listDocuments()) - before:
         FreeCAD.closeDocument(name)
@@ -70,7 +70,7 @@ def state(doc) -> tuple:
 
 def new_cabinet(app):
     import FreeCAD
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     app.new_project()
     app.form.set_spec(CABINET)
     app.label_input.setText("Dolap BP2")
@@ -112,7 +112,7 @@ def test_a_click_into_an_open_cabinet_makes_a_shelf_between_its_sides_in_one_ste
     from mobilya.ui import bound_view
     app = gui.app()
     doc, root = new_cabinet(app)
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     bound = app.bound
     clicks, box = bound.clicks, bound.clicks.box
     before = state(doc)
@@ -162,7 +162,7 @@ def test_a_click_into_an_open_cabinet_makes_a_shelf_between_its_sides_in_one_ste
     path = tmp_path / "clicked.FCStd"
     doc.saveAs(str(path))
     assert all(not o.Name.startswith("Mobilya") for o in doc.Objects)
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     assert not bound_view.drawn(doc.Name)                           # leaving the page clears the 3D marks
 
 
@@ -173,7 +173,7 @@ def test_a_click_into_a_room_niche_makes_a_partition(gui, documents):
     from mobilya.domain.bound.geometry import Frame
     from mobilya.ui import bound_view
     app = gui.app()
-    choose(app.solid.type_choice, "cabinet")
+    choose(app.types.type_choice, "cabinet")
     app.new_project()
     settle()
     room = preset("single", (3000,), thickness=250, height=2600)
@@ -184,7 +184,7 @@ def test_a_click_into_a_room_niche_makes_a_partition(gui, documents):
     doc = FreeCAD.getDocument(app.document)
     root = room_model.container(doc)
     wall = next(o for o in root.Group if getattr(o, "FurnitureRole", "") == "wall_1")
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     bound = app.bound
     clicks = bound.clicks
     frame = room.frames()[0]
@@ -212,7 +212,7 @@ def test_flip_alignment_pick_esc_and_editing_by_clicking_a_board(gui, documents)
     from mobilya.ui.qt import QApplication, QEvent, QKeyEvent, Qt
     app = gui.app()
     doc, root = new_cabinet(app)
-    choose(app.solid.type_choice, "bound")
+    choose(app.types.type_choice, "bound")
     bound = app.bound
     clicks, box = bound.clicks, bound.clicks.box
     click_in_view(doc, root, shown(root, "back"), world(400, 552, 600))
@@ -291,7 +291,7 @@ def test_the_bound_part_lesson_in_freecad(gui, documents):
     lesson = Lesson(gui, "bound_niche")
     app = lesson.app
     lesson.do("cabinet", lambda: click(app.create_button))
-    lesson.do("mode", lambda: choose(app.solid.type_choice, "bound"))
+    lesson.do("mode", lambda: choose(app.types.type_choice, "bound"))
 
     def click_back():
         doc = FreeCAD.getDocument(app.document)
@@ -313,7 +313,7 @@ def test_the_bound_part_lesson_in_freecad(gui, documents):
     lesson.do("copies", lambda: app.bound.clicks.box.count.setValue(2))
 
     def narrower():
-        choose(app.solid.type_choice, "cabinet")
+        choose(app.types.type_choice, "cabinet")
         app.inputs["width"].setValue(700)
         click(app.update_button)
     lesson.do("follow", narrower)

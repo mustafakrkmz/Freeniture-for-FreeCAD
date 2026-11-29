@@ -8,14 +8,13 @@ The time model counts what the workshop actually does, from the same lists as th
 - grooving: grooves and their length;
 - worktops: sink/hob cut-outs and joints;
 - assembly: per cabinet and per part; hardware fitting per piece of hardware (by kind);
-- solid wood: per part (dimensioning, planing, sanding), per joint and per piece (glue-up).
 
 Each operation has an hourly rate and a setup time (once per job) that the user sets; they are
 stored with the local prices (``materials.local.json``). The quote adds overhead, margin and VAT
 to material and labour. Every constant below is a starting value for the user to check.
 
 E+ factors per operation and, E++, per cabinet type (``KINDS``: base, wall, tall, drawer unit,
-corner, open, appliance, worktop, each solid-wood type) and per material, from the workshop's own
+corner, open, appliance, worktop) and per material, from the workshop's own
 measured times (``labour_calibration``); they multiply the model's minutes of a work item and are
 1 until the user accepts a suggestion. Pure Python: no FreeCAD, no Qt.
 """
@@ -26,7 +25,7 @@ from typing import Any, Iterable
 from mobilya.domain.drilling import drilling_plan
 from mobilya.i18n import tr
 
-OPERATIONS = ("cutting", "banding", "drilling", "grooving", "worktop", "assembly", "hardware", "solid")
+OPERATIONS = ("cutting", "banding", "drilling", "grooving", "worktop", "assembly", "hardware")
 
 # Time model, minutes (starting values; see the module docstring).
 SHEET_HANDLING = 3.0        # load a sheet, trim it, stack the parts
@@ -45,7 +44,7 @@ PART_ASSEMBLY = 2.0         # per panel
 HARDWARE_TIME = {           # minutes per piece by key prefix; the first match wins
     "hinge": 3.0, "slide": 8.0, "handle": 2.0, "knob": 1.5, "edge_profile": 4.0, "push_latch": 3.0,
     "leg": 1.0, "leveller": 1.0, "minifix": 0.5, "confirmat_7": 0.3, "dowel": 0.2, "corner_bracket": 2.0,
-    "insert": 0.5, "worktop_joint_bolt": 3.0, "solid_figure8": 1.0, "solid_dowel": 0.3, "solid_glue": 0.0,
+    "insert": 0.5, "worktop_joint_bolt": 3.0,
     "door_bumper": 0.2, "shelf_pin": 0.1, "rafix": 0.5, "hidden_support": 0.4,
     # October 2026: sliding doors (cut and fit each track, hang and adjust each door, press in a pull).
     "sliding_track": 15.0, "sliding_carrier": 6.0, "sliding_guide": 1.0, "sliding_stop": 1.0,
@@ -56,23 +55,19 @@ HARDWARE_TIME = {           # minutes per piece by key prefix; the first match w
     "gola_l": 10.0, "gola_c": 10.0, "gola_cap": 0.5,
 }
 HARDWARE_DEFAULT = 0.1      # screws, caps, nails…
-SOLID_PART = 20.0           # dimension, plane, sand one solid-wood part
-SOLID_JOINT = 25.0          # cut and fit one joint (mortise and tenon, dowels, bridle)
-SOLID_PIECE = 45.0          # glue-up and finish preparation of one piece
 
 # What was counted, per operation (translated when shown; listed for the catalogue test).
 WORK_TEMPLATES = ("{cuts} cuts, {metres} m", "{edges} edges, {metres} m", "{holes} holes on {faces} faces",
                   "{count} grooves, {metres} m", "{parts} parts", "{count} pieces", "{cutouts} cut-outs, {joints} joints",
                   "{parts} parts, {joints} joints", "{count} edge profiles, {metres} m")
 DEFAULT_RATES = {"cutting": 600.0, "banding": 600.0, "drilling": 600.0, "grooving": 600.0, "worktop": 600.0,
-                 "assembly": 500.0, "hardware": 500.0, "solid": 700.0}
+                 "assembly": 500.0, "hardware": 500.0}
 DEFAULT_SETUP = {"cutting": 15.0, "banding": 10.0, "drilling": 10.0, "grooving": 10.0, "worktop": 10.0,
-                 "assembly": 0.0, "hardware": 0.0, "solid": 30.0}
+                 "assembly": 0.0, "hardware": 0.0}
 DEFAULT_QUOTE = {"overhead": 20.0, "margin": 25.0, "vat": 20.0, "validity": 15.0}
 DEFAULT_FACTORS = {op: 1.0 for op in OPERATIONS}     # E+: the workshop's own calibration (labour_calibration)
-# E++: what a work item is, for factors per cabinet type (solid-wood pieces: "solid_" + their type).
-KINDS = ("base", "wall", "tall", "drawer", "corner", "open", "appliance", "worktop", "solid_table",
-         "solid_coffee_table", "solid_bench", "solid_chair")
+# E++: what a work item is, for factors per cabinet type.
+KINDS = ("base", "wall", "tall", "drawer", "corner", "open", "appliance", "worktop")
 TALL_HEIGHT = 1500.0             # a standing cabinet at least this high is a tall unit
 FACTOR_LIMITS = (0.2, 5.0)
 
@@ -81,9 +76,7 @@ def kind_name(key: str) -> str:
     """E++: the cabinet type of a work item, in the interface language."""
     return {"base": tr("Base cabinet"), "wall": tr("Wall cabinet"), "tall": tr("Tall unit"),
             "drawer": tr("Drawer unit"), "corner": tr("Corner unit"), "open": tr("Open unit"),
-            "appliance": tr("Appliance unit"), "worktop": tr("Worktops"), "solid_table": tr("Table"),
-            "solid_coffee_table": tr("Coffee table"), "solid_bench": tr("Bench"),
-            "solid_chair": tr("Chair")}.get(key, key)
+            "appliance": tr("Appliance unit"), "worktop": tr("Worktops")}.get(key, key)
 
 
 def cabinet_kind(spec: Any, elevation: float = 0.0) -> str:
@@ -111,7 +104,7 @@ def _material_key(material: str) -> str:
 def operation_name(key: str) -> str:
     return {"cutting": tr("Cutting"), "banding": tr("Edge banding"), "drilling": tr("Drilling"),
             "grooving": tr("Grooving"), "worktop": tr("Worktop cut-outs and joints"), "assembly": tr("Assembly"),
-            "hardware": tr("Hardware fitting"), "solid": tr("Solid-wood machining")}.get(key, key)
+            "hardware": tr("Hardware fitting")}.get(key, key)
 
 
 @dataclass
@@ -278,21 +271,6 @@ def worktop_work(label: str, rows: list, pieces: list, joints: list) -> list[Wor
     return tagged(work)
 
 
-def solid_work(label: str, spec: Any) -> list[Work]:
-    """Machining of the piece and fitting its hardware (figure-8 fasteners, screws, dowels, glue)."""
-    from mobilya.domain.solid.stock import solid_hardware
-    parts = len(spec.parts())
-    joints = len(spec.joints())
-    work = [Work(label, "solid", parts * SOLID_PART + joints * SOLID_JOINT + SOLID_PIECE,
-                 "{parts} parts, {joints} joints", (("parts", parts), ("joints", joints)))]
-    items = solid_hardware(spec)
-    pieces = sum(item.quantity for item in items)
-    if pieces:
-        work.append(Work(label, "hardware", sum(_hardware_minutes(item.key) * item.quantity for item in items),
-                         "{count} pieces", (("count", pieces),)))
-    return _tagged(f"solid_{getattr(spec, 'kind', 'table')}", getattr(spec, "species", ""))(work)
-
-
 WORKTOP_ITEM = "WT"
 
 
@@ -333,10 +311,10 @@ def bound_work(analysis: Any) -> list[Work]:
     return work
 
 
-def project_work(analysis: Any = None, solids: Iterable = ()) -> list[Work]:
-    """The work of every cabinet, the worktops and every solid-wood piece (``SolidSheet``s).
+def project_work(analysis: Any = None) -> list[Work]:
+    """The work of every cabinet, the worktops and every bound part.
 
-    Items are keyed by their production unit (``M1-D3``, ``WT``, ``M1-S1``), never by label.
+    Items are keyed by their production unit (``M1-D3``, ``WT``, ``M1-B1``), never by label.
     """
     from mobilya.domain.drilling import model_extra
     from mobilya.domain.hardware import hardware
@@ -357,8 +335,6 @@ def project_work(analysis: Any = None, solids: Iterable = ()) -> list[Work]:
                              worktop_joints(pieces))
     if analysis is not None and getattr(analysis, "bound", None):        # stage BP1: bound parts
         work += bound_work(analysis)
-    for sheet in solids:
-        work += solid_work(sheet.code or sheet.label, sheet.spec)
     return work
 
 
@@ -424,16 +400,14 @@ def quote_company(prefs: Any) -> str:
     return company_of(prefs).text()
 
 
-def quote_items(analysis: Any, catalog: Any, solids: Iterable = (), waste: float = 0.25
-                ) -> tuple[list[tuple[str, str, str, float]], float, int]:
+def quote_items(analysis: Any, catalog: Any) -> tuple[list[tuple[str, str, str, float]], float, int]:
     """((key, name, description, material cost) per item, total material, unpriced lines).
 
     Sheets are shared out by board area within each material and thickness, edge band by metres,
-    hardware by each cabinet's (or solid-wood piece's) own list, solid wood by each piece's timber.
+    hardware by each cabinet's own list.
     """
     from mobilya.domain.hardware import hardware
     from mobilya.domain.layout import spec_of
-    from mobilya.domain.solid.stock import solid_hardware, stock_rows, totals
     from mobilya.services.materials import _key
     items: list[tuple[str, str, str, float]] = []
     material = 0.0
@@ -494,25 +468,6 @@ def quote_items(analysis: Any, catalog: Any, solids: Iterable = (), waste: float
                                                            length=f"{rows[0].length:g}", width=f"{rows[0].width:g}",
                                                            thickness=f"{rows[0].thickness:g}", count=len(rows)),
                           value))
-    unpriced_hardware: set[str] = set()
-    for sheet in solids:
-        rows = stock_rows(sheet.spec, sheet.label, sheet.code)
-        woods = getattr(sheet, "woods", None) or {sheet.spec.species: sheet.species}   # D+: parts' own woods
-        timber = sum(t.cost for t in totals(rows, woods, waste))
-        if not sheet.species.price:
-            unpriced += 1
-        fittings = 0.0
-        for item in solid_hardware(sheet.spec):
-            price = catalog.hardware_prices.get(item.key)
-            if price:
-                fittings += price * item.quantity
-            else:
-                unpriced_hardware.add(item.key)     # one line per item, as in the cabinets' cost estimate
-        material += timber + fittings
-        size = " × ".join(f"{v:g}" for v in sheet.spec.outer_size)
-        items.append((sheet.code or sheet.label, sheet.label, tr("{size} mm, {species}", size=size,
-                                                                   species=sheet.spec.species), timber + fittings))
-    unpriced += len(unpriced_hardware)
     return items, material, unpriced
 
 

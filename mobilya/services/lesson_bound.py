@@ -50,7 +50,7 @@ NICHE_SHELF = Lesson(
              "add", "create_button", has_cabinet(door_count=0), lasting=True),
         Step("mode", "At the top of the panel choose 'Bound part'.",
              "A bound part is a board sized by the faces around it; it follows them when they move.",
-             "bound_space", "solid.type_choice=bound", panel_is("mode", "bound")),
+             "bound_space", "types.type_choice=bound", panel_is("mode", "bound")),
         Step("click", "In the 3D view click the back panel above the top shelf: the faces around that space light up "
                       "with their names.",
              "Below, above, left, right, in front, behind: the nearest face each way. Doors and drawer fronts are "

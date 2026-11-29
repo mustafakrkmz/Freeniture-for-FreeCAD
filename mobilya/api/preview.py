@@ -11,9 +11,7 @@ from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.checks import check
 from mobilya.domain.drilling import drilling_plan
 from mobilya.domain.hardware import hardware
-from mobilya.domain.production import (
-    SOLID_UNIT, fixed_numbers, next_cabinet_code, piece_codes, production_id,
-)
+from mobilya.domain.production import fixed_numbers, next_cabinet_code, production_id
 from mobilya.services.cutlist import from_model, spec_rows, unit_ids
 
 INFORMATION = ("pin_moved", "skipped", "confirmat_partition")   # drilling notes the panel shows with ℹ
@@ -69,20 +67,6 @@ def next_unit_id(session: Any) -> str:
     return production_id(code, next_cabinet_code([c.get("name", "") for c in cabinets], fixed_numbers(cabinets)), "")
 
 
-def next_piece_id(session: Any) -> str:
-    pieces = session.solids()
-    codes = piece_codes([m.get("name", "") for m in pieces], fixed_numbers(pieces))
-    following = (session.project() or {}).get("next_numbers", {}).get(SOLID_UNIT)
-    numbers = [int(code[len(SOLID_UNIT):]) for code in codes.values()]
-    return production_id(session.code(), f"{SOLID_UNIT}{following or max(numbers, default=0) + 1}", "")
-
-
-def piece_ids(session: Any) -> dict[str, str]:
-    pieces = session.solids()
-    codes = piece_codes([m.get("name", "") for m in pieces], fixed_numbers(pieces))
-    return {name: production_id(session.code(), code, "") for name, code in codes.items()}
-
-
 def auto_placement(session: Any, spec: Cabinet, elevation: float, wall: Any = "auto", offset: float | None = None,
                    other_wall: bool = False, skip: str | None = None) -> dict[str, float]:
     """Where the panel puts a new cabinet: against a wall of the room, or at the end of its run."""
@@ -127,23 +111,6 @@ def cabinet_entry(model: dict[str, Any], unit_id: str, detail: bool = True) -> d
     if detail:
         entry["parts"] = cabinet_parts(spec, model.get("label", ""), unit_id, model)
     return entry
-
-
-def solid_preview(spec: Any, species: Any, label: str = "", unit_id: str = "", others: dict | None = None
-                  ) -> dict[str, Any]:
-    from mobilya.domain.solid.checks import check_solid
-    from mobilya.domain.solid.stock import joint_summary, solid_hardware, stock_rows
-    rows = stock_rows(spec, label, unit_id)
-    return {"parameters": asdict(spec), "unit_id": unit_id, "label": label,
-            "part_count": len(spec.assembly().parts), "outer_size": _round(spec.outer_size),
-            "parts": [{"role": r.role, "name": r.part_name, "group": r.group, "species": r.species,
-                       "quantity": r.quantity, "part_id": r.part_id, "net": _round(r.net), "rough": _round(r.rough),
-                       "note": r.note} for r in rows],
-            "joints": [{"kind": kind, "description": text, "count": count}
-                       for text, count, kind in joint_summary(spec.joints())],
-            "warnings": [{"code": w.code, "message": w.message} for w in check_solid(spec, species, others)],
-            "hardware": [{"key": h.key, "name": h.name, "quantity": h.quantity, "unit": h.unit}
-                         for h in solid_hardware(spec)]}
 
 
 def project_units(session: Any) -> dict[str, str]:

@@ -120,14 +120,12 @@ def table_keys() -> set[str]:
     keys |= {text for _, text in cabinet_form.DRAWER_HANDLE_TEXTS}
     keys |= {p.name for p in presets.PRESETS} | {p.description for p in presets.PRESETS}
     keys |= {group for group, _ in presets.GROUPS}            # the template list's headings (October 2026)
-    from mobilya.ui.solid_panel import FAMILIES
+    from mobilya.ui.furniture_types import FAMILIES
     keys |= {text for _, text in FAMILIES}
     keys |= {label for label, *_ in cabinet_form.NUMBERS.values()} | {unit for *_, unit in cabinet_form.NUMBERS.values()}
     keys |= set(cabinet_form.POSITIONS.values()) | set(cabinet_form.MATERIALS.values())
     keys |= set(cabinet_form.HELP.values()) | {cabinet_form.DEFAULT_HELP}
     keys |= set(TRANSACTIONS) | set(drill_view.CATEGORY_NAMES.values()) | {name for name, _ in drilling_pdf.COLUMNS}
-    from mobilya.ui.solid_keys import solid_keys
-    keys |= solid_keys()   # stage D
     from mobilya.ui import machine_dialog
     keys |= set(machine_dialog.TOOL_COLUMNS[1:])   # stage E3
     keys |= set(machine_dialog.HORIZONTAL_COLUMNS[1:])   # stage E++

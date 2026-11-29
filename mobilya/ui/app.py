@@ -56,7 +56,7 @@ from mobilya.ui.kitchen_panel import KitchenController, success_texts as kitchen
 from mobilya.ui.production_panel import ProductionController, success_texts as production_success_texts
 from mobilya.ui.quote_panel import QuoteController
 from mobilya.ui.report import money, write_pdf
-from mobilya.ui.solid_panel import SolidController, success_texts as solid_success_texts
+from mobilya.ui.furniture_types import FurnitureTypes
 from mobilya.ui.bound_panel import BoundController, success_texts as bound_success_texts
 from mobilya.ui.own_templates import OwnTemplatesController, success_texts as own_template_success_texts
 from mobilya.ui.tasks import run_task
@@ -65,7 +65,7 @@ from mobilya.ui import fields
 
 # October 2026: what a dispatch adds that is shown in the 3D view at once (bound parts and boxes of faces are added by
 # clicking in the view, which keeps its own camera).
-NEW_THINGS = {"create", "kitchen_create", "own_template_create", "solid_create"}
+NEW_THINGS = {"create", "kitchen_create", "own_template_create"}
 LOG = logging.getLogger("mobilya")
 
 # Set on Freeniture's own root widgets, so plain selectors apply only inside them and win over FreeCAD's
@@ -203,7 +203,7 @@ def _success_texts() -> dict[str, str]:
         "shape_sketch": tr("The board's outline is open in the Sketcher: draw, close the Sketcher, then press "
                            "'Take the drawing'."),
         "shape_take": tr("The drawing is the board's shape now; Edit ▸ Undo brings the old one back."),
-        **solid_success_texts(), **production_success_texts(), **kitchen_success_texts(), **bound_success_texts(),
+        **production_success_texts(), **kitchen_success_texts(), **bound_success_texts(),
         **own_template_success_texts(),         # stage BP5
     }
 
@@ -274,12 +274,12 @@ class MobilyaApp(QObject):
         self._scope_touched = False
         for box in (self.cut_scope, self.drawing_scope, self.drill_scope):
             box.activated.connect(lambda _index: setattr(self, "_scope_touched", True))
-        self.solid = SolidController(self)   # stage D: solid-wood furniture beside the cabinets
+        self.types = FurnitureTypes(self)     # the furniture type at the top of the panel
         self.production = ProductionController(self)   # stage E: IDs, banding list, labels, CNC, quote, data
         self.quote_panel = QuoteController(self)       # stage E4: labour and quote in the Cost tab
         self.kitchen = KitchenController(self)         # stage K: room, walls, openings and appliances
         self.bound = BoundController(self)             # stage BP1: bound parts (boards bound to faces)
-        self.solid.group_types()                       # the types in two rows: what for, then how (October 2026)
+        self.types.group_types()                       # the types in two rows: what for, then how (October 2026)
         self.own_templates = OwnTemplatesController(self)     # stage BP5: the workshop's own templates
         from mobilya.ui.reference_volume import ReferenceVolumes
         self.reference_volumes = ReferenceVolumes(self)        # reference volumes (dummy blocks) of bound parts
@@ -408,7 +408,7 @@ class MobilyaApp(QObject):
         self.tree_button.setToolTip(tr("Show every cabinet of the project and its parts by kind; click a part to "
                                        "open \"This part\""))
         outer.addLayout(view_row)
-        # Everything below belongs to cabinets; solid-wood furniture puts its own page beside it.
+        # Everything below belongs to cabinets; the kitchen and bound parts put their own pages beside it.
         self.cabinet_page = QWidget()
         from mobilya.ui.product_tree_view import ProductTreeView
         self.product_tree = ProductTreeView()
@@ -1501,9 +1501,9 @@ class MobilyaApp(QObject):
         self.duplicate_button.setEnabled(ready and self.selected is not None)
         self.delete_button.setEnabled(ready and self.selected is not None)
         self.new_cabinet_button.setEnabled(idle)
-        # A project with only a room or only solid-wood pieces is worth saving too.
+        # A project with only a room or only bound parts is worth saving too.
         has_content = has_project and bool(self.project and (self.project.get("cabinets") or self.project.get("room")
-                                                              or self.project.get("solids") or self.project.get("bound")))
+                                                              or self.project.get("bound")))
         self.save_button.setEnabled(has_content)
         has_bound = has_project and bool(self.project and self.project.get("bound"))     # stage BP1
         for button in (self.export_button, self.report_button, self.step_button):
@@ -1532,8 +1532,8 @@ class MobilyaApp(QObject):
             button.style().polish(button)
         self._arrange_actions(self.selected is not None)
         self.materials_button.setEnabled(idle and has_cabinets)
-        if getattr(self, "solid", None) is not None:
-            self.solid.controls()
+        if getattr(self, "types", None) is not None:
+            self.types.controls()
         if getattr(self, "production", None) is not None:
             self.production.controls()
         if getattr(self, "kitchen", None) is not None:
@@ -1564,9 +1564,9 @@ class MobilyaApp(QObject):
 
     def _order_tabs(self) -> None:
         """The outputs in the order of the work: the drawings, the lists from the saw to the hardware, the cost, the
-        production files; then the solid-wood pieces' and the room's own outputs; the render last (November 2026)."""
+        production files; then the room's own outputs; the render last (November 2026)."""
         order = [self.drawing_tab, self.sheets.tab, self.exploded.tab, self.assembly.tab, self.cutlist_tab,
-                 self.sheet_tab, self.drill_tab, self.hardware_tab, self.packing.tab, self.cost_tab, self.production.tab, self.solid.tab,
+                 self.sheet_tab, self.drill_tab, self.hardware_tab, self.packing.tab, self.cost_tab, self.production.tab,
                  self.kitchen.tab, self.render.tab]
         for place, tab in enumerate(order):
             index = self.tabs.indexOf(tab)
@@ -2725,13 +2725,12 @@ class MobilyaApp(QObject):
     def export_report_path(self, path: Path) -> None:
         if path.suffix.lower() != ".pdf":
             path = path.with_suffix(".pdf")
-        solid = self.solid.report_part()
-        if not self.project or not (self.analysis or solid):
+        if not self.project or not self.analysis:
             self._message(tr("The report needs at least one cabinet in the project."), False)
             return
         project = {**self.project, "appliance_types": self.catalog.appliances}     # stage K: own model names
         self._offline_export(lambda: write_pdf(self.analysis, project, path.resolve(),
-                                               self.draw_fronts.isChecked(), solid),
+                                               self.draw_fronts.isChecked()),
                              tr("Production report saved: {result}"), "")
 
     def _drawing_sheets(self) -> list[DrawingSheet]:
@@ -2772,7 +2771,7 @@ class MobilyaApp(QObject):
         if self._busy or not self.hosts(name):
             return False
         model = next(m for m in self.project["bound"] if m.get("name") == name)
-        choice = self.solid.type_choice
+        choice = self.types.type_choice
         if choice.currentData() != "cabinet":
             choice.setCurrentIndex(choice.findData("cabinet"))
         if self.selected != model["host"] and not self.select_cabinet(model["host"]):
@@ -3384,7 +3383,7 @@ class MobilyaApp(QObject):
 
     def open_joints(self) -> None:
         """Holes and connectors ▸ Joints and holes of the cabinet: the form's step (connector, sizes, template)."""
-        choice = self.solid.type_choice
+        choice = self.types.type_choice
         choice.setCurrentIndex(choice.findData("cabinet"))
         if self.cabinet_stack.currentIndex():        # This part open: back to the form
             self.close_part_page()
@@ -3618,7 +3617,6 @@ class MobilyaApp(QObject):
         self._refresh_exceptions()
         self._refresh_part_page()
         self._apply_marks(kind)
-        self.solid.on_result(result)
         self.production.on_result(result)
         self.kitchen.on_result(result)
         self.bound.on_result(result)
@@ -3631,6 +3629,10 @@ class MobilyaApp(QObject):
             self._message(tr("This file holds {count} furniture canvas(es) made with an older Freeniture. The canvas "
                              "was taken out of the program; they stay in the file as plain FreeCAD objects.",
                              count=old["canvas"]), False)
+        if old.get("solid_furniture"):
+            self._message(tr("This file holds {count} solid-wood piece(s) made with an older Freeniture. Solid-wood "
+                             "furniture was taken out of the program; they stay in the file as plain FreeCAD "
+                             "objects.", count=old["solid_furniture"]), False)
 
     def _refresh_project_label(self) -> None:
         if self.project:
@@ -3683,10 +3685,6 @@ class MobilyaApp(QObject):
             decors.prefetch(names, self.settings.data_dir, self.prefs)
 
     def _update_summary(self) -> None:
-        solid = getattr(self, "solid", None)
-        if solid is not None and solid.mode == "solid":
-            self.summary.setText(tr("Solid-wood furniture · {count} pieces in the project", count=len(solid.pieces())))
-            return
         model = self._selected_model()
         if model is None:
             count = len((self.project or {}).get("cabinets", []))
@@ -3709,29 +3707,25 @@ class MobilyaApp(QObject):
         self.summary.setText(f"{model.get('label', model['name'])}  ·  " + "  ·  ".join(bits))
 
     def _build_empty_covers(self) -> None:
-        """A notice over each output tab while the project has nothing for it (no cabinet, no solid-wood piece): the
+        """A notice over each output tab while the project has nothing for it (no cabinet, no bound part): the
         tabs never show the template in the form as if it were in the model."""
         from mobilya.ui.empty_cover import EmptyCover
         no_cabinet = tr("There is no cabinet in the project yet. Add one from the Freeniture panel ('Add cabinet'); its "
                         "drawings, holes and lists appear here.")
-        nothing = tr("There is nothing in the project yet. Add a cabinet or a solid-wood piece from the Freeniture panel.")
-        no_solid = tr("There is no solid-wood piece in the project yet. Add one from the Freeniture panel (Solid wood ▸ "
-                      "'Add piece'); its drawings and lists appear here.")
+        nothing = tr("There is nothing in the project yet. Add a cabinet from the Freeniture panel.")
         self._covers = [(EmptyCover(page, no_cabinet), "drawn") for page in (self.drawing_tab, self.drill_tab)]
         self._covers += [(EmptyCover(self.exploded.tab, no_cabinet), "cabinet"),
                          (EmptyCover(self.sheets.tab, no_cabinet), "cabinet")]
         self._covers += [(EmptyCover(page, no_cabinet), "board") for page in (   # bound parts are cut too
             self.cutlist_tab, self.sheet_tab, self.hardware_tab)]
-        self._covers += [(EmptyCover(self.cost_tab, nothing), "any"), (EmptyCover(self.production.tab, nothing), "any"),
-                         (EmptyCover(self.solid.tab, no_solid), "solid")]
+        self._covers += [(EmptyCover(self.cost_tab, nothing), "any"), (EmptyCover(self.production.tab, nothing), "any")]
         self._update_empty_covers()
 
     def _update_empty_covers(self) -> None:
         project = self.project or {}
         cabinets = bool(project.get("cabinets"))
-        solids = any("error" not in m for m in project.get("solids", []) or [])
         bound = any("error" not in m for m in project.get("bound", []) or [])
-        have = {"cabinet": cabinets, "board": cabinets or bound, "solid": solids, "any": cabinets or bound or solids,
+        have = {"cabinet": cabinets, "board": cabinets or bound, "any": cabinets or bound,
                 "drawn": cabinets}
         for cover, needs in getattr(self, "_covers", []):
             cover.set_empty(not have[needs])
@@ -3753,8 +3747,6 @@ class MobilyaApp(QObject):
         self._fill_sheets()
         self._fill_hardware()
         self._fill_cost()
-        if getattr(self, "solid", None) is not None:
-            self.solid.refresh()
         if getattr(self, "production", None) is not None:
             self.production.refresh()
         if getattr(self, "quote_panel", None) is not None:

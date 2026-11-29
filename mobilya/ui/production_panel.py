@@ -1,6 +1,6 @@
 """The "Production" tab of the outputs (stage E): part IDs, edge-banding list and later outputs.
 
-``ProductionController`` belongs to ``MobilyaApp`` like ``SolidController``: it adds one tab with
+``ProductionController`` belongs to ``MobilyaApp``: it adds one tab with
 short sections, each explained in plain words, and shows an option only where it matters. Model
 changes (the project code is stored in the FreeCAD document) go through the app's ``_dispatch``;
 every export is computed from the domain model and never overwrites a file.
@@ -11,7 +11,6 @@ from typing import Any
 
 from mobilya import i18n
 from mobilya.domain.production import DEFAULT_PROJECT_CODE, MAX_PROJECT_CODE, clean_project_code, compact_ids
-from mobilya.domain.solid.stock import stock_rows
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services.cutlist import (
@@ -19,7 +18,6 @@ from mobilya.services.cutlist import (
 )
 from mobilya.services.labels import (
     DEFAULT_LAYOUT, LAYOUTS, Label, LabelDesign, LabelLayout, LabelOptions, cabinet_labels, custom_layout,
-    solid_labels,
 )
 from mobilya.ui.fields import NoWheelCombo, NumberBox, NumberField, fit_contents
 from mobilya.ui.labels_pdf import label_image, write_labels_pdf
@@ -113,7 +111,7 @@ class ProductionController(QObject):
 
     def _build_ids(self) -> QWidget:
         frame, layout = section(tr("Part IDs"), tr(
-            "Every part gets a short ID such as M1-D3-07: the project code, the cabinet (D) or solid-wood piece (S) "
+            "Every part gets a short ID such as M1-D3-07: the project code, the cabinet (D) or bound part (B) "
             "number and the part number. The same ID is printed on the cut list, the labels, the CNC files, the "
             "drilling plan and the drawings, so a part can always be found again. IDs never change when you add, "
             "delete or rename other cabinets."))
@@ -165,12 +163,9 @@ class ProductionController(QObject):
         self.labels_button.setEnabled(idle and self._label_count > 0)
         ready = idle and self.app.cad is not None and self.app.document is not None
         self.page_buttons["cabinet"].setEnabled(ready and self.app.selected is not None)
-        self.page_buttons["solid"].setEnabled(ready and getattr(self.app.solid, "selected", None) is not None)
         self.json_import_button.setEnabled(idle and self.app.cad is not None)
-        self.json_export_button.setEnabled(idle and bool(self.app.project and (
-            self.app.project.get("cabinets") or self.app.project.get("solids"))))
-        self.page_buttons["project"].setEnabled(ready and bool(self.app.project and (
-            self.app.project.get("cabinets") or self.app.project.get("solids"))))
+        self.json_export_button.setEnabled(idle and bool(self.app.project and self.app.project.get("cabinets")))
+        self.page_buttons["project"].setEnabled(ready and bool(self.app.project and self.app.project.get("cabinets")))
 
     def on_result(self, result: dict[str, Any]) -> None:
         self._show_code()
@@ -244,7 +239,6 @@ class ProductionController(QObject):
         self.label_scope = NoWheelCombo()
         self.label_scope.addItem(tr("All parts of the project"), "project")
         self.label_scope.addItem(tr("Cabinet in the form"), "cabinet")
-        self.label_scope.addItem(tr("Solid-wood piece in the form"), "piece")
         self.label_scope.addItem(tr("Only one material"), "material")
         self.label_scope.currentIndexChanged.connect(lambda *_: self._labels_changed())
         form.addRow(tr("Which parts"), self.label_scope)
@@ -369,19 +363,10 @@ class ProductionController(QObject):
     def _project_name(self) -> str:
         return (self.app.project or {}).get("label") or tr("Furniture project")
 
-    def _solid_rows(self, scope: str) -> list:
-        try:
-            sheets = self.app.solid.sheets("form" if scope == "piece" else "project")
-        except ValueError:
-            return []
-        return [row for sheet in sheets for row in stock_rows(sheet.spec, sheet.label, sheet.code)]
-
     def labels(self) -> list[Label]:
         """The labels of the chosen parts, in cut-list order."""
         scope = self.label_scope.currentData()
         project = self._project_name()
-        if scope == "piece":
-            return solid_labels(self._solid_rows(scope), project)
         if scope == "cabinet":
             model = self.app._selected_model()
             if model is not None:       # the cabinet with the bound parts placed in it, as on its cut list
@@ -390,8 +375,7 @@ class ProductionController(QObject):
                 rows = spec_rows(self.app._spec(), self.app._label(), self.app.form_unit_id())
             return cabinet_labels(rows, project, self.app.catalog.edge_bands)
         rows = list(self.app.analysis.rows) if self.app.analysis else []
-        labels = cabinet_labels(rows, project, self.app.catalog.edge_bands) + \
-            solid_labels(self._solid_rows("project"), project)
+        labels = cabinet_labels(rows, project, self.app.catalog.edge_bands)
         if scope == "material":
             wanted = self.label_material.currentData()
             labels = [label for label in labels if label.material == wanted]
@@ -440,8 +424,7 @@ class ProductionController(QObject):
     def _fill_materials(self) -> None:
         current = self.label_material.currentData()
         rows = list(self.app.analysis.rows) if self.app.analysis else []
-        names = sorted({row.material for row in rows} | {row.species for row in self._solid_rows("project")},
-                       key=str.casefold)
+        names = sorted({row.material for row in rows}, key=str.casefold)
         self.label_material.blockSignals(True)
         self.label_material.clear()
         for name in names:
@@ -486,8 +469,7 @@ class ProductionController(QObject):
             "needs no TechDraw."))
         row = QHBoxLayout()
         self.page_buttons: dict[str, QPushButton] = {}
-        for kind, text in (("cabinet", tr("Selected cabinet")), ("solid", tr("Selected solid-wood piece")),
-                           ("project", tr("Whole project"))):
+        for kind, text in (("cabinet", tr("Selected cabinet")), ("project", tr("Whole project"))):
             button = QPushButton(text)
             button.clicked.connect(lambda _=False, k=kind: self.create_page(k))
             self.page_buttons[kind] = button
@@ -506,9 +488,6 @@ class ProductionController(QObject):
         app = self.app
         if kind == "cabinet":
             target, code = app.selected, app.unit_id(app.selected)
-        elif kind == "solid":
-            target = getattr(app.solid, "selected", None)
-            code = app.solid.unit_id(target)
         else:
             target, code = None, app.project_code()
         return app._dispatch("techdraw", {**app._context(), "drawing": kind, "target": target,
@@ -545,11 +524,10 @@ class ProductionController(QObject):
         from mobilya.services.project_json import export_data, labour_data, quote_data
         app = self.app
         project = app.project or {}
-        if not project.get("cabinets") and not project.get("solids"):
-            raise FurnitureError(tr("Create or open a project with at least one cabinet or piece first."))
+        if not project.get("cabinets"):
+            raise FurnitureError(tr("Create or open a project with at least one cabinet first."))
         quote = getattr(app, "quote_panel", None)
         data = export_data({**project, "code": app.project_code()}, app.analysis, app.catalog,
-                           project.get("solids", []),
                            labour_data(quote.lines) if quote is not None else None,
                            quote_data(quote.quote) if quote is not None and quote.quote is not None else None)
         return data

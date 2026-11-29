@@ -17,7 +17,6 @@ from mobilya.ui.pdf_files import publish, temporary_pdf
 from mobilya.services.cutlist import EXCEPTION_MARK, GRAIN_TEXT, exception_marks, is_marked, unit_ids
 from mobilya.services.project import ProjectAnalysis, spec_of
 from mobilya.ui.drawings import paint_cabinet, paint_sheet, shape_outlines, sheet_title
-from mobilya.ui.solid_pdf import report_html as solid_report_html
 
 SHARPNESS = 3                   # pixels per drawing unit of the report's pictures (about 450 dpi on the page)
 CSS = """
@@ -102,8 +101,8 @@ def _fronts_text(cabinet: Cabinet) -> str:
     return ", ".join(filter(None, [overlay_name(cabinet.door_overlay), style, handle_name(cabinet.handle_type)]))
 
 
-def build_document(analysis: ProjectAnalysis | None, project: dict[str, Any], show_fronts: bool = True,
-                   solid: tuple | None = None) -> QTextDocument:
+def build_document(analysis: ProjectAnalysis | None, project: dict[str, Any], show_fronts: bool = True
+                   ) -> QTextDocument:
     document = QTextDocument()
     font = QFont("Segoe UI")
     font.setPointSizeF(8.5)
@@ -112,11 +111,9 @@ def build_document(analysis: ProjectAnalysis | None, project: dict[str, Any], sh
     html = [f"<h1>{escape(project.get('label') or tr('Furniture project'))}</h1>",
             f"<p class='muted'>{datetime.now():%d.%m.%Y %H:%M} · "
             f"{escape(project.get('file') or tr('FreeCAD document not saved yet'))}</p>"]
-    # Stage D: solid-wood pieces (sheets, currency, waste) follow the cabinets, or stand alone.
-    solid_html = solid_report_html(solid[0], document, solid[1], solid[2]) if solid else ""
     bound = list(getattr(analysis, "bound", None) or []) if analysis is not None else []
     if analysis is None or not (analysis.models or bound):
-        document.setHtml("".join(html) + solid_html)
+        document.setHtml("".join(html))
         return document
     if analysis.models:
         html.append(f"<h2>{tr('Cabinets')}</h2>")
@@ -237,7 +234,7 @@ def build_document(analysis: ProjectAnalysis | None, project: dict[str, Any], sh
                             + "</span>" if cost.unpriced else "")
                 + "</p><p class='muted'>" + tr("Prices come from your catalog; labour and VAT are not included.")
                 + "</p>")
-    document.setHtml("".join(html) + solid_html)
+    document.setHtml("".join(html))
     return document
 
 
@@ -327,20 +324,20 @@ def _print(document: QTextDocument, writer: QPdfWriter) -> None:
         painter.end()
 
 
-def write_pdf(analysis: ProjectAnalysis | None, project: dict[str, Any], target: Path, show_fronts: bool = True,
-              solid: tuple | None = None) -> str:
+def write_pdf(analysis: ProjectAnalysis | None, project: dict[str, Any], target: Path, show_fronts: bool = True
+              ) -> str:
     if not target.is_absolute() or target.suffix.lower() != ".pdf":
         raise FurnitureError(tr("An absolute .pdf output path is required."))
     if target.exists():
         raise FurnitureError(tr("The PDF file already exists; choose another name."))
-    if not (analysis and (analysis.models or getattr(analysis, "bound", None))) and not solid:
+    if not (analysis and (analysis.models or getattr(analysis, "bound", None))):
         raise FurnitureError(tr("The report needs at least one cabinet in the project."))
     target.parent.mkdir(parents=True, exist_ok=True)
     with temporary_pdf(target) as temporary:
         writer = a4_writer(temporary)
         writer.setTitle(project.get("label") or tr("Furniture project"))
         writer.setCreator("FreeCAD Freeniture")
-        document = build_document(analysis, project, show_fronts, solid)
+        document = build_document(analysis, project, show_fronts)
         try:
             _print(document, writer)
         finally:

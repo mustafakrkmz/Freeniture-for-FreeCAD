@@ -3,10 +3,9 @@
 **[English](#english) · [Türkçe](#türkçe)**
 
 Freeniture is a free, open-source FreeCAD workbench for designing cabinet furniture step by step,
-from a single bookcase to a full kitchen, and solid-wood tables, coffee tables, benches, chairs, arm chairs
-and trestle tables.
+from a single bookcase to a full kitchen, and tables, desks, benches and beds made of boards.
 You fill in a guided form and get a real, parametric FreeCAD model, plus everything the workshop
-needs: cut list or timber stock list, sheet plan, hardware list, costs, a scaled technical drawing,
+needs: cut list, sheet plan, hardware list, costs, a scaled technical drawing,
 drilling plans and CNC files.
 
 | Guided panel | Drawings and lists | FreeCAD model |
@@ -157,80 +156,6 @@ and standard file formats.
 - **Languages**: English and Turkish. Freeniture follows FreeCAD's language and can be switched from
   the toolbar. Adding a language is one JSON file ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
-### Solid-wood furniture
-
-Choose **Solid-wood furniture** at the top of the panel (a project can hold cabinets and solid-wood
-pieces together). The guided form has its own steps: type and name, size, legs, aprons and
-stretchers, top (for chairs: seat and back), joints, wood, position.
-
-- **Types and templates**: dining and work tables, coffee tables, benches and chairs, with 3–4
-  templates each (dining table for 4 and for 6, work table, farmhouse table; coffee table with
-  shelf, square, turned; dining bench, hall bench with shelf, short bench; dining chair with slats,
-  kitchen chair with rails, side chair with tapered legs).
-- **Parts**: every part is a separate FreeCAD solid with a stable role (`leg_fl`, `apron_front`,
-  `top_3`, `back_slat_2`…): square legs, aprons under a top glued up from equal planks no wider
-  than you choose, overhangs, stretchers (at both ends, H-shaped or all round), a slatted lower
-  shelf for coffee tables and benches; chairs have front legs, back legs raked by the back angle
-  above the seat (sawn from a wider board), seat rails, back rails or slats and a seat that runs between
-  the back legs over the back seat rail, notched round them. The seat moves front to back with the
-  seasons: it is screwed in round holes at the back and in slots at the front (an arm chair's seat is held
-  at the front by the legs rising through it, slotted at the back and kept clear of the back legs by half
-  its movement).
-- **Joints**, cut into the 3D model as mortises and tenons (each part stays one valid solid):
-  **mortise and tenon** (tenon a third of the rail, the nearest chisel size; shoulders; a haunch where
-  the rail is flush with the top of the leg; the mortise 2 mm deeper), **dowels** (Ø about half the
-  rail, 32 mm apart, holes in both parts; always at least two, at least 2 Ø apart: a low rail takes a
-  smaller dowel, one under 30 mm takes tenons) or a **bridle** (the leg top slotted, the whole apron
-  height in it). Tenons from two sides of a leg stay 2 mm apart; the tenon length (into the front and
-  back legs) is automatic or chosen up to what fits. A piece whose joints cannot be made is refused.
-  Checks: wood left beside a mortise, tenon length against the leg, tenons that would run into another
-  part, parts or mortises that meet, single tenons wider than 125 mm (make twin tenons).
-- **Legs**: square, **tapered** on the two inside faces below the apron, or **turned** (a revolved
-  profile with square blocks where the rails join). Tapered legs take no stretchers, so the rails
-  never meet a slanted face.
-- **Top fixing**: figure-8 fasteners (recessed into the apron tops) or wooden buttons in a groove
-  along the aprons, both letting the top move; a check compares the seasonal movement (width ×
-  species coefficient × 4 % moisture change) with what the fixing takes up.
-- **Stock list**: net sizes (tenons included), rough sizes with length, width and planing
-  allowances (thickness rounded up to a sawn board), grain always along the length, m³ and board
-  feet, timber to buy with a waste factor, yield, weight from the density and cost per m³ by
-  species. Wooden buttons and chair corner blocks are listed as offcut pieces.
-- **Species catalogue**: oak, beech, ash, walnut, cherry, maple, chestnut and pine with density,
-  movement coefficient and stiffness, in the same catalogue as the sheets; prices per m³ you enter in
-  the **Solid wood → Wood prices** tab are kept on your computer and never overwritten.
-- **Outputs**: the **Solid wood** tab (live front, side and top views and a joint detail, stock
-  list, joints and checks, hardware, wood prices), a drawing PDF (A4 landscape at a true scale with
-  front, side and top views, a joint detail, notes and title block), stock list CSV, the production
-  report (drawings, stock list, timber to buy, joints, checks, hardware) and STEP.
-- **Design checks**: top sag between the legs, shelf slat sag, leg slenderness, tipping when
-  someone leans on the end or side of a top, and for chairs leaning back, sitting on the front edge
-  and on the side. They are worked out from the piece as built: an apron or stretcher changed by a
-  per-part setting and a part of its own wood (its movement, its stiffness) count; the weight includes
-  the buttons and corner blocks, as the stock list does.
-- **Stage D+**:
-  - **One part after the rules** ("parçaya özel ayar"): select a piece, press **Change one part…**, pick
-    the part and change it — one leg longer or shorter for an uneven floor (±30 mm, the top stays level),
-    one apron higher, lower, thicker or thinner, a stretcher moved (stagger the mortises), resized or left
-    out where every leg keeps one, a shelf slat, back slat or middle back rail left out, any part in another
-    wood (stock list, weight, cost, colour follow). Each change is one Undo step, kept in the file and the
-    JSON; impossible ones are refused with the reason, parts the rules take away keep their settings.
-  - **Joints**: **mitred tenons** where two aprons meet in a leg (both run across, their tips cut at 45°
-    with 1 mm between, so they are longer); **through** and **wedged through tenons** on the stretchers
-    (two saw kerfs, two 5° wedges as parts in the stock list, the mortise flared along the leg's grain);
-    **keyed (tusk) tenons** on trestle tables (no glue, the table comes apart). The joint detail draws them.
-  - **Trestle tables** (3 templates): feet on two pads, posts tenoned into the feet and the bearers, the
-    middle stretcher through the posts, the top screwed to the bearers in slots sized for the movement of
-    the top planks' own wood (a wood the built-in table does not know gets the most mobile one's slots; the
-    check says when your catalogue's value needs longer ones).
-  - **Arm chairs** (2 templates): the front legs rise through the notched seat into arm supports, the arms
-    are cut to the rake and tenoned into the back legs.
-  - **Splayed legs** at a compound angle (0–10° at the ends and at the sides; square or tapered legs): the
-    aprons stay upright with their shoulders and mortises cut at the angle; the drawing gives the saw
-    angles for the level top and foot; stability from where the feet stand.
-  - **Cutting plan for the boards**: every part at its rough size on the boards you buy or have, grain
-    along the board, cut in the workshop's order (trim the checked ends, crosscut, rip, cut to length),
-    with the yield and a printable cutting sheet (**Solid wood → Cutting plan PDF**).
-
 ### Production outputs
 
 The main outputs use open, documented formats (CSV, JSON, DXF, G-code, SVG, PDF, STEP and FreeCAD's
@@ -240,7 +165,7 @@ been tried on the machine" until it has been checked on a real machine.
 
 - **Part IDs**: every produced piece gets a short ID such as `M1-D3-07`: the project code (typed
   in the **Production** tab and stored in the project file; `M1` until you change it), the cabinet
-  (`D3`) or solid-wood piece (`S1`) number, and the part number from a fixed table (`01` left side,
+  (`D3`) or bound part (`B1`) number, and the part number from a fixed table (`01` left side,
   `05` back, `1nn` shelf nn, `1bnn` shelf nn of bay b, `5nn` door nn, `6nn` drawer front…, see `mobilya/domain/production.py`).
   IDs never change when other cabinets are added, deleted or renamed. A new cabinet or piece takes
   its number from a counter kept in the project file that never goes down, so a deleted cabinet's
@@ -258,7 +183,7 @@ been tried on the machine" until it has been checked on a real machine.
   labels 100 × 50 and 80 × 40 mm. Each label shows the ID, part name, cabinet and project, finished
   size, material and thickness, a banding diagram, the grain arrow, the hole count, a Code 128
   barcode of the ID and a QR code of `ID;project`, and optionally your company name and logo.
-  Choose all parts, the cabinet or piece in the form, or one material; start at any label of a
+  Choose all parts, the cabinet in the form, or one material; start at any label of a
   partly used sheet. **Label fields…** chooses which lines a label shows, their order (▲ ▼) and text
   size, and the barcode, QR code, banding drawing and company; three ready designs (standard, large ID
   and size, plain) and a live preview; your design is kept. **Place the fields freely** turns the
@@ -340,7 +265,7 @@ been tried on the machine" until it has been checked on a real machine.
   hole, groove and cut-out, the top untouched beside the holes, the removed volume, every sheet part
   cut free); it writes `.camotics` projects to open in the CAMotics window and pictures of the result.
 - **Labour and quote** (Cost tab): workshop time from the cut list, banding, holes, grooves,
-  worktop cut-outs and joints, assembly, hardware fitting and solid-wood joints; your hourly rate
+  worktop cut-outs and joints, assembly and hardware fitting; your hourly rate
   and setup time per operation (saved with your prices); overhead, margin and VAT; a **quote PDF**
   with your company block (name, address, phone, tax number) and your payment and delivery terms
   (**Your company and terms ▸**, kept between quotes), customer, date, validity, items described as a customer
@@ -352,15 +277,15 @@ been tried on the machine" until it has been checked on a real machine.
   customer and notes. **Time sheet CSV** writes Freeniture's estimate per operation with an empty
   column for the minutes you measure; **Measured times…** reads filled sheets and suggests a factor
   per operation with the error before and after; only the factors you tick are used. With *per
-  cabinet* the sheet has one row per cabinet (worktops, solid-wood piece) and operation with its type
+  cabinet* the sheet has one row per cabinet (worktops) and operation with its type
   (base, wall, tall, drawer, corner, open, appliance unit…) and material; from several filled sheets
   Freeniture also suggests factors per cabinet type and per material on top of the operation's factor
   (each from at least 3 records), with the row-by-row error now and with the ticked factors.
-- **FreeCAD drawing pages** (Production tab): native TechDraw pages for the selected cabinet, the
-  selected solid-wood piece or the whole project: front, top and side views at a standard scale, the
+- **FreeCAD drawing pages** (Production tab): native TechDraw pages for the selected cabinet or the
+  whole project: front, top and side views at a standard scale, the
   overall dimensions, an isometric view on the right and a filled title block. Edit them in TechDraw
   and export them with FreeCAD's own PDF, SVG or DXF export.
-- **3D view on the drawing PDFs**: every cabinet and solid-wood drawing sheet has a shaded
+- **3D view on the drawing PDFs**: every cabinet drawing sheet has a shaded
   isometric picture on its right ("Perspektif görünüm", not to scale) drawn from the parts, with
   closed fronts, and for cabinets with fronts a small one without them (option on the drawing tab);
   turned and tapered legs are drawn as they are. The views keep the largest scale that leaves room
@@ -628,10 +553,10 @@ The lesson **Your own template** (Lessons…) goes through it in five steps. Com
 
 ### Learning Freeniture: lessons, picture tips, keyboard, languages
 
-- **Lessons** (**🎓 Lessons** under the yellow help box, **Lessons…** on the toolbar and in the menu): eight short
+- **Lessons** (**🎓 Lessons** under the yellow help box, **Lessons…** on the toolbar and in the menu): seven short
   lessons of 5–7 steps inside FreeCAD — your first cabinet; doors, drawers and one part changed by clicking it; a
-  kitchen with a sink, a dishwasher, a hob and its hood; drilling plan, labels, sheet plan and CNC programs; a
-  solid-wood table with its joints and stock list; supplier hinges and inches; a bound shelf clicked into a niche
+  kitchen with a sink, a dishwasher, a hob and its hood; drilling plan, labels, sheet plan and CNC programs;
+  supplier hinges and inches; a bound shelf clicked into a niche
   that follows the cabinet (stage BP2); your own template (stage BP5). A green box at the top of the panel
   says what to do with a small drawing, an orange frame shows the control, and **Next** lights up only when the
   step is really done: the lesson reads its own project through the command layer's read commands (a cabinet
@@ -722,7 +647,7 @@ part of it yet.
 Version 0.5 with stage B (front fit, framed doors, hinge angles, handle types, legs), stage C
 (partitions, corner units, open modules, grooved backs, fillers, worktops) with its follow-ups
 (drawers in chosen bays, sink and hob cut-outs, long worktops split at joints, L shelf cleats, runs
-from a left-hand corner), stage D (solid-wood tables, coffee tables, benches and chairs) and stage E
+from a left-hand corner) and stage E
 (production outputs: part IDs, CSV formats, banding list, labels with barcodes and QR codes, CNC DXF,
 G-code and SVG with machine profiles, labour and quote, TechDraw pages, open JSON project data) and
 its follow-ups E+ (production numbers that are never reused, sheet and edge-hole programs, tool
@@ -732,7 +657,7 @@ programs, second-side programs after turning a part over, free router nesting wi
 cut-outs, the ISO FANUC-style dialect, freely placed label fields, labour factors per cabinet type and
 material) and stage M (experimental woodWOP MPR files for Homag machines, checked against the 3D drilling
 plan by an independent reader, and an independent G-code check with CAMotics).
-Cabinet and solid-wood furniture are tested in a real FreeCAD (see [docs/](docs)). Stage K adds
+Cabinet furniture is tested in a real FreeCAD (see [docs/](docs)). Stage K adds
 kitchen room planning: walls with windows, doors and columns, runs against the walls, appliance slots
 and appliance cabinets, kitchen checks and the room drawing; its follow-ups K+ add islands and
 peninsulas, mitred worktops on walls at any angle, decor end panels, corner wall cabinets in the room,
@@ -904,80 +829,6 @@ uzman kullanıcı yine her ölçüye, gerçek FreeCAD modeline ve standart dosya
   ya da cihaz dolabında cihazlar, düzeltmesini söyleyen mutfak kontrolleri (bkz. *Mutfak: oda ve cihazlar*).
 - **Diller**: Türkçe ve İngilizce. Freeniture FreeCAD'in dilini izler; araç çubuğundan değiştirilebilir.
 
-### Masif ahşap mobilya
-
-Panelin üstünde **Masif ahşap mobilya**'yı seçin (bir projede dolaplar ve masif mobilyalar birlikte
-olabilir). Rehberli formun kendi adımları vardır: tür ve ad, ölçüler, ayaklar, kuşaklar ve alt
-kayıtlar, tabla (sandalyede oturak ve sırt), birleştirmeler, ahşap, konum.
-
-- **Türler ve şablonlar**: yemek ve çalışma masası, sehpa, bank ve sandalye; her biri için 3–4 şablon
-  (4 ve 6 kişilik yemek masası, çalışma masası, köy masası; raflı, kare ve torna ayaklı orta sehpa;
-  yemek bankı, raflı antre bankı, kısa bank; çıtalı yemek sandalyesi, kayıtlı mutfak sandalyesi, konik
-  ayaklı sandalye).
-- **Parçalar**: her parça sabit rolü olan ayrı bir FreeCAD katısıdır (`leg_fl`, `apron_front`, `top_3`,
-  `back_slat_2`…): kare ayaklar, seçtiğiniz genişliği aşmayan eşit tahtalardan tutkallanmış tablanın
-  altında kuşaklar, taşmalar, alt kayıtlar (iki uçta, H şeklinde veya dört yanda), sehpa ve banklarda
-  çıtalı alt raf; sandalyede ön ayaklar, oturağın üstünde sırt açısı kadar geriye yatan (geniş
-  tahtadan kesilen) sırt dikmeleri, oturak kayıtları, sırt kayıtları veya çıtaları ve sırt dikmelerinin
-  arasından arka oturak kaydının üstüne kadar uzanan, dikmelerin çevresinden oyulmuş oturak. Oturak
-  mevsimle önden arkaya çalışır: arkada yuvarlak, önde oval deliklerden vidalanır (kolçaklı sandalyede
-  oturağı içinden yükselen ön ayaklar önde tutar; arkada oval delik, sırt dikmelerinde çalışmasının yarısı
-  kadar boşluk).
-- **Birleştirmeler** 3B modele zıvana deliği ve zıvana olarak oyulur (her parça tek, geçerli bir katı
-  kalır): **zıvana** (kayıt kalınlığının üçte biri, en yakın keski ölçüsü; omuzlar; kayıt ayağın
-  tepesiyle aynı hizadaysa topuk; zıvana deliği 2 mm daha derin), **kavela** (çapı kaydın yarısı
-  kadar, 32 mm arayla, iki parçada delik; her zaman en az iki, aralarında en az 2 Ø: alçak kayda daha
-  ince kavela, 30 mm'nin altındaki kayda zıvana) veya **çatal zıvana** (ayağın tepesi yarılır, kuşağın
-  tüm yüksekliği girer). Bir ayağa iki yandan giren zıvanalar arasında 2 mm kalır; zıvana boyu (ön ve
-  arka ayaklara) otomatik ya da sığan en büyük değere kadar seçilir. Birleştirmeleri yapılamayan parça
-  reddedilir. Kontroller: zıvana deliği yanında kalan et, ayağa göre zıvana boyu, başka parçaya giren
-  zıvana, iç içe geçen parça veya delikler, 125 mm'den geniş tek zıvana (çift zıvana yapın).
-- **Ayaklar**: kare, kuşağın altında iki iç yüzü **konik**, ya da **torna** (kayıtların birleştiği
-  yerler kare kalır). Konik ayaklarda alt kayıt olmaz; kayıt hiçbir zaman eğik yüze gelmez.
-- **Tabla bağlantısı**: kuşak üstüne gömülen 8 tipi bağlantı sacları ya da kuşaktaki kanala oturan ahşap
-  takozlar; ikisi de tablanın çalışmasına izin verir. Mevsimlik çalışma (en × tür katsayısı × %4
-  rutubet farkı) bağlantının karşıladığı miktarla karşılaştırılır.
-- **Kereste listesi**: net ölçüler (zıvanalar dahil), boy, en ve rende paylı kaba ölçüler (kalınlık
-  bir üst biçilmiş kereste kalınlığına yuvarlanır), lif her zaman boyuna, m³ ve board feet, fire payıyla
-  alınacak kereste, verim, yoğunluktan ağırlık ve türe göre m³ fiyatından maliyet. Ahşap takozlar ve
-  sandalye köşe takozları artıktan kesilen parçalar olarak listelenir.
-- **Ağaç türü kataloğu**: meşe, kayın, dişbudak, ceviz, kiraz, akçaağaç, kestane ve çam; yoğunluk,
-  çalışma katsayısı ve elastisite modülüyle, levhalarla aynı katalogda. **Masif ahşap → Kereste
-  fiyatları** sekmesinde girdiğiniz m³ fiyatları bu bilgisayarda saklanır, üzerine yazılmaz.
-- **Çıktılar**: **Masif ahşap** sekmesi (canlı ön, yan, üst görünüş ve birleştirme detayı, kereste
-  listesi, birleştirmeler ve kontroller, aksesuar, kereste fiyatları), gerçek ölçekli A4 yatay teknik
-  çizim PDF (ön, yan, üst görünüş, birleştirme detayı, notlar, antet), kereste listesi CSV, üretim
-  raporu (çizimler, kereste listesi, alınacak kereste, birleştirmeler, kontroller, aksesuar) ve STEP.
-- **Tasarım kontrolleri**: ayaklar arasında tabla sehimi, raf çıtası sehimi, ayak narinliği, tablanın
-  ucuna veya yanına yaslanınca devrilme; sandalyede geriye yaslanma, ön kenara ve yana oturma. Freeniture
-  yapıldığı gibi hesaplanır: parçaya özel ayarla değişen kuşak ya da alt kayıt ve kendi ağacından bir parça
-  (çalışması, rijitliği) hesaba girer; ağırlık, kereste listesindeki gibi takozları da içerir.
-- **D+ aşaması**:
-  - **Kurallardan sonra tek parça** (parçaya özel ayar): mobilyayı seçin, **Tek bir parçayı değiştir…**'e
-    basın, parçayı seçip değiştirin — düz olmayan zemin için bir ayak daha uzun ya da kısa (±30 mm, tabla
-    düz kalır), bir kuşak daha yüksek, alçak, kalın ya da ince, bir alt kayıt kaydırılmış (zıvana deliklerini
-    şaşırtmak için), boyutu değiştirilmiş ya da her ayakta bir alt kayıt kalacak şekilde çıkarılmış, bir raf
-    çıtası, sırt çıtası ya da ara sırt kaydı çıkarılmış, herhangi bir parça başka ağaçtan (kereste listesi,
-    ağırlık, maliyet, renk izler). Her değişiklik tek Geri al adımıdır, dosyada ve JSON'da saklanır;
-    yapılamayanlar gerekçesiyle reddedilir, kuralların kaldırdığı parçaların ayarları korunur.
-  - **Birleştirmeler**: iki kuşağın bir ayakta buluştuğu yerde **uçları gönyeli zıvanalar** (ikisi de karşıya
-    geçer, uçları 1 mm aralıkla 45° kesilir, daha uzun olurlar); alt kayıtlarda **geçme** ve **kamalı geçme
-    zıvanalar** (iki testere yarığı, kereste listesinde parça olarak iki 5° kama, zıvana deliği ayağın lifi
-    boyunca genişletilir); sehpa ayaklı masalarda **kilit kamalı zıvanalar** (tutkal yok, masa sökülür).
-    Birleştirme detayı bunları çizer.
-  - **Sehpa ayaklı masalar** (3 şablon): iki basma yüzeyli tabanlar, tabanlara ve taşıyıcı kayıtlara
-    zıvanalı dikmeler, dikmelerden geçen orta alt kayıt, tabla taşıyıcılara tabla tahtalarının kendi
-    ağacının çalışmasına göre boyutlanmış oval deliklerden vidalı (yerleşik tablonun bilmediği ağaca en çok
-    çalışanınki; kataloğunuzdaki değer daha uzun delik istiyorsa kontrol söyler).
-  - **Kolçaklı sandalyeler** (2 şablon): ön ayaklar oturağın oyuğundan kolçak dikmesi olarak yükselir,
-    kolçaklar sırt eğimine göre kesilip sırt dikmelerine zıvanalanır.
-  - **Dışa açık ayaklar**, bileşik açıyla (uçlarda ve yanlarda 0–10°; kare ya da konik ayak): kuşaklar dik
-    kalır, omuzları ve zıvana delikleri açıyla kesilir; çizim üst ve taban kesimleri için testere açılarını
-    verir; devrilme kontrolü tabanların durduğu yerden yapılır.
-  - **Kalas kesim planı**: her parça kaba ölçüsüyle aldığınız ya da elinizdeki kalaslara, lif kalas boyunca,
-    atölye sırasıyla (çatlak uçları kes, enine kes, boyuna yar, boya kes) yerleşir; verim ve basılabilir
-    kesim föyü (**Masif ahşap → Kesim planı PDF**).
-
 ### Üretim çıktıları
 
 Ana çıktılar açık ve belgelenmiş biçimler kullanır (CSV, JSON, DXF, G-kodu, SVG, PDF, STEP ve
@@ -987,7 +838,7 @@ FreeCAD'in kendi TechDraw sayfaları). M aşamasından beri bir makine üreticis
 
 - **Parça kimlikleri**: üretilen her parça `M1-D3-07` gibi kısa bir kimlik alır: proje kodu
   (**Üretim** sekmesinde yazılır ve proje dosyasında saklanır; değiştirene kadar `M1`), dolap (`D3`)
-  ya da masif parça (`S1`) numarası ve sabit bir tablodan parça numarası (`01` sol yan, `05` arkalık,
+  ya da bağlı parça (`B1`) numarası ve sabit bir tablodan parça numarası (`01` sol yan, `05` arkalık,
   `1nn` nn. raf, `1bnn` b. bölmenin nn. rafı, `5nn` nn. kapak, `6nn` çekmece klapası…, bkz. `mobilya/domain/production.py`).
   Başka dolaplar eklense, silinse ya da adı değişse de kimlik değişmez. Yeni dolap ya da parça
   numarasını proje dosyasında tutulan ve hiç geri gitmeyen bir sayaçtan alır; silinen bir dolabın
@@ -1005,7 +856,7 @@ FreeCAD'in kendi TechDraw sayfaları). M aşamasından beri bir makine üreticis
   veya 100 × 50 ve 80 × 40 mm rulo etiketler, PDF olarak. Her etikette kimlik, parça adı, dolap ve
   proje, bitmiş ölçü, malzeme ve kalınlık, bantlama şeması, desen yönü oku, delik sayısı, kimliğin
   Code 128 barkodu, `kimlik;proje` QR kodu ve isteğe bağlı firma adı ve logosu vardır. Tüm parçalar,
-  formdaki dolap ya da masif parça veya tek malzeme seçilebilir; kısmen kullanılmış sayfada
+  formdaki dolap ya da tek malzeme seçilebilir; kısmen kullanılmış sayfada
   istenen etiketten başlanır. **Etiket alanları…** etikette hangi satırların, hangi sırada (▲ ▼) ve
   hangi boyda yazacağını, barkod, QR kod, bant çizimi ve firmanın olup olmayacağını seçer; üç hazır
   düzen (standart, büyük kimlik ve ölçü, sade) ve canlı önizleme vardır; düzeniniz saklanır.
@@ -1086,7 +937,7 @@ FreeCAD'in kendi TechDraw sayfaları). M aşamasından beri bir makine üreticis
   ve kesimde derinlik, deliklerin yanında üst yüzün sağlamlığı, kaldırılan hacim, levhadaki her parçanın
   serbest kalması); CAMotics penceresinde açılacak `.camotics` projeleri ve sonucun resimlerini yazar.
 - **İşçilik ve teklif** (Maliyet sekmesi): ebatlama, bantlama, delik, kanal, tezgâh kesim ve
-  birleşimleri, montaj, aksesuar montajı ve masif birleştirmelerden atölye süresi; işlem başına saat
+  birleşimleri, montaj ve aksesuar montajından atölye süresi; işlem başına saat
   ücreti ve hazırlık süresi (fiyatlarınızla saklanır); genel gider, kâr ve KDV; müşteri, tarih,
   geçerlilik, firmanızın bilgileri (ad, adres, telefon, vergi numarası) ve ödeme/teslim koşullarınız (**Firma ve
   koşullar ▸**, teklifler arasında saklanır), müşterinin okuyacağı kalem açıklamaları (ölçü, gövde levhası,
@@ -1097,15 +948,15 @@ FreeCAD'in kendi TechDraw sayfaları). M aşamasından beri bir makine üreticis
   notlarını kullanın. **Zaman çizelgesi CSV** işlem başına Freeniture tahminini ve ölçtüğünüz dakikalar
   için boş bir sütunu yazar; **Ölçülen süreler…** doldurulmuş çizelgeleri okuyup işlem başına bir
   çarpan önerir, önceki ve sonraki sapmayı gösterir; yalnız işaretlediğiniz çarpanlar kullanılır.
-  *Dolap başına* seçilince çizelgede her dolap (tezgâhlar, masif parça) ve işlem için türü (alt, üst,
+  *Dolap başına* seçilince çizelgede her dolap (tezgâhlar) ve işlem için türü (alt, üst,
   boy, çekmeceli, köşe, açık, cihaz dolabı…) ve malzemesiyle bir satır vardır; birkaç doldurulmuş
   çizelgeden Freeniture işlem çarpanının üstüne dolap türü ve malzeme başına da çarpan önerir (her biri en
   az 3 kayıttan), satır satır sapmayı şimdi ve işaretli çarpanlarla gösterir.
-- **FreeCAD çizim sayfaları** (Üretim sekmesi): seçili dolap, seçili masif parça ya da tüm proje
+- **FreeCAD çizim sayfaları** (Üretim sekmesi): seçili dolap ya da tüm proje
   için doğal TechDraw sayfaları: standart ölçekte ön, üst ve yan görünüş, genel ölçüler, sağda
   izometrik görünüş ve doldurulmuş antet. TechDraw'da düzenleyip FreeCAD'in kendi PDF, SVG ya da DXF
   dışa aktarımıyla kaydedin.
-- **Çizim PDF'lerinde 3B görünüş**: her dolap ve masif çizim sayfasının sağında parçalardan çizilmiş,
+- **Çizim PDF'lerinde 3B görünüş**: her dolap çizim sayfasının sağında parçalardan çizilmiş,
   gölgeli bir izometrik resim vardır ("Perspektif görünüm", ölçeksiz), kapaklar kapalı; kapaklı
   dolaplarda kapaksız küçük bir resim de (teknik çizim sekmesinde seçenek). Torna ve konik ayaklar
   olduğu gibi çizilir. Görünüşler ona yer bırakan en büyük ölçeği alır; notlar kutusuna sığacak kadar
@@ -1364,9 +1215,9 @@ dersi adım adım gösterir.
 ### Freeniture'ı öğrenmek: dersler, resimli ipuçları, klavye, diller
 
 - **Dersler** (sarı yardım kutusunun altında **🎓 Dersler**, araç çubuğunda ve menüde **Dersler…**): FreeCAD'in
-  içinde 5–7 adımlık sekiz kısa ders — ilk dolabınız; kapaklar, çekmeceler ve tıklanarak değiştirilen tek bir
+  içinde 5–7 adımlık yedi kısa ders — ilk dolabınız; kapaklar, çekmeceler ve tıklanarak değiştirilen tek bir
   parça; eviyeli, bulaşık makineli, ocaklı ve davlumbazlı bir mutfak; delik planı, etiketler, levha planı ve CNC
-  programları; birleştirmeleri ve kereste listesiyle masif bir masa; üretici menteşeleri ve inç; bir nişe
+  programları; üretici menteşeleri ve inç; bir nişe
   tıklanarak konan ve dolabı izleyen bağlı bir raf (BP2 aşaması); kendi şablonunuz (BP5 aşaması). Panelin üstündeki
   yeşil kutu ne yapılacağını küçük bir çizimle söyler, turuncu çerçeve düğmeyi gösterir; **İleri** yalnızca adım
   gerçekten yapılınca yanar: ders kendi projesini komut katmanının okuma komutlarıyla okur (500 mm genişliğinde bir
@@ -1455,7 +1306,7 @@ onun parçası değildir.
 Sürüm 0.5 + B aşaması (kapak bindirmesi, çerçeveli kapak, menteşe açıları, kulp tipleri, ayaklar)
 + C aşaması (ara dikmeler, köşe dolapları, açık modüller, kanallı arkalık, dolgular, tezgâh) ve
 eklemeleri (seçili bölmelerde çekmece, eviye/ocak kesiği, uzun tezgâhın bölünmesi, L raf çıtası, sol
-köşeden başlayan dolap sırası) + D aşaması (masif ahşap masa, sehpa, bank ve sandalye) + E aşaması (üretim
+köşeden başlayan dolap sırası) + E aşaması (üretim
 çıktıları: parça kimlikleri, CSV biçimleri, bantlama listesi, barkodlu ve QR kodlu etiketler, makine
 profilli CNC DXF, G-kodu ve SVG, işçilik ve teklif, TechDraw sayfaları, açık JSON proje verisi) + E+
 eklemeleri (asla yeniden kullanılmayan üretim numaraları, levha ve kenar deliği programları, süre
@@ -1465,8 +1316,7 @@ işçilik ayarı, çizimlerde 3B görünüş) + E++ eklemeleri (yatay delme üni
 tarzı G-kodu, serbest yerleştirilen etiket alanları, dolap türü ve malzeme başına işçilik çarpanları)
 + M aşaması (Homag makineleri için deneysel woodWOP MPR dosyaları, bağımsız bir okuyucuyla 3B delik
 planına karşı denetlenmiş, ve CAMotics ile bağımsız G-kodu denetimi):
-dolap ve
-masif mobilya gerçek FreeCAD'de test edildi. K aşaması mutfak planlamasını ekler: pencere, kapı ve
+dolap mobilya gerçek FreeCAD'de test edildi. K aşaması mutfak planlamasını ekler: pencere, kapı ve
 kolonlu duvarlar, duvara dayalı dolap sıraları, cihaz boşlukları ve cihaz dolapları, mutfak kontrolleri ve oda
 çizimi; K+ eklemeleri ada ve yarımada, her açıdaki duvarda gönyeli tezgâh, dekor yan paneller, odada köşe üst
 dolapları, teknik föyden davlumbaz, tesisat noktalarına göre cihaz kontrolleri ve odanın TechDraw sayfasını

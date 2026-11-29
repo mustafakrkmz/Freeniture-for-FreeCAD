@@ -107,7 +107,7 @@ class HostedBoardPage(QWidget):
         """The bound part page for this board, as a click on it there opens it (every copy selected in 3D)."""
         name = self.name
         self.app.close_part_page()              # back on the cabinet later: its form, not this page
-        choice = self.app.solid.type_choice
+        choice = self.app.types.type_choice
         choice.setCurrentIndex(choice.findData("bound"))
         self.app.bound.clicks._open_part(name, [])
 
