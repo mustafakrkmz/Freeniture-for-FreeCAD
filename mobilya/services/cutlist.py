@@ -8,6 +8,7 @@ from typing import Any, Iterable
 from mobilya import units
 from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.drilling import model_plan
+from mobilya.domain.material_names import supplier
 from mobilya.domain.panel import Panel
 from mobilya.domain.production import join_ids, part_code, production_id, worktop_id
 from mobilya.errors import FurnitureError
@@ -15,10 +16,10 @@ from mobilya.i18n import tr
 
 # The first six columns are the v0.2 contract; new columns are appended (stage E1: the part ID; October 2026: the
 # edge band's code, and for a board cut to a shape its kind, its corners and its edges' lengths; November 2026: its
-# edge profiles).
+# edge profiles; December 2026: the supplier's names of a decor colour's board, for the sheet order).
 FIELDS = ("part_name", "quantity", "length", "width", "thickness", "material",
           "cabinet", "band_length", "band_width", "grain", "cut_length", "cut_width", "holes", "part_id",
-          "band_code", "shape", "outline", "edge_lengths", "profiles")
+          "band_code", "shape", "outline", "edge_lengths", "profiles", "supplier")
 def GRAIN_TEXT() -> dict[str, str]:  # noqa: N802 - kept as the established name
     """Grain direction words in the active language."""
     return {"length": tr("along length"), "width": tr("along width"), "": ""}
@@ -360,6 +361,7 @@ def _generic_rows(rows: list[CutlistRow], bands: Iterable[Any] = ()) -> list[dic
         data["thickness"] = _number(data["thickness"])
         data["grain"] = GRAIN_TEXT()[row.grain]
         data["cut_length"], data["cut_width"] = _size(row.cut_length), _size(row.cut_width)
+        data["supplier"] = supplier(row.material)
         if units.imperial():
             data["length_unit"] = "in"          # stage F: the board thickness stays mm
         data_rows.append(data)
@@ -388,10 +390,12 @@ def excel_headers() -> tuple[str, ...]:
         return (tr("Part ID"), tr("Part"), tr("Cabinet"), tr("Qty"), tr("cut|Length") + inch, tr("cut|Width") + inch,
                 tr("Thickness") + " (mm)", tr("Material"), tr("Cut length") + inch, tr("Cut width") + inch,
                 tr("Grain"), tr("Edge bands"), tr("Band thickness") + " (mm)", tr("Holes"), tr("Edge band code"),
-                tr("Shape corners") + inch, tr("Edge lengths") + inch, tr("Edge profiles"))
+                tr("Shape corners") + inch, tr("Edge lengths") + inch, tr("Edge profiles"),
+                tr("Supplier's name"))
     return (tr("Part ID"), tr("Part"), tr("Cabinet"), tr("Qty"), tr("cut|Length"), tr("cut|Width"), tr("Thickness"),
             tr("Material"), tr("Cut length"), tr("Cut width"), tr("Grain"), tr("Edge bands"), tr("Band thickness"),
-            tr("Holes"), tr("Edge band code"), tr("Shape corners"), tr("Edge lengths"), tr("Edge profiles"))
+            tr("Holes"), tr("Edge band code"), tr("Shape corners"), tr("Edge lengths"), tr("Edge profiles"),
+            tr("Supplier's name"))
 
 
 def _excel_rows(rows: list[CutlistRow], decimal: str, bands: Iterable[Any] = ()) -> list[dict[str, Any]]:
@@ -409,7 +413,7 @@ def _excel_rows(rows: list[CutlistRow], decimal: str, bands: Iterable[Any] = ())
                   GRAIN_TEXT()[row.grain],
                   edges_text(row), _localized(row.band_thickness, decimal) if row.band_thickness else "", row.holes,
                   band_code(row, bands), outline_text(row, local) or (row.shape if row.shape_key else ""),
-                  edge_lengths_text(row, local), row.profiles)
+                  edge_lengths_text(row, local), row.profiles, supplier(row.material))
         data_rows.append(dict(zip(headers, values)))
     return data_rows
 
@@ -452,6 +456,8 @@ COLUMNS = (
     Column("outline", "Shape corners", "size", "For a board cut to a shape: its corners, length/width each"),
     Column("edge_lengths", "Edge lengths", "size", "For a board cut to a shape: the true length of every edge"),
     Column("profiles", "Edge profiles"),
+    Column("supplier", "Supplier's name", tip="For a decor colour: the makers' decors it is (maker, line and code), "
+                                              "for the sheet order"),
 )
 COLUMN_KEYS = tuple(column.key for column in COLUMNS)
 DEFAULT_COLUMNS = ("part_id", "part_name", "cabinet", "quantity", "cut_length", "cut_width", "thickness", "material",
@@ -517,6 +523,7 @@ def _custom_rows(rows: list[CutlistRow], keys: tuple[str, ...], decimal: str, ca
             "area": _localized(round(row.area_m2, 3), decimal), "holes": row.holes or "",
             "outline": outline_text(row, size) or (row.shape if row.shape_key else ""),
             "edge_lengths": edge_lengths_text(row, size), "profiles": row.profiles,
+            "supplier": supplier(row.material),
         }
         data_rows.append(dict(zip(headers, (values[key] for key in keys))))
     return data_rows

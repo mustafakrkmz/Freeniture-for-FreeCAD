@@ -144,3 +144,24 @@ def test_the_photo_of_an_old_name_is_fetched_once(tmp_path, monkeypatch):
     thread = decors.prefetch([OLD, OTHER, "MDF Lam Antrasit"], tmp_path)
     thread.join(5)
     assert fetched == [decors.find("MDF Lam Antrasit").key]
+
+
+def test_the_supplier_names_of_a_colour_for_the_sheet_order(tmp_path):
+    """The screens say the colour only; where sheets are ordered the makers' decors it is are written beside it."""
+    from mobilya.services.cutlist import CutlistRow, column_title, export_csv
+    assert material_names.supplier("MDF Lam Antrasit") == f"{OTHER} / {OLD}"
+    assert material_names.supplier(OLD) == material_names.supplier("mdf lam antrasit")      # an old project, too
+    assert GLOSS in material_names.supplier("Parlak Panel Antrasit")
+    assert not [d for d in decors.decors() if not material_names.supplier(d.material)]   # every decor colour has one
+    for name in ("MDF", "Benim Desenim", "", None):
+        assert material_names.supplier(name) == ""
+    rows = [CutlistRow("Yan", 2, 720, 560, 18, "MDF Lam Antrasit"), CutlistRow("Arka", 1, 700, 580, 8, "MDF")]
+    lines = Path(export_csv(rows, tmp_path / "a.csv")).read_text(encoding="utf-8-sig").splitlines()
+    assert lines[0].split(";")[-1] == "supplier"
+    assert lines[1].endswith(f"{OTHER} / {OLD}") and lines[2].endswith(";")
+    for profile, columns in (("excel", None), ("custom", ("part_name", "material", "supplier"))):
+        text = Path(export_csv(rows, tmp_path / f"{profile}.csv", profile, "tr", columns=columns)).read_text(
+            encoding="utf-8-sig")
+        assert column_title("supplier") in text.splitlines()[0] and OLD in text, profile
+    optimizer = Path(export_csv(rows, tmp_path / "o.csv", "optimizer")).read_text(encoding="utf-8")
+    assert OLD not in optimizer                              # the optimiser's columns stay as they are

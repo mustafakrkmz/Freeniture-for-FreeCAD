@@ -80,6 +80,13 @@ def _table(headers: list[str], rows: list[list[str]], numeric: set[int] = frozen
     return f"<table width='100%'><thead>{title}<tr>{head}</tr></thead>{body}</table>"
 
 
+def _supplier(material: str) -> str:
+    """A decor colour's makers' decors (the supplier's names) on a line of its own; "" for any other board."""
+    from mobilya.domain.material_names import supplier
+    names = supplier(material)
+    return "<br><span class='muted'>" + escape(tr("Supplier's name: {names}", names=names)) + "</span>" if names else ""
+
+
 def _base_text(cabinet: Cabinet) -> str:
     if not cabinet.plinth_height:
         return "–"
@@ -208,9 +215,9 @@ def build_document(analysis: ProjectAnalysis | None, project: dict[str, Any], sh
     from mobilya.services.nesting import offcuts, summaries
     from mobilya.ui.drawings import sheet_summary_text
     found = sorted(summaries(analysis.nesting).items())
-    if found:
-        html.append("<ul>" + "".join(f"<li>{escape(sheet_summary_text(m, t, s))}</li>" for (m, t), s in found)
-                    + "</ul>")
+    if found:                   # December 2026: a decor colour's supplier names under it, for the sheet order
+        html.append("<ul>" + "".join(f"<li>{escape(sheet_summary_text(m, t, s))}{_supplier(m)}</li>"
+                                     for (m, t), s in found) + "</ul>")
     for index, layout in enumerate(layouts, 1):
         image, painter = _image(1000, int(1000 * layout.sheet_width / layout.sheet_length) + 30)
         paint_sheet(painter, QRectF(4, 4, 992, image.height() / SHARPNESS - 8), layout,

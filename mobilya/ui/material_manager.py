@@ -311,6 +311,10 @@ class MaterialManager(QDialog):
             from mobilya.ui.stock_dialog import stock_note
             text, held = stock_note(self.stock, line.material, [line.thickness])
             colour, tip = (GOOD if held else "#697b8f"), ""
+        from mobilya.domain.material_names import supplier
+        names = supplier(line.material)      # December 2026: what to ask the supplier for (a decor colour's makers)
+        if names:
+            tip = (tip + "\n" if tip else "") + tr("Supplier's name: {names}", names=names)
         if not sheet.known:
             size = units.sizes((sheet.length, sheet.width), " × ")
             text += " · " + tr("size not entered")

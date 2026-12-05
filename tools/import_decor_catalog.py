@@ -7,7 +7,8 @@ or decor codes. A colour several makers have is one entry with one colour (#rrgg
 nearest the middle of theirs, a shade far off the others left out); it comes in board types (MDF Lam, Suntalam,
 Parlak Panel, Mat Panel, Akrilik Panel) and each type is a material ("MDF Lam Antrasit"). The makers' old material
 names ("Kastamonu MDF Lam D143 Antrasit") are kept as the names it was known by (``was``), so a project, a stock
-piece or a price of an older version still finds its board. No photo is copied: the program fetches a photo from
+piece or a price of an older version still finds its board; the makers' decors a board type is (``makers``) are
+the supplier's names a sheet order shows. No photo is copied: the program fetches a photo from
 the maker's site the first time the colour is used (``mobilya.services.decors``).
 
     python tools/import_decor_catalog.py <catalog folder> [--out mobilya/data/decors.json]
@@ -175,6 +176,8 @@ def colour_list(decors: list[dict], made: str = "") -> dict:
                      "url": nearest.get("url", "")}
             if board["was"]:
                 entry["was"] = sorted(set(board["was"]), key=str.casefold)
+            # the makers' decors the board is: the supplier's names, for the sheet order (cut list, saw plan)
+            entry["makers"] = sorted({old_name(d) for d in board["decors"]}, key=str.casefold)
             entries.append(entry)
         grain = sum(1 for d in found if d["grain"]) * 2 > len(found)
         colours.append({"name": name, "hex": shade, "rgb": list(_rgb(shade)), "grain": grain, "boards": entries})
