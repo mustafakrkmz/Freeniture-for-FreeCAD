@@ -288,9 +288,9 @@ def _quarter(t: int, a: int, centre: tuple, corner: tuple, outer: float, inner: 
 def _bend_solids(part: Any, holes: list = ()) -> Any:
     """November 2026: a bent board's arcs (quarter tubes as thick as the board, round the cabinet's corner) with their
     kerfs, and the runs past them, as one solid in the cabinet's frame; ``holes`` past the box (on the runs) cut."""
-    import math
     import FreeCAD
     import Part
+    from mobilya.domain.bends import kerf_outlines
     pieces = []
     for bend in part.bends:
         t, a, h = bend.t, bend.a, bend.h
@@ -299,25 +299,13 @@ def _bend_solids(part: Any, holes: list = ()) -> Any:
         centre, corner = bend.centre(part), bend.corner(part)
         r, th = bend.radius, bend.thickness
         shell = _quarter(t, a, centre, corner, r, r - th, along_h)
-        kerfs = bend.kerfs
-        start = math.atan2(0, -bend.s1)                 # where the arc meets the straight part
-        finish = math.atan2(-bend.s2, 0)
-        turn = 1 if ((finish - start + math.pi) % (2 * math.pi) - math.pi) > 0 else -1
-        skin = r - (th - kerfs.depth) / 2               # the radius the flat board is measured at
+        # December 2026: the kerfs as the bent board has them (teeth with parallel walls, the skin the same under
+        # every kerf: ``bends.kerf_outlines``), open past the inner face, along the board's whole width
+        direction = FreeCAD.Vector(*[1.0 if i == h else 0.0 for i in range(3)])
         slots = []
-        unit_h = FreeCAD.Vector(*[1.0 if i == h else 0.0 for i in range(3)])
-        for centre_k in kerfs.centres():
-            angle = start + turn * centre_k / skin
-            radial = FreeCAD.Vector(*[0.0] * 3)
-            radial[t], radial[a] = math.cos(angle), math.sin(angle)
-            tangent = unit_h.cross(radial)
-            matrix = FreeCAD.Matrix(radial.x, tangent.x, unit_h.x, 0, radial.y, tangent.y, unit_h.y, 0,
-                                    radial.z, tangent.z, unit_h.z, 0, 0, 0, 0, 1)
-            slot = Part.makeBox(kerfs.depth + OVERSHOOT, kerfs.gap(), h1 - h0 + 2 * OVERSHOOT,
-                                FreeCAD.Vector(r - th - OVERSHOOT, -kerfs.gap() / 2, -OVERSHOOT))
-            slot.transformShape(matrix)
-            slot.translate(_vector(t, a, centre, h0))
-            slots.append(slot)
+        for outline in kerf_outlines(bend, part, 0.2):      # 0.2 mm out of the inner face: no tangent faces
+            wire = Part.makePolygon([_vector(t, a, point, h0 - OVERSHOOT) for point in outline + outline[:1]])
+            slots.append(Part.Face(wire).extrude(direction * (h1 - h0 + 2 * OVERSHOOT)))
         if slots:
             shell = shell.cut(slots[0].multiFuse(slots[1:]) if len(slots) > 1 else slots[0])
         pieces.append(shell)

@@ -121,10 +121,12 @@ class Section:
     u_axis: int = 0
     v_axis: int = 2
     mirror: bool = False
+    beyond_shapes: list = field(default_factory=list)   # December 2026: shaped and bent boards beyond, ((u, v), …)
 
     def extent(self) -> tuple[float, float, float, float]:
         points = [p for face in self.faces for p in face.outline] + \
-                 [p for box in self.beyond for p in ((box[0], box[1]), (box[2], box[3]))]
+                 [p for box in self.beyond for p in ((box[0], box[1]), (box[2], box[3]))] + \
+                 [p for outline in self.beyond_shapes for p in outline]
         if not points:
             return (0.0, 0.0, 1.0, 1.0)
         return (min(p[0] for p in points), min(p[1] for p in points), max(p[0] for p in points),
@@ -702,30 +704,6 @@ def _shape_cut(part: CabinetPart, n: int, at: float, u: int, v: int, mirror: boo
     return None, voids
 
 
-def _kerf_voids(part: CabinetPart, u: int, v: int, mirror: bool, at: float = 0.0) -> list:
-    """November 2026: a bent board's kerfs seen in a section across its bends: a narrow slot each, from the arc's
-    inner face to the skin, as wide as it stays open once bent."""
-    from mobilya.domain.bends import world
-    found = []
-    for bend in part.bends:
-        cx, cy = bend.centre(part)
-        r, t, kerfs = bend.radius, bend.thickness, bend.kerfs
-        start = math.atan2(0, -bend.s1)
-        finish = math.atan2(-bend.s2, 0)
-        turn = 1 if ((finish - start + math.pi) % (2 * math.pi) - math.pi) > 0 else -1
-        skin = r - (t - kerfs.depth) / 2
-        half = kerfs.gap() / 2
-        for centre in kerfs.centres():
-            angle = start + turn * centre / skin
-            along, across = (math.cos(angle), math.sin(angle)), (-math.sin(angle), math.cos(angle))
-            corners = []
-            for radius, side in ((r - t, -1), (r - t + kerfs.depth, -1), (r - t + kerfs.depth, 1), (r - t, 1)):
-                corners.append((cx + along[0] * radius + across[0] * half * side,
-                                cy + along[1] * radius + across[1] * half * side))
-            found.append(tuple(_to_uv(world(bend.t, bend.a, point, at), u, v, mirror) for point in corners))
-    return found
-
-
 def _bend_pieces(part: CabinetPart, n: int, at: float, u: int, v: int, mirror: bool) -> list:
     """November 2026: what a plane standing across a bent board (or an arc's lining) cuts of its arcs and runs
     (beside its straight box): rectangles through its width."""
@@ -737,7 +715,7 @@ def _bend_pieces(part: CabinetPart, n: int, at: float, u: int, v: int, mirror: b
     box = (part.position[other], part.position[other] + part.size[other])
     straight = part.arc is None and part.position[n] - EPS <= at <= part.position[n] + part.size[n] + EPS
     pieces = []
-    for low_o, high_o in crossings(section_outline(part), k, at):
+    for low_o, high_o in crossings(section_outline(part, kerfs=True), k, at):     # December 2026: between kerfs
         spans = [(low_o, high_o)]
         if straight:                                # the straight part is the box's own face
             spans = [(low_o, min(high_o, box[0])), (max(low_o, box[1]), high_o)]
@@ -752,10 +730,11 @@ def _bend_pieces(part: CabinetPart, n: int, at: float, u: int, v: int, mirror: b
 
 
 def _bend_outline(part: CabinetPart, at: float, u: int, v: int, mirror: bool) -> list:
-    """A bent board's (an arc lining's) cross-section on a plane across its bends."""
+    """A bent board's (an arc lining's) cross-section on a plane across its bends, with its kerfs open at the inner
+    face (December 2026: the section's outline goes in and out of them, ``bends.kerf_outlines``)."""
     from mobilya.domain.bends import bend_axes, section_outline, world
     t, a = bend_axes(part)
-    return [_to_uv(world(t, a, point, at), u, v, mirror) for point in section_outline(part)]
+    return [_to_uv(world(t, a, point, at), u, v, mirror) for point in section_outline(part, kerfs=True)]
 
 
 def _solid_section(solid, n: int, at: float, u: int, v: int, mirror: bool) -> list:
@@ -842,8 +821,7 @@ def section(cabinet: Cabinet, cut: Cut, plan=None, fitting_list=None, materials:
             from mobilya.domain.bends import bend_axes
             line = 3 - sum(bend_axes(part))
         if curved and n == line and _crosses(low[n], high[n], at):  # across the bends: all of it
-            shaped[part.role] = (_bend_outline(part, at, u, v, mirror),
-                                 _kerf_voids(part, u, v, mirror, at) if part.bends else [])
+            shaped[part.role] = (_bend_outline(part, at, u, v, mirror), [])
         elif curved:                                    # along it: its arcs and runs beside the straight part
             entry = find(materials, part.material)
             hatch, coating = material_hatch(part.material, type_of(materials, part.material) if materials else "",
@@ -854,7 +832,9 @@ def section(cabinet: Cabinet, cut: Cut, plan=None, fitting_list=None, materials:
         if part.arc is not None and part.role not in shaped:    # a lining: no box of its own
             continue
         if not _crosses(low[n], high[n], at):
-            if ahead(low, high):
+            if ahead(low, high) and (part.shape or curved):     # December 2026: as it is (a corner cut round)
+                result.beyond_shapes.append(tuple((-a if mirror else a, b) for a, b in part_outline(part, u, v)))
+            elif ahead(low, high):
                 outline = _rect(low, high, u, v, mirror)
                 result.beyond.append((outline[0][0], outline[0][1], outline[2][0], outline[2][1]))
             continue
@@ -1150,6 +1130,66 @@ def view_shapes(cabinet: Cabinet, view: str, fitting_list=None) -> dict[str, tup
     return shapes
 
 
+# December 2026: where each view's viewer stands along its depth axis (the front view from the front, -Y; the side
+# view from the right, +X; the left one from -X; the top view from above, +Z).
+VIEWER_SIDE = {"front": -1, "side": 1, "left": -1, "top": 1}
+
+
+def bend_tangents(part: CabinetPart, depth: int, viewer: int) -> list[tuple[tuple, tuple]]:
+    """December 2026: the tangent edges a view along axis ``depth`` sees on a bent board's arcs, as 3D segments: where
+    an arc's outer face runs into the straight part or into the run, along the bend's whole width (ISO 128-30 draws
+    such smooth edges as thin continuous lines). Looked at along the board's straight part (``a``) the edge between
+    the arc and the run is seen, along its thickness (``t``) the one between the arc and the straight part; only on the
+    arc's outer side (``viewer``: +1/-1 where the viewer stands along ``depth``)."""
+    from mobilya.domain.bends import world
+    found = []
+    for bend in part.bends:
+        if depth == bend.h:
+            continue
+        ct, ca = bend.centre(part)
+        h0, h1 = bend.span(part)
+        if depth == bend.a and viewer == -bend.s2:          # the arc's outer face turns towards the viewer
+            corner_a = ca - bend.s2 * bend.radius
+            point = (ct, corner_a)
+        elif depth == bend.t and viewer == -bend.s1:
+            point = (ct - bend.s1 * bend.radius, ca)
+        else:
+            continue
+        found.append((world(bend.t, bend.a, point, h0), world(bend.t, bend.a, point, h1)))
+    return found
+
+
+def view_tangents(cabinet: Cabinet, view: str) -> list[tuple[str, tuple, tuple]]:
+    """December 2026: (role, (u, v), (u, v)) of the tangent edges of the bent boards a front, side, top or left view
+    sees (``bend_tangents``), mirrored as the view draws them."""
+    u, v = VIEW_AXES[view]
+    depth = 3 - u - v
+    found = []
+    for part in cabinet.parts():
+        for p, q in bend_tangents(part, depth, VIEWER_SIDE[view]):
+            a, b = _mirrored(((p[u], p[v]), (q[u], q[v])), view)
+            found.append((part.role, a, b))
+    return found
+
+
+def part_extent(part: CabinetPart) -> tuple[tuple, tuple]:
+    """December 2026: (low, high) corners of what a part takes, its arcs and runs with it (a bent board's box is only
+    its straight part)."""
+    low = list(part.position)
+    high = [part.position[i] + part.size[i] for i in range(3)]
+    if part.bends or part.arc is not None:
+        from mobilya.domain.bends import bend_axes, section_outline, world
+        t, a = bend_axes(part)
+        h = 3 - t - a
+        points = [world(t, a, q, part.position[h]) for q in section_outline(part)]
+        for axis in (t, a):
+            values = [q[axis] for q in points]
+            if part.bends:                              # with its straight box
+                values += [low[axis], high[axis]]
+            low[axis], high[axis] = min(values), max(values)
+    return tuple(low), tuple(high)
+
+
 def part_outline(part: CabinetPart, u: int, v: int) -> list[tuple[float, float]]:
     """November 2026: what a view along the third axis sees of a part, as (u, v) points (never mirrored): a board's
     own shape or a bent board's cross-section when seen face on, else as far as its arcs and runs reach (its box for
@@ -1159,8 +1199,8 @@ def part_outline(part: CabinetPart, u: int, v: int) -> list[tuple[float, float]]
     if curved:
         from mobilya.domain.bends import bend_axes, section_outline, world
         t, a = bend_axes(part)
-        if 3 - t - a == depth:
-            return [(q[u], q[v]) for q in (world(t, a, point, 0.0) for point in section_outline(part))]
+        if 3 - t - a == depth:          # December 2026: with its kerfs (seen at its end, as a section has them)
+            return [(q[u], q[v]) for q in (world(t, a, point, 0.0) for point in section_outline(part, kerfs=True))]
         _, _, (u0, v0, u1, v1) = next(item for item in _outline_boxes([part], u, v))
         return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
     if part.shape and AXES.index(part.thickness_axis) == depth:

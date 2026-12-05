@@ -18,8 +18,9 @@ mm thick that hides the kerfs.
 Everything else follows the bend (``Cabinet._bend_parts``): the bent board's straight part (its box) starts where the
 arc ends; a board lying across the arc's plane (a shelf at a vertical edge, the back at a top edge) loses the corner
 the arc takes (its outline, ``board_shape``); a board along the run gets shorter; the doors start beside, below or
-above the bend. The cut list takes the flat blank (``developed``), the router programs its kerfs, the 3D model the arc
-with its kerfs. Pure Python: no FreeCAD, no Qt.
+above the bend. The cut list takes the flat blank (``developed``), the router programs its kerfs, the 3D model, the
+sections and the drawings the arc with its kerfs as the bent board has them (``kerf_outlines``, December 2026: the
+teeth between the kerfs turn but keep their parallel walls). Pure Python: no FreeCAD, no Qt.
 
 Geometry of one bend (``PartBend``): ``t`` is the bent board's thickness axis, ``a`` the axis its straight part runs
 along to the bend, ``h`` the third one (the kerfs run along it). ``s1`` is +1 when the cabinet's inside lies towards +t
@@ -42,7 +43,7 @@ KERF_WIDTH = 6.0                # mm: the cutter's diameter (the width of a kerf
 KERF_PITCH = 10.0               # mm: centre to centre
 KERF_SKIN = 2.0                 # mm: what is left of the board on the outer face
 MIN_STRAIGHT = 50.0             # mm: a bent board keeps at least this much straight between two bends
-MIN_GAP = 0.5                   # mm: a kerf drawn this wide at least where it has closed (3D)
+MIN_GAP = 0.5                   # mm: a kerf drawn this wide at least where it has closed (3D, drawings)
 MAX_SUPPORTS = 9
 COVER_RANGE = (2.0, 10.0)       # mm: a lining of flexible board inside the arc
 EPS = 1e-6
@@ -231,7 +232,7 @@ class Kerfs:
         return [(k + 0.5) * self.pitch for k in range(self.count)]
 
     def gap(self) -> float:
-        """How wide a kerf stays open at the inner face once the board is bent (drawn in 3D)."""
+        """About how wide a kerf stays open at the inner face once the board is bent (``kerf_outlines`` draws it)."""
         return max(MIN_GAP, self.width - self.depth * (math.pi / 2) / self.count)
 
     def text(self) -> str:
@@ -343,9 +344,76 @@ class PartBend:
         return (ct + self.s1 * run, corner_a + self.s2 * depth), (float(self.s1), 0.0)
 
 
-def profile(part, step: float = math.radians(5)) -> list[tuple[float, float]]:
+def _sweep(bend) -> tuple[float, int]:
+    """(the angle towards the straight part, +1/-1 the way round to the run) of a bend, round its centre in (t, a)."""
+    start = math.atan2(0, -bend.s1)
+    finish = math.atan2(-bend.s2, 0)
+    return start, 1 if ((finish - start + math.pi) % (2 * math.pi) - math.pi) > 0 else -1
+
+
+def kerf_outlines(bend, part, overshoot: float = 0.0, bottom_steps: int = 4) -> list[tuple[tuple[float, float], ...]]:
+    """December 2026: the kerfs of a bend as the bent board has them, each as (t, a) points: its mouth on the arc's
+    inner face, down one wall to the skin, along the bottom (an arc ``kerf_skin`` in from the outer face) and up the
+    other wall to its other mouth corner.
+
+    The kerfs are cut with parallel walls, ``width`` wide, ``pitch`` apart (the flat blank, the router's grooves);
+    bending turns the pieces between them (the teeth) but does not bend them: each tooth keeps its parallel walls and
+    its ``pitch − width`` from its tip to its root, the tooth at either end stays square to the straight part (the
+    run). So every kerf is as wide as the cutter at its bottom and closes towards its mouth, the skin under every
+    kerf is the same ``kerf_skin``. The teeth turn round the skin's middle (``Kerfs.arc`` is measured there).
+    ``overshoot``: the mouth corners carried on that far along their walls out of the board (a cutting tool)."""
+    kerfs = bend.kerfs
+    if kerfs.count < 1 or kerfs.arc <= 0:
+        return []
+    ct, ca = bend.centre(part)
+    r, th = bend.radius, bend.thickness
+    skin = th - kerfs.depth
+    middle = kerfs.arc / (math.pi / 2)
+    start, turn = _sweep(bend)
+    half = (kerfs.pitch - kerfs.width) / 2          # half a tooth
+    inner, bottom = r - th, r - skin
+
+    def point(angle: float, along: float, offset: float) -> tuple[float, float]:
+        """``along`` the radius at ``angle`` and ``offset`` across it (towards the run)."""
+        return (ct + along * math.cos(angle) - turn * offset * math.sin(angle),
+                ca + along * math.sin(angle) + turn * offset * math.cos(angle))
+
+    def on_wall(angle: float, offset: float, radius: float) -> float:
+        return math.sqrt(max(0.0, radius * radius - offset * offset))
+
+    found = []
+    for k in range(kerfs.count):
+        first = start + turn * k * kerfs.pitch / middle          # the tooth before the kerf (the straight part's end)
+        second = start + turn * (k + 1) * kerfs.pitch / middle   # the tooth after it (the run's end)
+        mouth_a = point(first, on_wall(first, half, inner) - overshoot, half)
+        mouth_b = point(second, on_wall(second, half, inner) - overshoot, -half)
+        across = math.hypot(mouth_b[0] - mouth_a[0], mouth_b[1] - mouth_a[1])
+        ahead = ((mouth_b[0] - mouth_a[0]) * -math.sin((first + second) / 2) +
+                 (mouth_b[1] - mouth_a[1]) * math.cos((first + second) / 2)) * turn
+        if ahead < MIN_GAP or across < MIN_GAP:     # closed tighter than a radius allows: keep a sliver open
+            between = (first + second) / 2
+            mouth_a = point(between, inner - overshoot, -MIN_GAP / 2)
+            mouth_b = point(between, inner - overshoot, MIN_GAP / 2)
+        foot_a = point(first, on_wall(first, half, bottom), half)
+        foot_b = point(second, on_wall(second, half, bottom), -half)
+        angle_a = math.atan2(foot_a[1] - ca, foot_a[0] - ct)
+        angle_b = math.atan2(foot_b[1] - ca, foot_b[0] - ct)
+        sweep = (angle_b - angle_a + math.pi) % (2 * math.pi) - math.pi
+        floor = [(ct + bottom * math.cos(angle_a + sweep * i / bottom_steps),
+                  ca + bottom * math.sin(angle_a + sweep * i / bottom_steps)) for i in range(1, bottom_steps)]
+        found.append((mouth_a, foot_a, *floor, foot_b, mouth_b))
+    return found
+
+
+def kerf_area(outline) -> float:
+    """The area of a kerf's outline (``kerf_outlines``)."""
+    points = list(outline)
+    return abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(points, points[1:] + points[:1]))) / 2
+
+
+def profile(part, step: float = math.radians(5), kerfs: bool = False) -> list[tuple[float, float]]:
     """The bent board's cross-section (its straight part, its arcs and their runs) as (t, a) points, anticlockwise in
-    that plane."""
+    that plane; with ``kerfs`` its inner face goes in and out of every kerf (``kerf_outlines``)."""
     t, a = part.bends[0].t, part.bends[0].a
     t0, a0 = part.position[t], part.position[a]
     t1, a1 = t0 + part.size[t], a0 + part.size[a]
@@ -368,6 +436,8 @@ def profile(part, step: float = math.radians(5)) -> list[tuple[float, float]]:
                      for i in range(count + 1)]
         inner_arc = [(ct + (r - th) * math.cos(b0 + sweep * i / count),
                       ca + (r - th) * math.sin(b0 + sweep * i / count)) for i in range(count + 1)]
+        if kerfs:
+            inner_arc = _with_kerfs(inner_arc, kerf_outlines(bend, part), (ct, ca), b0, sweep)
         et = ct + s1 * bend.extend
         corner_a = ca - bend.s2 * r
         run = [(et, corner_a), (et, corner_a + bend.s2 * th)] if bend.extend > EPS else []
@@ -375,6 +445,23 @@ def profile(part, step: float = math.radians(5)) -> list[tuple[float, float]]:
     points = end_points(low, a0) + end_points(high, a1)[::-1]
     area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(points, points[1:] + points[:1]))
     return points if area > 0 else points[::-1]
+
+
+def _with_kerfs(arc: list, outlines: list, centre: tuple, start: float, sweep: float) -> list:
+    """The inner face's arc (points from ``start`` round ``sweep``) going in and out of the kerfs on it."""
+    def progress(p) -> float:
+        turned = math.atan2(p[1] - centre[1], p[0] - centre[0]) - start
+        return ((turned + math.pi) % (2 * math.pi) - math.pi) * (1 if sweep > 0 else -1)
+    result = [arc[0]]
+    rest = arc[1:]
+    for outline in outlines:
+        opens, shuts = progress(outline[0]), progress(outline[-1])
+        while rest and progress(rest[0]) < opens - EPS:
+            result.append(rest.pop(0))
+        result += list(outline)
+        while rest and progress(rest[0]) <= shuts + EPS:
+            rest.pop(0)
+    return result + rest
 
 
 def plan_outline(part, step: float = math.radians(5)) -> list[tuple[float, float]]:
@@ -428,10 +515,10 @@ class ArcPiece:
         return ring if area > 0 else ring[::-1]
 
 
-def section_outline(part, step: float = math.radians(5)) -> list[tuple[float, float]]:
-    """A bent board's or an arc lining's cross-section as (t, a) points."""
+def section_outline(part, step: float = math.radians(5), kerfs: bool = False) -> list[tuple[float, float]]:
+    """A bent board's or an arc lining's cross-section as (t, a) points; ``kerfs``: a bent board's with its kerfs."""
     arc = getattr(part, "arc", None)
-    return arc.profile(step) if arc is not None else profile(part, step)
+    return arc.profile(step) if arc is not None else profile(part, step, kerfs)
 
 
 def bend_axes(part) -> tuple[int, int]:
@@ -516,5 +603,6 @@ def outline_words(part, vertices: list) -> str:
 
 __all__ = ["AXES", "ArcPiece", "Bend", "COVER_RANGE", "EDGES", "HORIZONTAL", "JOINS", "KERF_PITCH", "KERF_SKIN",
            "KERF_WIDTH", "Kerfs", "MAX_SUPPORTS", "MIN_STRAIGHT", "PartBend", "VERTICAL", "boards_of", "bends_of",
-           "bulge", "corner_path", "edge_name", "geometry", "kerfs", "min_radius", "outline_words", "parse",
-           "parse_one", "plan_outline", "profile", "bend_axes", "section_outline", "vertices", "world"]
+           "bulge", "corner_path", "edge_name", "geometry", "kerf_area", "kerf_outlines", "kerfs", "min_radius",
+           "outline_words", "parse", "parse_one", "plan_outline", "profile", "bend_axes", "section_outline", "vertices",
+           "world"]

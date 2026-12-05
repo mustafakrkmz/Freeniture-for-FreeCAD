@@ -101,6 +101,38 @@ def _part_path(frame: _Frame, part: CabinetPart, u_axis: int, v_axis: int) -> "Q
     return path
 
 
+def _near(part: CabinetPart, axis: int) -> float:
+    """December 2026: where a part starts along an axis, a bent board's arcs with it (it stands as far forward as its
+    arc, so the shelves behind the arc are painted before it; level with them it goes last)."""
+    if part.bends or part.arc is not None:
+        from mobilya.services.sections import part_extent
+        return part_extent(part)[0][axis]
+    return part.position[axis]
+
+
+def _tangents(painter: QPainter, frame: "_Frame", part: CabinetPart, u_axis: int, v_axis: int, viewer: int) -> None:
+    """December 2026: a bent board's smooth edges (where its arc runs into the straight part or the run) a view sees,
+    as thin lines (``sections.bend_tangents``; ``viewer``: -1/+1 where the viewer stands along the third axis)."""
+    from mobilya.services.sections import bend_tangents
+    lines = bend_tangents(part, 3 - u_axis - v_axis, viewer)
+    if not lines:
+        return
+    painter.save()
+    painter.setPen(QPen(OUTLINE, 0.5))
+    for a, b in lines:
+        painter.drawLine(frame.point(a[u_axis], a[v_axis]), frame.point(b[u_axis], b[v_axis]))
+    painter.restore()
+
+
+def shows_plan(cabinet: Cabinet) -> bool:
+    """December 2026: the third view is a plan (the top taken off), not the side section: a corner unit, and a cabinet
+    with a board bent round a vertical edge (its arc and kerfs are only seen from above)."""
+    if cabinet.is_corner:
+        return True
+    from mobilya.domain.bends import bend_axes
+    return any(3 - sum(bend_axes(p)) == 2 for p in cabinet.parts() if p.bends)
+
+
 def _plain(part: CabinetPart) -> bool:
     return not part.shape and not part.bends and part.arc is None
 
@@ -155,7 +187,7 @@ def paint_elevation(painter: QPainter, rect: QRectF, cabinet: Cabinet, show_fron
     # Stage K: the grey appliance stand-ins go between the carcass and the fronts (a fridge behind its door).
     appliances = [f for f in fittings(cabinet, elevation, plan) if f.group == "appliance"]
     designs = getattr(cabinet, "front_machining", dict)() if show_fronts else {}
-    for part in sorted(parts, key=lambda p: -p.position[1]):
+    for part in sorted(parts, key=lambda p: (-_near(p, 1), bool(p.bends))):     # a bent board over boards level with it
         if appliances and part.position[1] < 0:
             _paint_fittings(painter, frame, appliances, 0, 2)
             appliances = []
@@ -169,6 +201,7 @@ def paint_elevation(painter: QPainter, rect: QRectF, cabinet: Cabinet, show_fron
             painter.drawRect(r)
         else:                           # November 2026: a shaped or bent board as it is
             painter.drawPath(_part_path(frame, part, 0, 2))
+            _tangents(painter, frame, part, 0, 2, -1)
         if part.group == "front":
             _hinge_cups(painter, part, frame, plan)
             if part.role in designs and part.thickness_axis == "Y":     # an L corner's second door: edge-on
@@ -569,13 +602,14 @@ def paint_plan(painter: QPainter, rect: QRectF, cabinet: Cabinet, title: str = "
 
 def paint_cabinet(painter: QPainter, rect: QRectF, cabinet: Cabinet, show_fronts: bool = True,
                   elevation: float = 0.0, extra: tuple = ()) -> None:
-    """The live drawing: the front view and the side section (a corner unit's plan); ``extra``: the bound boards
+    """The live drawing: the front view and the side section (a corner unit's or a bent vertical edge's plan, December
+    2026: ``shows_plan``); ``extra``: the bound boards
     placed in the cabinet, in its frame (November 2026)."""
     elevation_width = rect.width() * 0.6
     paint_elevation(painter, QRectF(rect.left(), rect.top(), elevation_width, rect.height()), cabinet, show_fronts,
                     elevation=elevation, extra=extra)
     other = QRectF(rect.left() + elevation_width, rect.top(), rect.width() - elevation_width, rect.height())
-    if cabinet.is_corner:
+    if shows_plan(cabinet):
         paint_plan(painter, other, cabinet, extra=extra)
     else:
         paint_section(painter, other, cabinet, extra=extra)

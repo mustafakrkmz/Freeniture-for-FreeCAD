@@ -337,6 +337,7 @@ class Picture:
     source_kind: str = ""
     shapes: dict = field(default_factory=dict)      # November 2026: role -> outline of a shaped board seen face on
     hidden: list = field(default_factory=list)      # November 2026: holes and grooves seen through (sections.Hidden)
+    tangents: list = field(default_factory=list)    # December 2026: bent boards' smooth edges (view_tangents)
 
 
 def label_free(sheet: Sheet, view: View, label: str) -> bool:
@@ -370,7 +371,8 @@ def picture(sheet: Sheet, view: View, cabinets: dict, materials: Iterable = (), 
             found = fittings(cabinet, elevation, plan)  # November 2026: the legs and handles drawn as well
         boxes = S.view_outlines(cabinet, view.kind, found)
         return Picture(view.kind, S.view_extent(cabinet, view.kind), boxes,
-                       shapes=S.view_shapes(cabinet, view.kind, found), hidden=S.view_hidden(cabinet, view.kind, plan))
+                       shapes=S.view_shapes(cabinet, view.kind, found), hidden=S.view_hidden(cabinet, view.kind, plan),
+                       tangents=S.view_tangents(cabinet, view.kind))
     source = sheet.view(view.source)
     if source is None:
         raise ValueError(tr("The view this one is taken from is gone."))
@@ -389,7 +391,7 @@ def picture(sheet: Sheet, view: View, cabinets: dict, materials: Iterable = (), 
     base = picture(sheet, source, cabinets, materials, models)
     (cu, cv), r = view.centre, view.radius
     return Picture("detail", (cu - r, cv - r, cu + r, cv + r), base.boxes, base.section, (view.centre, r), base.kind,
-                   base.shapes, base.hidden)
+                   base.shapes, base.hidden, base.tangents)
 
 
 def shows_something(found: Picture, centre: tuple, radius: float) -> bool:
@@ -522,6 +524,8 @@ def snap_points(found: Picture) -> list[tuple[float, float]]:
             points += [tuple(p) for p in face.outline]
         for box in found.section.beyond:
             points += [(box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])]
+        for outline in found.section.beyond_shapes:
+            points += [tuple(p) for p in outline]
     else:
         for role, _, (a, b, c, d) in found.boxes:
             outline = found.shapes.get(role)

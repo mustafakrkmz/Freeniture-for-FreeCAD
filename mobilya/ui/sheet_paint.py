@@ -158,20 +158,26 @@ def _closed(polygon: QPolygonF) -> QPainterPath:
 
 
 def _paint_boxes(painter: QPainter, m: _Map, boxes: list, shapes: dict | None = None, hidden: list = (),
-                 dashed: bool = True) -> None:
+                 dashed: bool = True, tangents: list = ()) -> None:
     """The parts as rectangles (a board with a shape of its own seen face on as its outline), the farthest first.
     Each part's edges are solid where no nearer part covers them; with ``dashed`` (November 2026) the covered ones,
     and the holes and grooves (``hidden``, ``sections.Hidden``) inside the boards, are thin dashes, as ISO 128 draws
     hidden edges; a hole whose mouth faces the viewer is solid where it is seen. Without ``dashed`` the nearer parts
-    hide the farther ones (as before)."""
+    hide the farther ones (as before). ``tangents`` (December 2026): (role, (u, v), (u, v)) the smooth edges of a bent
+    board, thin continuous lines where no nearer part covers them (ISO 128-30)."""
     shapes = shapes or {}
     polygons = [(role, m.polygon(shapes.get(role) or ((a, b), (c, b), (c, d), (a, d))))
                 for role, group, (a, b, c, d) in boxes]
     if not dashed:
         painter.setPen(_pen(INK, LINE_MM, m.k))
         painter.setBrush(QBrush(QColor("white")))
-        for _, polygon in polygons:
+        for role, polygon in polygons:
             painter.drawPolygon(polygon)
+            for line in (item for item in tangents if item[0] == role):    # December 2026: under nearer parts
+                painter.save()
+                painter.setPen(_pen(INK, HIDDEN_MM, m.k))
+                painter.drawLine(m(*line[1]), m(*line[2]))
+                painter.restore()
         painter.setBrush(Qt.BrushStyle.NoBrush)
         _paint_outline(painter, m, [polygon for _, polygon in polygons])
         return
@@ -226,6 +232,17 @@ def _paint_boxes(painter: QPainter, m: _Map, boxes: list, shapes: dict | None = 
         if not covered[index].isEmpty():
             painter.setClipPath(whole.subtracted(covered[index]))
         painter.drawPolygon(polygon)
+        painter.restore()
+    # 4. December 2026: a bent board's tangent edges, thin, only where they are seen
+    painter.setPen(thin)
+    for role, a, b in tangents:
+        index = index_of.get(role)
+        if index is None:
+            continue
+        painter.save()
+        if not covered[index].isEmpty():
+            painter.setClipPath(whole.subtracted(covered[index]))
+        painter.drawLine(m(*a), m(*b))
         painter.restore()
     painter.restore()
     _paint_outline(painter, m, [polygon for _, polygon in polygons], nearer)
@@ -434,6 +451,8 @@ def _paint_section(painter: QPainter, m: _Map, found: S.Section, own: dict, fast
     painter.setBrush(Qt.BrushStyle.NoBrush)
     for a, b, c, d in found.beyond:
         painter.drawPolygon(m.polygon(((a, b), (c, b), (c, d), (a, d))))
+    for outline in getattr(found, "beyond_shapes", ()):      # December 2026: a corner cut round, a bent board
+        painter.drawPolygon(m.polygon(outline))
     for face in found.faces:
         path = _path(m, face.outline, face.voids)
         paint_hatch(painter, path, face.hatch, face.grain, face.thickness, m.k, m.model_px, own)
@@ -509,7 +528,8 @@ def paint_view(painter: QPainter, sheet: SH.Sheet, view: SH.View, found: SH.Pict
     if found.section is not None:
         _paint_section(painter, m, found.section, own or {}, view.fasteners)
     else:
-        _paint_boxes(painter, m, found.boxes, found.shapes, found.hidden, view.hidden)
+        _paint_boxes(painter, m, found.boxes, found.shapes, found.hidden, view.hidden,
+                     getattr(found, "tangents", ()))
     if found.clip is not None:
         painter.restore()
         painter.setPen(_pen(INK, THIN_MM, k))

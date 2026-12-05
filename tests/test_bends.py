@@ -92,11 +92,13 @@ def test_sections_and_views_draw_the_arc():
     from mobilya.services import sections as S
     plan = S.section(BENT, S.Cut("A", "front", "Z", 400, 1))
     face = next(f for f in plan.faces if f.role == "left")
-    assert len(face.outline) > 20 and len(face.voids) >= 23             # the arc, its kerfs
+    left = _parts(BENT)["left"]
+    assert len(face.outline) >= len(B.profile(left)) + 5 * 23            # the arc, its 23 kerfs open in its outline
     across = S.section(BENT, S.Cut("A", "front", "Y", 60, 1))
-    (a, _), (b, _) = next(f for f in across.faces if f.role == "left").outline[:2]
-    assert (a, b) == (pytest.approx(150 - math.sqrt(150 ** 2 - 90 ** 2), abs=0.5),
-                      pytest.approx(150 - math.sqrt(132 ** 2 - 90 ** 2), abs=0.5))
+    strips = [f.outline for f in across.faces if f.role == "left"]       # December 2026: the teeth and the kerfs
+    a, b = min(p[0] for s in strips for p in s), max(p[0] for s in strips for p in s)
+    assert len(strips) > 1 and (a, b) == (pytest.approx(150 - math.sqrt(150 ** 2 - 90 ** 2), abs=0.5),
+                                          pytest.approx(150 - math.sqrt(132 ** 2 - 90 ** 2), abs=0.5))
     assert "left" in S.view_shapes(BENT, "top")
     assert next(box for role, _, box in S.view_outlines(BENT, "front") if role == "left")[2] == pytest.approx(190)
 
@@ -179,7 +181,8 @@ def test_sections_cut_the_top_bends():
     spec = replace(WALL, bends=("top_left radius=150 cover=3",))
     across = S.section(spec, S.Cut("A", "front", "Y", 150, 1))
     left = next(f for f in across.faces if f.role == "left")
-    assert len(left.outline) > 20 and len(left.voids) >= 23            # the arc and its kerfs, seen along them
+    side = _parts(spec)["left"]
+    assert len(left.outline) >= len(B.profile(side)) + 5 * side.bends[0].kerfs.count   # the arc and its kerfs
     assert "bend_cover_top_left" in {f.role for f in across.faces}
     assert {"left", "bend_cover_top_left"} <= set(S.view_shapes(spec, "front"))
 
@@ -218,3 +221,87 @@ def test_the_drawing_the_exploded_view_and_the_drilling_plan_show_the_bends():
         flat.width == pytest.approx(top.size[1] + top.bends[0].developed)
     assert len([g for g in flat.grooves if g[4].name]) == top.bends[0].kerfs.count
     assert all(v.width == w.width for v, w in zip(plan.face_views("left"), plan.shown_views("left")))
+
+
+# --- December 2026: the kerfs as the bent board has them, and the bends on the technical drawings ------------------
+BENDS = ((BASE, "front_left radius=150 extend=40", "left"), (BASE, "front_right radius=60", "right"),
+         (WALL, "top_left radius=150 extend=40", "left"), (WALL, "top_front radius=40", "top"),
+         (WALL, "top_left radius=120 board=top", "top"), (WALL, "bottom_back radius=100", "bottom"))
+
+
+@pytest.mark.parametrize("cabinet, text, role", BENDS)
+def test_the_teeth_between_the_kerfs_keep_their_walls_parallel_and_the_skin_is_even(cabinet, text, role):
+    """The kerfs are cut with parallel walls, cutter wide; the bend turns the teeth between them but does not bend
+    them: every tooth is as thick at its tip as at its root (the pitch as cut less the cutter), every kerf is cutter
+    wide at its bottom and closes towards its mouth, and the skin left under every kerf is kerf_skin (before December
+    2026 the kerfs were drawn parallel at their closed width, the teeth wedges, thinner at the tip than at the root)."""
+    part = _parts(replace(cabinet, bends=(text,)))[role]
+    bend = part.bends[0]
+    kerfs, centre, r = bend.kerfs, bend.centre(part), bend.radius
+    outlines = B.kerf_outlines(bend, part)
+    assert len(outlines) == kerfs.count
+
+    def radius(p):
+        return math.dist(p, centre)
+    skin = bend.thickness - kerfs.depth
+    for outline in outlines:
+        assert radius(outline[0]) == pytest.approx(r - bend.thickness)           # the mouth on the inner face
+        assert radius(outline[-1]) == pytest.approx(r - bend.thickness)
+        assert all(r - radius(p) == pytest.approx(skin) for p in outline[1:-1])  # the bottom: the same skin
+        bottom, mouth = math.dist(outline[1], outline[-2]), math.dist(outline[0], outline[-1])
+        assert bottom == pytest.approx(kerfs.width * (r - skin) / (r - skin / 2), rel=0.02)   # cutter wide …
+        assert mouth < bottom                                                    # … closing towards the mouth
+    tooth = kerfs.pitch - kerfs.width
+    for before, after in zip(outlines, outlines[1:]):
+        assert math.dist(before[-1], after[0]) == pytest.approx(tooth)           # its tip …
+        assert math.dist(before[-2], after[1]) == pytest.approx(tooth)           # … and its root alike
+    for k, outline in enumerate(outlines):                                       # in order round the arc, evenly
+        angle = math.atan2(outline[1][1] - centre[1], outline[1][0] - centre[0])
+        if k:
+            step = abs((angle - last + math.pi) % (2 * math.pi) - math.pi)
+            assert step == pytest.approx(kerfs.pitch / (kerfs.arc / (math.pi / 2)), rel=1e-6)
+        last = angle
+
+
+def test_the_section_the_3d_kerfs_and_the_plan_share_one_outline():
+    """The section's outline goes in and out of each kerf (no closed slot drawn over the inner face), on the same
+    points as the 3D model's kerfs (``kerf_outlines``) and the plan drawing."""
+    from mobilya.services import sections as S
+    left = _parts(BENT)["left"]
+    face = next(f for f in S.section(BENT, S.Cut("A", "front", "Z", 400, 1)).faces if f.role == "left")
+    seen = {(round(-u, 6), round(v, 6)) for u, v in face.outline}                 # the plan section is mirrored
+    corners = [p for outline in B.kerf_outlines(left.bends[0], left) for p in outline]
+    assert all((round(p[0], 6), round(p[1], 6)) in seen for p in corners)
+    plan = {(round(u, 6), round(v, 6)) for u, v in S.part_outline(left, 0, 1)}
+    assert all((round(p[0], 6), round(p[1], 6)) in plan for p in corners)
+    assert B.profile(left) == B.section_outline(left)                              # the perspective keeps it smooth
+
+
+def test_a_bent_vertical_edge_is_drawn_from_above_with_its_tangent_edges():
+    """The drawing (and its PDF) takes the plan view for a cabinet with a vertical edge bent (the side section
+    passes by the arc); the front and side views draw the arc's tangent edges as thin lines; the front view paints
+    the bent side over the shelves behind its arc."""
+    from mobilya.services import sections as S
+    from mobilya.ui.drawing_pdf import _notes
+    from mobilya.ui.drawings import _near, shows_plan
+    assert shows_plan(BENT) and not shows_plan(BASE)
+    assert any("R150" in note and "23" in note for note in _notes(BENT))           # the bend and its kerfs noted
+    assert not shows_plan(replace(WALL, bends=("top_front radius=150",)))           # the side section cuts that arc
+    (role, a, b), = S.view_tangents(BENT, "front")
+    assert role == "left" and a[0] == b[0] == pytest.approx(150) and abs(b[1] - a[1]) == pytest.approx(802)
+    (_, a, b), = S.view_tangents(BENT, "left")
+    assert a[0] == b[0] == pytest.approx(-150)                                      # mirrored: -Y
+    assert not S.view_tangents(BENT, "top") and not S.view_tangents(BENT, "side")   # along it / behind the side
+    assert S.view_tangents(replace(WALL, bends=("top_front radius=150",)), "front")[0][1][1] == pytest.approx(720 - 150)
+    parts = _parts(BENT)
+    assert parts["left"].position[1] == pytest.approx(150)                          # its box: the straight part …
+    assert _near(parts["left"], 1) == pytest.approx(0) == _near(parts["right"], 1)  # … its arc reaches the front
+    assert _near(parts["door_1"], 1) == pytest.approx(-18)
+
+
+def test_a_section_sees_a_board_cut_round_the_arc_as_it_is():
+    """Beyond the plane, the top cut round the arc is drawn by its outline, not by its rectangle."""
+    from mobilya.services import sections as S
+    found = S.section(BENT, S.Cut("A", "front", "Z", 400, 1))
+    tops = [outline for outline in found.beyond_shapes if len(outline) > 4]
+    assert tops and not any(box[0] == pytest.approx(-600) and box[1] == pytest.approx(0) for box in found.beyond)

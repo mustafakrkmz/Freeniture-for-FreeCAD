@@ -33,7 +33,7 @@ from mobilya.i18n import tr
 from mobilya.ui.pdf_files import publish, temporary_pdf
 from mobilya.ui.drawings import (
     ELEVATION_INSETS, GROUP_FILL, OUTLINE, PLAN_INSETS, SECTION_INSETS, _dimension, _font, drawing_extent,
-    paint_elevation, paint_plan, paint_section, plan_span, section_span,
+    paint_elevation, paint_plan, paint_section, plan_span, section_span, shows_plan,
 )
 from mobilya.ui.labels_pdf import paint_code128, paint_qr
 from mobilya.ui.pictorial_paint import paint_pictorial
@@ -77,7 +77,7 @@ def _view_sizes(cabinet: Cabinet, denominator: int) -> list[tuple[float, float]]
     k = PX_PER_MM / denominator
     low, high = drawing_extent(cabinet)
     width, height = high[0] - low[0], high[2] - low[2]
-    if cabinet.is_corner:
+    if shows_plan(cabinet):                 # December 2026: a bent vertical edge as well
         (x0, x1), (y0, y1) = plan_span(cabinet)
         third = (x1 - x0, y1 - y0)
     else:
@@ -85,7 +85,7 @@ def _view_sizes(cabinet: Cabinet, denominator: int) -> list[tuple[float, float]]
         third = (far - near, height)
     sizes = []
     for (span_u, span_v), insets in (((width, height), ELEVATION_INSETS), ((width, height), ELEVATION_INSETS),
-                                     (third, PLAN_INSETS if cabinet.is_corner else SECTION_INSETS)):
+                                     (third, PLAN_INSETS if shows_plan(cabinet) else SECTION_INSETS)):
         sizes.append((span_u * k + insets[0] + insets[2], span_v * k + insets[1] + insets[3]))
     return sizes
 
@@ -294,6 +294,12 @@ def _notes(cabinet: Cabinet, elevation: float = 0.0) -> list[str]:
     if cabinet.overrides:               # stage O1: what is made differently from the rule
         from mobilya.domain.cabinet_exceptions import exception_notes
         notes.extend(exception_notes(cabinet, elevation))
+    if cabinet.bends:                   # December 2026: each bent edge, its radius and its kerfs
+        from mobilya.domain.bends import edge_name
+        for part in cabinet.parts():
+            for bend in part.bends:
+                notes.append(tr("{edge}: R{radius}", edge=edge_name(bend.edge), radius=f"{bend.radius:g}") + " · " +
+                             bend.kerfs.text() + ".")
     return notes
 
 
@@ -317,12 +323,12 @@ def _paint_sheet(painter: QPainter, sheet: DrawingSheet, project: str, page: int
     total = sum(w for w, _ in sizes) + VIEW_GAP_PX * (len(sizes) - 1)
     left = area.left() + (area.width() - total) / 2
     titles = (tr("Front view"), tr("Inside view (without doors)"),
-              tr("Plan view") if cabinet.is_corner else tr("Side section"))
+              tr("Plan view") if shows_plan(cabinet) else tr("Side section"))
     drawn: dict = {"views": [], "block": layout["block"]}
     for index, (width, height) in enumerate(sizes):
         rect = QRectF(left, area.top() + (area.height() - height) / 2, width, height)
         drawn["views"].append(rect)
-        if index == 2 and cabinet.is_corner:
+        if index == 2 and shows_plan(cabinet):
             paint_plan(painter, rect, cabinet, titles[index], px_per_mm=k, extra=sheet.hosted)
         elif index == 2:
             paint_section(painter, rect, cabinet, titles[index], px_per_mm=k, extra=sheet.hosted)

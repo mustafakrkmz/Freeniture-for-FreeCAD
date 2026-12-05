@@ -32,10 +32,21 @@ def test_a_bent_side_is_one_solid_with_its_arc_kerfs_and_run(cad, tmp_path, mode
     bend = part.bends[0]
     height = part.size[2]
     tube = math.pi / 4 * (bend.radius ** 2 - (bend.radius - 18) ** 2) * height
-    kerfs = bend.kerfs.count * bend.kerfs.gap() * bend.kerfs.depth * height
+    from mobilya.domain.bends import kerf_area, kerf_outlines
+    kerfs = sum(kerf_area(outline) for outline in kerf_outlines(bend, part)) * height    # as the bent board has them
     expected = holes.panels(_root(doc, name))["left"].Shape.Volume + tube - kerfs + 40 * 18 * height
     if not model_holes:
         assert shape.Volume == pytest.approx(expected, rel=2e-3)
+        # December 2026: no kerf reaches into the skin; just above it every kerf is as wide as the cutter
+        skin = bend.thickness - bend.kerfs.depth
+        span = bend.span(part)
+        ring = holes._quarter(bend.t, bend.a, bend.centre(part), bend.corner(part), bend.radius,
+                              bend.radius - skin, span)
+        assert shape.common(ring).Volume == pytest.approx(ring.Volume, rel=1e-4)
+        above = holes._quarter(bend.t, bend.a, bend.centre(part), bend.corner(part), bend.radius - skin,
+                               bend.radius - skin - 0.2, span)
+        lost = above.Volume - shape.common(above).Volume
+        assert lost == pytest.approx(bend.kerfs.count * bend.kerfs.width * 0.2 * height, rel=0.03)
     box = shape.BoundBox                                   # the arc reaches the cabinet's front, the run along it
     assert box.YMin == pytest.approx(0, abs=1e-3) and box.XMax == pytest.approx(190, abs=1e-3)
     assert {"bottom", "shelf_01", "top"} <= set(shown)     # cut round the bend
