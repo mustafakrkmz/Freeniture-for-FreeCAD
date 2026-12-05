@@ -35,8 +35,10 @@ def test_the_catalogue_knows_the_colours_and_the_users_own_list_wins(tmp_path):
     assert {"Suntalam", "Suntalam Antrasit", "MDF Lam Ceviz"} <= set(catalog.material_names())
     assert catalog.sheet_for("Suntalam Ceviz", 18).grain and not catalog.sheet_for("Suntalam Antrasit", 18).grain
     assert catalog.board_material("Suntalam Antrasit").hex and not catalog.board_material("Suntalam").hex
-    made = catalog.board_material("Suntalam Kum Beji")
-    assert (made.type, made.colour, made.hex) == ("Suntalam", "Kum Beji", "")
+    made = catalog.board_material("Suntalam Benim Rengim")                   # a name no list has: type and colour
+    assert (made.type, made.colour, made.hex) == ("Suntalam", "Benim Rengim", "")
+    decor = catalog.board_material("Suntalam Kum Beji")                      # a decor colour (December 2026)
+    assert (decor.type, decor.colour) == ("Suntalam", "Kum Beji") and decor.hex
     own = tmp_path / "materials.local.json"
     own.write_text(json.dumps({"board_materials": [{"name": "Akrilik Kırmızı", "type": "Akrilik",
                                                     "colour": "Kırmızı", "hex": "#b02020"}]}), encoding="utf-8")

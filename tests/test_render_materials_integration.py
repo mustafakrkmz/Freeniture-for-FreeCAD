@@ -10,7 +10,7 @@ pytestmark = pytest.mark.integration
 
 def test_drilled_boards_keep_their_material_in_the_render(cad):
     from mobilya.services import render as service
-    decor = next(d for d in decors.decors() if d.brand == "Kastamonu Entegre")
+    decor = next(d for d in decors.decors() if d.type == "Parlak Panel")
     spec = Cabinet(width=600, height=720, depth=560, plinth_height=100, base_type="legs", door_count=0,
                    shelf_count=0, drawer_count=2, model_holes=True, material=decor.material,
                    front_material=decor.material)

@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 from typing import Any, Iterable
 
+from mobilya.domain.material_names import current as named
 from mobilya.domain.bound import panel_models
 from mobilya.domain.bound.board import EDGE_NAMES, Board
 from mobilya.domain.bound.panel_models import PanelModel
@@ -187,7 +188,7 @@ def rows(models: Iterable[dict[str, Any]], project_code: str = "", host: str | N
                          "outline_bands": tuple(shaped.band_flags()),
                          "band_mm": round(shaped.band_mm(), 3) if board.band_thickness else 0.0}
             result.append(CutlistRow(name, 1, board.length, board.width,
-                                     board.thickness, copy.get("material") or board.spec.panel.material, where,
+                                     board.thickness, named(copy.get("material") or board.spec.panel.material), where,
                                      band_length, band_width, board.grain(), board.band_thickness, copy["role"],
                                      "bound", hole_count(model, copy["role"]),
                                      production_id("", unit, bound_part_code(copy["role"])) if unit else "",
@@ -296,7 +297,8 @@ def face_jobs(models: Iterable[dict[str, Any]], project_code: str = "", canvas: 
             stem = f"{ascii_name(name)}__{ascii_name(face)}"
             stem = f"{part_id}__{stem}" if part_id else f"{copy['role']}__{stem}"
             jobs.append(FaceJob(stem, part_id, f"{name} — {face}", board.length, board.width, board.thickness,
-                                copy.get("material") or board.spec.panel.material, True, (), (), _band_sides(board),
+                                named(copy.get("material") or board.spec.panel.material), True, (), (),
+                                _band_sides(board),
                                 outline=face_outline(model, copy, board)))
     return jobs
 

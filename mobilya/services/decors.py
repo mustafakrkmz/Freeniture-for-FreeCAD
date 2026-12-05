@@ -1,11 +1,17 @@
-"""The makers' decors (November 2026): the list comes with Freeniture, the photos come from the makers' sites on use.
+"""The decor colours (November 2026; by colour only since December 2026): the list comes with Freeniture, the photos
+come from the makers' sites on use.
 
-``mobilya/data/decors.json`` (built by ``tools/import_decor_catalog.py``) lists every decor of the makers (AGT,
-Kastamonu Entegre, Starwood, Yıldız Entegre): its product line, code, name, finish, colour, whether it is a wood and
-the address of its photo on the maker's site. Each decor is a board material ("Kastamonu Evogloss P012 Soft Mat
-Mavi", type "Kastamonu Evogloss"): the 3D model draws it in its colour at once; its photo is fetched the first time
-the decor is used (a cabinet made of it, a render) and kept in the data folder's ``decors``, where the render finds
-it. No photo ships with the program. Without the internet, or with downloads turned off, the colour stays.
+``mobilya/data/decors.json`` (built by ``tools/import_decor_catalog.py``) lists the colours of the board makers'
+decors by their name only: no maker's name, no decor code. A colour several makers have is one entry with one colour
+(#rrggbb and its RGB, the makers' shade nearest the middle of theirs) and whether it is a wood; it comes in one or more
+board types (MDF Lam, Suntalam, Parlak Panel, Mat Panel, Akrilik Panel), each a board material named by type and
+colour ("MDF Lam Antrasit", type "MDF Lam", colour "Antrasit"), so a colour in two types stays two boards. The 3D model
+draws it in its colour at once; its photo (one maker's swatch of that colour and type) is fetched the first time it is
+used (a cabinet made of it, a render) and kept in the data folder's ``decors``, where the render finds it. No photo
+ships with the program. Without the internet, or with downloads turned off, the colour stays.
+
+The makers' names of before ("Kastamonu MDF Lam D143 Antrasit") are kept as the names a board was known by: ``find``
+finds the board by them, ``domain.material_names.current`` gives its name of today.
 """
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -18,7 +24,11 @@ import threading
 from typing import Any, Iterable
 import urllib.request
 
-from mobilya.services.board_materials import BoardMaterial
+from mobilya.domain.material_names import current, fold
+from mobilya.services.board_materials import BoardMaterial, default_name
+
+__all__ = ["Colour", "Decor", "allowed", "colours", "current", "decors", "fetch", "fetch_all", "find", "materials",
+           "photo_path", "prefetch", "types", "used"]
 
 LOG = logging.getLogger(__name__)
 DATA = Path(__file__).resolve().parents[1] / "data" / "decors.json"
@@ -27,31 +37,29 @@ PREFERENCE = "decor_downloads"          # photos fetched from the makers' sites 
 TIMEOUT = 15.0                          # seconds for one photo (a maker's site may be slow to answer first)
 MAX_BYTES = 8 * 1024 * 1024
 AGENT = "Freeniture decor photos"
-SHORT = {"Kastamonu Entegre": "Kastamonu", "Yıldız Entegre": "Yıldız"}
 _running: set[str] = set()
 _lock = threading.Lock()
 
 
 @dataclass(frozen=True)
 class Decor:
-    key: str
-    brand: str
-    series: str
-    code: str
-    name: str
-    finish: str
-    hex: str
+    """One colour in one board type: a board material ("MDF Lam Antrasit")."""
+    key: str                            # the photo's name in the data folder (kept as it was)
+    type: str                           # MDF Lam, Suntalam, Parlak Panel, Mat Panel, Akrilik Panel
+    name: str                           # the colour: Antrasit
+    finish: str                         # mat | parlak | ahsap | akrilik
+    hex: str                            # the colour's #rrggbb (one per colour, every type alike)
     grain: bool
-    url: str
-
-    @property
-    def type(self) -> str:
-        """The board product: the maker's short name and its line ("Kastamonu Evogloss")."""
-        return f"{SHORT.get(self.brand, self.brand)} {self.series}".strip()
+    url: str                            # the photo on a maker's site
+    was: tuple[str, ...] = ()           # the names it was known by before December 2026
 
     @property
     def material(self) -> str:
-        return " ".join(bit for bit in (self.type, self.code, self.name) if bit)
+        return default_name(self.type, self.name)
+
+    @property
+    def rgb(self) -> tuple[int, int, int]:
+        return tuple(int(self.hex[i:i + 2], 16) for i in (1, 3, 5))
 
     @property
     def photo(self) -> str:
@@ -59,44 +67,74 @@ class Decor:
         return re.sub(r"[^\w\-]+", "_", self.key).strip("_") + ".jpg"
 
     def board_material(self) -> BoardMaterial:
-        return BoardMaterial(self.material, self.type, " ".join(b for b in (self.code, self.name) if b), self.hex,
-                             self.code, self.grain, f"{self.brand} · {self.finish}" if self.finish else self.brand,
-                             self.photo)
+        return BoardMaterial(self.material, self.type, self.name, self.hex, "", self.grain, "", self.photo)
+
+
+@dataclass(frozen=True)
+class Colour:
+    """A colour of the list: its name, its #rrggbb and RGB, whether it is a wood and the boards it comes in."""
+    name: str
+    hex: str
+    rgb: tuple[int, int, int]
+    grain: bool
+    boards: tuple[Decor, ...]
+
+    @property
+    def types(self) -> tuple[str, ...]:
+        return tuple(board.type for board in self.boards)
+
+
+def _read(data: dict) -> tuple[Colour, ...]:
+    found = []
+    for item in data["colours"]:
+        name, shade = " ".join(str(item["name"]).split()), str(item["hex"]).lower()
+        boards = tuple(Decor(str(b.get("key", "")), str(b["type"]), name, str(b.get("finish", "")), shade,
+                             bool(b.get("grain", item.get("grain", False))), str(b.get("url", "")),
+                             tuple(str(w) for w in b.get("was", ()))) for b in item["boards"])
+        rgb = tuple(int(v) for v in item.get("rgb") or (int(shade[i:i + 2], 16) for i in (1, 3, 5)))
+        found.append(Colour(name, shade, rgb, bool(item.get("grain", False)), boards))
+    return tuple(found)
 
 
 @lru_cache(maxsize=1)
-def catalogue() -> tuple[tuple[dict, ...], tuple[Decor, ...]]:
-    """(the makers, the decors) of the shipped list; an unreadable list is no decors."""
+def colours() -> tuple[Colour, ...]:
+    """The colours of the shipped list, by name; an unreadable list is no colours."""
     try:
-        data = json.loads(DATA.read_text(encoding="utf-8"))
-        decors = tuple(Decor(**{k: item.get(k, "") for k in Decor.__dataclass_fields__}) for item in data["decors"])
-        return tuple(data.get("brands", ())), decors
+        return _read(json.loads(DATA.read_text(encoding="utf-8")))
     except (OSError, ValueError, KeyError, TypeError):
         LOG.warning("The decor list could not be read", exc_info=True)
-        return (), ()
+        return ()
 
 
+@lru_cache(maxsize=1)
 def decors() -> tuple[Decor, ...]:
-    return catalogue()[1]
+    """Every colour in every board type it comes in."""
+    return tuple(board for colour in colours() for board in colour.boards)
 
 
-def brands() -> tuple[dict, ...]:
-    return catalogue()[0]
+def types() -> list[str]:
+    """The board types of the colours, in the order they first come."""
+    return list(dict.fromkeys(decor.type for decor in decors()))
 
 
 @lru_cache(maxsize=1)
 def materials() -> tuple[BoardMaterial, ...]:
-    """Every decor as a board material, by maker, line and name."""
+    """Every colour in each of its board types as a board material, by name."""
     return tuple(sorted((decor.board_material() for decor in decors()), key=lambda m: m.name.casefold()))
 
 
 @lru_cache(maxsize=1)
 def _by_name() -> dict[str, Decor]:
-    return {" ".join(decor.material.split()).casefold(): decor for decor in decors()}
+    found = {fold(decor.material): decor for decor in decors()}
+    for decor in decors():
+        for old in decor.was:
+            found.setdefault(fold(old), decor)
+    return found
 
 
 def find(name: str) -> Decor | None:
-    return _by_name().get(" ".join(str(name).split()).casefold())
+    """The board of a name of today ("MDF Lam Antrasit") or of before ("Kastamonu MDF Lam D143 Antrasit")."""
+    return _by_name().get(fold(name))
 
 
 # ------------------------------------------------------------------------------------------- the photos

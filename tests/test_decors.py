@@ -1,6 +1,7 @@
 """November 2026: the makers' decors - the list ships with Freeniture (no photos), each decor is a material with its
 colour, its photo comes from the maker's site the first time it is used and is kept for the render; the default
-catalogue keeps plain colours. No test here goes to the internet."""
+catalogue keeps plain colours. December 2026: the list is by colour only (no maker's name), each colour in its board
+types. No test here goes to the internet."""
 import io
 import json
 import os
@@ -30,17 +31,16 @@ class _Answer(io.BytesIO):
 
 
 def test_the_shipped_list_and_the_decors_as_materials():
-    makers = {b["name"] for b in decors.brands()}
-    assert makers == {"AGT", "Kastamonu Entegre", "Starwood", "Yıldız Entegre"}
     found = decors.decors()
-    assert len(found) > 700 and all(d.hex.startswith("#") and d.url.startswith("http") for d in found)
+    assert len(decors.colours()) > 600 and len(found) > 800
+    assert all(d.hex.startswith("#") and d.url.startswith("http") for d in found)
     names = [m.name for m in decors.materials()]
     assert len(names) == len({n.casefold() for n in names})                    # each name once
-    assert all("\u0307" not in n for n in names)                               # "Ari̇s" written "Aris"
+    assert all("̇" not in n for n in names)                               # "Ari̇s" written "Aris"
     catalog = load_catalog(DEFAULTS)
-    some = found[0]
+    some = next(d for d in found if " ".join((d.type, d.name)) not in {m.name for m in catalog.board_materials})
     entry = catalog.board_material(some.material)
-    assert (entry.hex, entry.type, entry.photo) == (some.hex, some.type, some.photo)
+    assert (entry.hex, entry.type, entry.colour, entry.photo) == (some.hex, some.type, some.name, some.photo)
     assert some.material in catalog.material_names()
     plain = {m.name for m in catalog.board_materials}                         # the default catalogue: plain colours
     for name in ("Suntalam Beyaz", "Suntalam Krem", "Suntalam Kahverengi", "Suntalam Antrasit", "MDF Lam Siyah",
@@ -48,8 +48,7 @@ def test_the_shipped_list_and_the_decors_as_materials():
         assert name in plain
     assert "Suntalam Ahşap Desen" not in plain
     assert "decors" not in json.dumps(catalog.to_json()) and some.material not in json.dumps(catalog.to_json())
-    own = Catalog(board_materials=[decors.Decor(**{**some.__dict__}).board_material().__class__(
-        some.material, "Benim", hex="#000000")])
+    own = Catalog(board_materials=[some.board_material().__class__(some.material, "Benim", hex="#000000")])
     assert own.board_material(some.material).hex == "#000000"                  # the workshop's own entry wins
 
 
@@ -78,7 +77,7 @@ def test_only_the_decors_used_are_fetched_and_downloads_can_be_off(tmp_path, mon
     first, second = decors.decors()[2], decors.decors()[3]
     fetched = []
     monkeypatch.setattr(decors, "fetch", lambda d, data_dir, timeout=15.0: fetched.append(d.key) or Path("x"))
-    thread = decors.prefetch(["Suntalam Beyaz", first.material, first.material], tmp_path)
+    thread = decors.prefetch(["Suntalam", first.material, first.material], tmp_path)
     thread.join(5)
     assert fetched == [first.key]
     fetched.clear()
@@ -112,11 +111,15 @@ def test_the_import_tool_writes_the_list_without_photos(tmp_path):
          "images": [{"role": "swatch", "source_url": "https://x/b.jpg"}]}]}), encoding="utf-8")
     out = tmp_path / "decors.json"
     assert tool.main([str(tmp_path / "catalog"), "--out", str(out)]) == 0
-    data = json.loads(out.read_text(encoding="utf-8"))
-    first, second = data["decors"]
-    assert first["name"] == "Aris Gri" and first["code"] == "" and first["series"] == "MDF Lam / Suntalam"
-    assert second["grain"] is True and second["hex"] == "#aa8855" and not first["grain"]
-    assert "images" not in first and first["url"] == "https://x/a.jpg"
+    text = out.read_text(encoding="utf-8")
+    data = json.loads(text)
+    first, second = data["colours"]                                            # by name: Aris Gri, Doğal Meşe
+    assert first["name"] == "Aris Gri" and [b["type"] for b in first["boards"]] == ["MDF Lam", "Suntalam"]
+    assert first["boards"][0]["was"] == ["Yıldız MDF Lam / Suntalam Aris Gri"] and "was" not in first["boards"][1]
+    assert second["grain"] is True and second["hex"] == "#aa8855" and second["rgb"] == [170, 136, 85]
+    assert not first["grain"] and first["boards"][0]["url"] == "https://x/a.jpg" and "images" not in text
+    assert second["boards"][0]["was"] == ["Yıldız MDF Lam D1 Doğal Meşe"]
+    assert "brand" not in text and "Entegre" not in text and '"code"' not in text   # no maker in what ships
 
 
 def test_the_settings_centre_and_the_searchable_material_list(qt_app, tmp_path, monkeypatch):  # noqa: F811
@@ -126,14 +129,14 @@ def test_the_settings_centre_and_the_searchable_material_list(qt_app, tmp_path, 
     window = MobilyaApp(Settings(output_dir=tmp_path, data_dir=tmp_path / "data"), cad=ApiCad())
     try:
         center = window.open_settings(run=False)
-        assert center.decor_downloads.isChecked() and center.decor_brand.count() == 4
+        assert center.decor_downloads.isChecked() and center.decor_type.count() == 5
         center.decor_downloads.setChecked(False)
         assert window.prefs.get(decors.PREFERENCE) is False
-        assert center.matches("dekor") and center.matches("kastamonu")
+        assert center.matches("dekor") and center.matches("renk") and not center.matches("kastamonu")
         monkeypatch.setattr(decors, "fetch", lambda d, data_dir, timeout=15.0: Path("x"))
-        brand = center.decor_brand.itemData(0)
-        center.fetch_brand(brand, wait=True)
-        count = sum(1 for d in decors.decors() if d.brand == brand)
+        kind = center.decor_type.itemData(0)
+        center.fetch_type(kind, wait=True)
+        count = len({d.key for d in decors.decors() if d.type == kind})
         assert f"{count}" in center.decor_status.text()
         combo = window.form.material_inputs["material"]
         assert combo.count() > 700 and combo.completer().filterMode() == combo.completer().filterMode().MatchContains

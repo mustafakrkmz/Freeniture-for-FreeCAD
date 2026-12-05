@@ -30,7 +30,12 @@ def rgb(color: str) -> tuple:
 
 
 def material_color(material: str) -> tuple | None:
-    return _MATERIALS.get(" ".join(str(material).split()).casefold())
+    """The colour of a material name; December 2026: a maker's decor name of before is drawn in its colour's."""
+    from mobilya.domain.material_names import current
+    found = _MATERIALS.get(" ".join(str(material).split()).casefold())
+    if found is None and current(str(material)) != str(material):
+        found = _MATERIALS.get(" ".join(current(str(material)).split()).casefold())
+    return found
 
 
 def set_bands(bands) -> None:

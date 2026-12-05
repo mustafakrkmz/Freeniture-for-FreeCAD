@@ -3,7 +3,7 @@ a cabinet a material.
 
 The list is searchable (a word anywhere in the name or the type; Turkish letters or not) and grouped: the materials
 used recently first, then those of this project, those the board stock holds, the workshop's own materials and the
-makers' decors. Each line shows the colour (the decor photo when it has been fetched), the name, the thicknesses it
+decor colours (by board type and colour, December 2026). Each line shows the colour (the decor photo when it has been fetched), the name, the thicknesses it
 comes in and what the rack holds. A name that is not in the list can still be typed: "Use … as a new material". The
 value kept on the cabinet stays the material's name, as before.
 
@@ -28,7 +28,7 @@ PREFERENCE = "recent_materials"         # the names chosen last, newest first (p
 RECENT = 6                              # how many are kept
 PLAIN = "#e9e3d7"                       # the swatch of a material without a colour of its own
 SECTIONS = {"new": "", "recent": "Recently used", "project": "In this project", "stock": "In stock",
-            "workshop": "Your materials", "decors": "Makers' decors"}
+            "workshop": "Your materials", "decors": "Decor colours"}
 ROW = 44                                # px: one material
 HEAD = 26                               # px: a section's heading
 ENTRY = Qt.ItemDataRole.UserRole        # an item's Entry (None on a heading)
@@ -39,7 +39,7 @@ class Entry:
     """One material of the list."""
     name: str
     colour: str = PLAIN                 # #rrggbb
-    kind: str = ""                      # its type: Suntalam, MDF Lam, Kastamonu Evogloss…
+    kind: str = ""                      # its type: Suntalam, MDF Lam, Parlak Panel…
     thicknesses: tuple[float, ...] = ()     # mm: the catalogue's sheets and the stock's
     note: str = ""                      # what the rack holds of it ("in stock: 2 sheets…"), or ""
     held: bool = False
@@ -69,7 +69,7 @@ def matches(entry: Entry, words: str) -> bool:
 
 def entries(rows: Iterable[tuple], catalog: Any, stock: Any = None, recent: Iterable[str] = (),
             project: Iterable[str] = (), data_dir: Path | str | None = None) -> list[Entry]:
-    """The list in its order: the recent names, this project's, the stock's, the workshop's, the makers' decors.
+    """The list in its order: the recent names, this project's, the stock's, the workshop's, the decor colours.
     ``rows`` are (name, colour, stock note, in stock) as ``stock_dialog.material_choices`` gives them."""
     from mobilya.services.materials import _key
     sizes: dict[str, set] = {}

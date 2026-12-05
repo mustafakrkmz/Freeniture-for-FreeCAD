@@ -53,6 +53,12 @@ class PanelModel:
             raise ValueError(tr("Panel model: the key must be lower-case letters, digits and _ (at most 60)."))
         object.__setattr__(self, "name", _text(self.name, tr("name"), 80))
         object.__setattr__(self, "material", _text(self.material, tr("material")))
+        from mobilya.domain.material_names import current
+        if current(self.material) != self.material:      # December 2026: a maker's decor name of before
+            old = self.material
+            object.__setattr__(self, "material", current(old))
+            if self.name.casefold().startswith(old.casefold()):
+                object.__setattr__(self, "name", _text(self.material + self.name[len(old):], tr("name"), 80))
         thickness = self.thickness
         if isinstance(thickness, bool) or not isinstance(thickness, (int, float)) or not math.isfinite(thickness) \
                 or not THICKNESS[0] <= thickness <= THICKNESS[1]:

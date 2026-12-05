@@ -844,43 +844,44 @@ class SettingsCenter(QDialog):
             self.show_message(tr("Material libraries: {names}", names=", ".join(codes) or tr("none")), True)
 
     def _decors(self, page: Page) -> None:
-        """November 2026: the makers' decors: the list comes with Freeniture, each photo from the maker's site the
-        first time the decor is used; downloads can be turned off, and a maker's photos fetched at once."""
+        """November 2026: the decor colours (December 2026: by colour only, no maker's name): the list comes with
+        Freeniture, each photo from a maker's site the first time the colour is used; downloads can be turned off,
+        and the photos of a board type fetched at once."""
         from mobilya.services import decors
-        known = decors.brands()
         counts: dict[str, int] = {}
         for decor in decors.decors():
-            counts[decor.brand] = counts.get(decor.brand, 0) + 1
-        page.section(tr("Makers' decors"))
+            counts[decor.type] = counts.get(decor.type, 0) + 1
+        page.section(tr("Decor colours"))
         self.decor_downloads = QCheckBox(tr("Fetch them from the makers' sites"))
         self.decor_downloads.setChecked(decors.allowed(self.app.prefs))
         self.decor_downloads.toggled.connect(lambda on: self.app.prefs.set(decors.PREFERENCE, bool(on)))
         self._setting(page, tr("Decor photos"), self.decor_downloads, tr(
-            "Makers' decors: {makers}. Each one is a material (its 3D colour at once); its photo comes from the "
-            "maker's site the first time it is used and is kept on this computer for the render.",
-            makers=", ".join(f"{b['name']} ({counts.get(b['name'], 0)})" for b in known)) + " " + tr("Default: on."),
-            "dekor resim fotoğraf indir internet decor photo download kastamonu agt starwood yıldız")
-        self.decor_brand = _combo([(b["name"], f"{b['name']} ({counts.get(b['name'], 0)})") for b in known],
-                                  length=12)
+            "Decor colours: {count} colours in {types}. Each colour is a material in every board type it comes in "
+            "(its 3D colour at once); its photo comes from a maker's site the first time it is used and is kept on "
+            "this computer for the render.", count=len(decors.colours()),
+            types=", ".join(f"{kind} ({count})" for kind, count in counts.items())) + " " + tr("Default: on."),
+            "dekor desen renk resim fotoğraf indir internet decor colour photo download")
+        self.decor_type = _combo([(kind, f"{kind} ({count})") for kind, count in counts.items()], length=12)
         fetch = QPushButton(tr("Fetch all its photos"))
-        fetch.setToolTip(tr("For a workshop without the internet: every photo of the maker now, in the background"))
-        fetch.clicked.connect(lambda: self.fetch_brand(self.decor_brand.currentData()))
-        self.decor_status = _note(tr("For a workshop without the internet: every photo of the maker now, in the "
+        fetch.setToolTip(tr("For a workshop without the internet: every photo of the board type now, in the "
+                            "background"))
+        fetch.clicked.connect(lambda: self.fetch_type(self.decor_type.currentData()))
+        self.decor_status = _note(tr("For a workshop without the internet: every photo of the board type now, in the "
                                      "background"))
-        maker = QWidget()
-        stack = QVBoxLayout(maker)                 # the maker over its button: never wider than the page
+        kind = QWidget()
+        stack = QVBoxLayout(kind)                  # the type over its button: never wider than the page
         stack.setContentsMargins(0, 0, 0, 0)
         stack.setSpacing(4)
-        stack.addWidget(self.decor_brand)
+        stack.addWidget(self.decor_type)
         stack.addWidget(fetch)
-        self._setting(page, tr("Offline photos"), maker, self.decor_status, "dekor resim toplu indir offline",
-                      focus=self.decor_brand)
+        self._setting(page, tr("Offline photos"), kind, self.decor_status, "dekor desen renk resim toplu indir offline",
+                      focus=self.decor_type)
 
-    def fetch_brand(self, brand: str, wait: bool = False) -> None:
-        """Every photo of a maker, four at a time in the background; the line under it counts them."""
+    def fetch_type(self, kind: str, wait: bool = False) -> None:
+        """Every photo of a board type's colours, four at a time in the background; the line under it counts them."""
         import threading
         from mobilya.services import decors
-        chosen = [d for d in decors.decors() if d.brand == brand]
+        chosen = list({d.key: d for d in decors.decors() if d.type == kind}.values())   # one photo once
         if not chosen:
             return
         state = {"done": 0, "count": len(chosen), "ok": None}
@@ -891,16 +892,16 @@ class SettingsCenter(QDialog):
 
         def show() -> None:
             if state["ok"] is None:
-                self.decor_status.setText(tr("Fetching {brand}: {done} / {count}", brand=brand, done=state["done"],
+                self.decor_status.setText(tr("Fetching {brand}: {done} / {count}", brand=kind, done=state["done"],
                                              count=state["count"]))
                 return
             timer.stop()
-            self.decor_status.setText(tr("{brand}: {ok} of {count} photos on this computer.", brand=brand,
+            self.decor_status.setText(tr("{brand}: {ok} of {count} photos on this computer.", brand=kind,
                                          ok=state["ok"], count=state["count"]))
 
         timer = QTimer(self)
         timer.timeout.connect(show)
-        worker = threading.Thread(target=run, name="freeniture-decor-brand", daemon=True)
+        worker = threading.Thread(target=run, name="freeniture-decor-type", daemon=True)
         worker.start()
         timer.start(400)
         show()

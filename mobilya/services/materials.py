@@ -13,7 +13,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from mobilya.domain import suppliers
+from mobilya.domain import material_names, suppliers
 from mobilya.domain.appliances import DEFAULT_APPLIANCES, DEFAULTS_BY_KEY, ApplianceType, find_type, merge_types
 from mobilya.errors import FurnitureError
 from mobilya.services import board_materials
@@ -67,7 +67,9 @@ class SheetMaterial:
 
 
 def _key(material: str, thickness: float) -> tuple[str, float]:
-    return material.strip().casefold(), round(float(thickness), 3)
+    """A board as boards are compared: its material's name of today (December 2026: a maker's decor name of before
+    is its colour's, ``domain.material_names``), any case, and its thickness."""
+    return material_names.current(material.strip()).strip().casefold(), round(float(thickness), 3)
 
 
 @dataclass
@@ -95,23 +97,34 @@ class Catalog:
     override_error: str = field(default="", compare=False, repr=False)
 
     def sheet_for(self, material: str, thickness: float) -> SheetMaterial:
+        """The catalogue's sheet of a material and thickness: the one of that very name first, else one of a name
+        of before or of today of the same board (December 2026: the makers' decor names became colours)."""
         wanted = _key(material, thickness)
+        alike = None
         for sheet in self.sheets:
             if _key(sheet.material, sheet.thickness) == wanted:
-                return sheet
+                if sheet.material.strip().casefold() == material.strip().casefold():
+                    return sheet
+                alike = alike or sheet
+        if alike is not None:
+            return alike
         entry = self._material(material)
         return SheetMaterial(material, thickness, grain=bool(entry and entry.grain), known=False)
 
     def _material(self, name: str) -> BoardMaterial | None:
-        """The workshop's entry of a name, else the maker's decor of that name (looked up by name, not walked)."""
+        """The workshop's entry of a name, else the decor colour of that name (looked up by name, not walked). A
+        maker's decor name of before (December 2026) is its colour's of today: the workshop's entry of that name
+        first."""
         from mobilya.services import decors
         entry = board_materials.find(self.board_materials, name)
+        if entry is None and (today := material_names.current(name)) != name:
+            entry = board_materials.find(self.board_materials, today)
         if entry is None and (decor := decors.find(name)) is not None:
             entry = decor.board_material()
         return entry
 
     def materials(self) -> list[BoardMaterial]:
-        """The workshop's materials, then the makers' decors (November 2026, ``services.decors``: shipped, never
+        """The workshop's materials, then the decor colours (November 2026, ``services.decors``: shipped, never
         saved in the user's file); a name of the workshop's own list wins."""
         from mobilya.services import decors
         own = {" ".join(m.name.split()).casefold() for m in self.board_materials}

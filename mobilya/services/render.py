@@ -244,6 +244,10 @@ def decors_of(catalog: Any, data_dir: Path | None) -> dict[str, model.Decor]:
         found[" ".join(material.name.split()).casefold()] = model.Decor(
             material.hex, material.grain, photo if photo and Path(photo).is_file() else "",
             getattr(material, "size", 0.0))
+    from mobilya.domain.material_names import renamed
+    for old, today in renamed().items():        # December 2026: a model built before still names a maker's decor
+        if old not in found and (look := found.get(today.casefold())) is not None:
+            found[old] = look
     return found
 
 

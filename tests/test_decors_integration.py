@@ -17,7 +17,7 @@ def test_a_decor_cabinet_in_its_colour_and_the_searchable_list(gui):
     from mobilya.cad.edge_colors import rgb
     _, workbench = gui
     controller = workbench.app()
-    decor = next(d for d in decors.decors() if d.brand == "Kastamonu Entegre")
+    decor = next(d for d in decors.decors() if d.type == "Parlak Panel")
     controller.prefs.set(decors.PREFERENCE, False)          # no download in a test: the colour alone
     try:
         controller.new_project()

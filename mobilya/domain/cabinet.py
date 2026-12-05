@@ -1057,6 +1057,7 @@ class Cabinet:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "overrides", normalise(self.overrides, override_keys, EXCLUSIVE_KEYS))
+        self._rename_materials()
         object.__setattr__(self, "rule_values", normalise(self.rule_values, rule_keys, ()))
         if not isinstance(self.rule_set, str) or len(self.rule_set) > 160:
             raise ValueError(tr("The production rule set of a cabinet is a short text."))
@@ -1334,6 +1335,21 @@ class Cabinet:
         if entry[1] is None:
             entry[1] = hash(_HASHED(self))
         return entry[1]
+
+    def _rename_materials(self) -> None:
+        """December 2026: a maker's decor name of before ("Kastamonu MDF Lam D143 Antrasit") read as its colour's
+        name of today ("MDF Lam Antrasit", ``domain.material_names``): an older project's boards find their sheets,
+        their colours and their stock, and a cabinet of old and new names nests them as one board."""
+        from .material_names import current
+        for name in ("material", "back_material", "front_material", "worktop_material"):
+            value = getattr(self, name)
+            if isinstance(value, str) and current(value) != value:
+                object.__setattr__(self, name, current(value))
+        if any(o.key == "material" and isinstance(o.value, str) and current(o.value) != o.value
+               for o in self.overrides):
+            from .overrides import Override
+            object.__setattr__(self, "overrides", tuple(
+                Override(o.role, o.key, current(o.value)) if o.key == "material" else o for o in self.overrides))
 
     def _check_bends(self) -> None:
         """November 2026: kerf-bent edges: the kerfs, a radius they close, a carcass and a front that take them."""
