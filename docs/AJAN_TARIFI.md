@@ -1,6 +1,6 @@
 # Ajan tarifi: siparişten üretim dosyalarına
 
-Bu sayfa bir yapay zekâ ajanının (küçük bir model de olur) bir mobilya siparişini Mobilya'nın bütün çıktılarına
+Bu sayfa bir yapay zekâ ajanının (küçük bir model de olur) bir mobilya siparişini Freeniture'ın bütün çıktılarına
 çevirmesi içindir. Depoyu okumana gerek yok: yalnız bu sayfa, [agent_cheatsheet.json](agent_cheatsheet.json)
 (alanlar, birimler, seçenekler, hazır dolaplar) ve [agent_job_template.json](agent_job_template.json) (iş dosyası
 kalıbı) yeter. Çalışmış bir örnek: [agent_example_tv_unit.json](agent_example_tv_unit.json).

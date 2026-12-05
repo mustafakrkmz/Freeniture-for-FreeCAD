@@ -485,8 +485,8 @@ UNLISTED = ("Mobilya_Tree", "Mobilya_CutList", "Mobilya_Report", "Mobilya_Drawin
 
 
 def experimental_refusal() -> str:
-    return tr("This belongs to the experimental features (solid-wood furniture, canvas, bound parts), which are "
-              "hidden: ⚙ › Hidden menus shows them.")
+    return tr("This belongs to the experimental features (bound parts), which are hidden: ⚙ › Hidden menus shows "
+              "them.")
 
 
 def _shown(groups: list) -> list:

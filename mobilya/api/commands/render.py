@@ -45,8 +45,7 @@ def render_options(session: Any, args: dict[str, Any], dry_run: bool) -> dict[st
 
 
 @command("render_image", "Render an image",
-         "A photo-like image of what the 3D view shows (cabinets, worktops, canvases, bound parts, solid-wood pieces, "
-         "the room's walls), rendered by Blender's Cycles in the background and saved as PNG in the output folder's "
+         "A photo-like image of what the 3D view shows (cabinets, worktops, bound parts, the room's walls), rendered by Blender's Cycles in the background and saved as PNG in the output folder's "
          "Render folder. light: studio (a seamless backdrop), daylight (the room, sky and sun) or evening (warm "
          "lights, LED strips under the wall units). camera: view (as the 3D view), front, three_quarter, "
          "three_quarter_right, two_point (uprights stay vertical), top, or batch (front and both three-quarters). "

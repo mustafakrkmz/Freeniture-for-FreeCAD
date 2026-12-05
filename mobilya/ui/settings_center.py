@@ -1476,11 +1476,10 @@ class SettingsCenter(QDialog):
         self.experimental.setChecked(experimental.enabled())
         self.experimental.toggled.connect(self.show_experimental)
         self._setting(page, tr("Experimental features"), self.experimental, tr(
-            "Solid-wood furniture, the furniture canvas and bound parts.") + " " + tr(
-            "Shown, they come back in the panel (Furniture type), in the lessons and for the assistant; the Edit in "
-            "canvas entry of the menu and toolbar comes back after FreeCAD is restarted. A project that already holds "
-            "such pieces opens and keeps them either way.") + " " + tr("Default: off."),
-            "gizli deneysel experimental masif solid tuval canvas bağlı bound hidden menü")
+            "Bound parts.") + " " + tr(
+            "Shown, they come back in the panel (Furniture type), in the lessons and for the assistant. A project that "
+            "already holds such pieces opens and keeps them either way.") + " " + tr("Default: off."),
+            "gizli deneysel experimental bağlı bound hidden menü")
         page.reset = lambda: self.experimental.setChecked(False)
         page.reset_text = tr("Hide the experimental features again? Projects that hold such pieces keep them.")
 

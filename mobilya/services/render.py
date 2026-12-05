@@ -262,7 +262,7 @@ def prepare(cad: Any, document: str, project: dict[str, Any] | None, options: mo
         raise FurnitureError(problem)
     found, view = parts(cad, document, project)
     if not any(p.kind != "wall" for p in found):
-        raise FurnitureError(tr("There is nothing to render: make a cabinet, a piece or a canvas first."))
+        raise FurnitureError(tr("There is nothing to render: make a cabinet first."))
     folder = output_folder(output_dir, project_name)
     folder.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")

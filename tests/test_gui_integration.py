@@ -170,27 +170,26 @@ def test_kitchen_project_end_to_end(gui, tmp_path):
     ok(controller, controller.save_project)
     assert "Kaydedildi" in last_line(controller)
 
-    # Evidence screenshots for the documentation.
-    (ROOT / "docs").mkdir(exist_ok=True)
+    # Evidence screenshots, in the test's own folder (never in the repository: they show the test's paths).
     workbench.show_outputs()
     controller.tabs.setCurrentWidget(controller.drawing_tab)
     settle(0.3)
-    assert controller.outputs.grab().save(str(ROOT / "docs/gui_cabinet.png"))
+    assert controller.outputs.grab().save(str(output / "gui_cabinet.png"))
     controller.tabs.setCurrentWidget(controller.sheet_tab)
     settle(0.3)
-    assert controller.outputs.grab().save(str(ROOT / "docs/gui_sheet_plan.png"))
-    assert controller.panel.grab().save(str(ROOT / "docs/gui_panel.png"))
+    assert controller.outputs.grab().save(str(output / "gui_sheet_plan.png"))
+    assert controller.panel.grab().save(str(output / "gui_panel.png"))
     workbench.show_3d_view()
     controller.set_view("isometric")
     settle(0.3)
     view = FreeCADGui.getDocument(controller.document).mdiViewsOfType("Gui::View3DInventor")[0]
-    view.saveImage(str(ROOT / "docs/cabinet_preview.png"), 1400, 900, "White")  # OpenGL: grab() sees nothing
-    assert (ROOT / "docs/cabinet_preview.png").stat().st_size > 5000
+    view.saveImage(str(output / "cabinet_preview.png"), 1400, 900, "White")  # OpenGL: grab() sees nothing
+    assert (output / "cabinet_preview.png").stat().st_size > 5000
     summary = [{k: c[k] for k in ("label", "parameters", "placement", "part_count", "bbox_mm")}
                for c in controller.project["cabinets"]]
     report = {"acceptance": "PASS", "freecad": ".".join(FreeCAD.Version()[:3]), "cabinets": summary,
               "sheet_counts": {f"{m} {t:g}": n for (m, t), n in controller.analysis.nesting.sheet_counts().items()}}
-    (ROOT / "docs/gui_evidence.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    (output / "gui_evidence.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     FreeCAD.closeDocument(controller.document)
     settle()
     assert controller.document is None
