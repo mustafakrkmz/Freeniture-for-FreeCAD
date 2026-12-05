@@ -108,16 +108,52 @@ def _handle_blocked(boards: list[CabinetPart], zs: list[float]) -> CabinetPart |
                  if board.position[2] - margin + 1e-6 < z < board.position[2] + board.size[2] + margin - 1e-6), None)
 
 
-def _door_centre(leaf: DoorLeaf, elevation: float, setup: HandleSetup, boards: list[CabinetPart]) -> float:
-    """The handle centre above the door's bottom edge by its alignment, moved (only when needed, as little as
-    possible) so that no screw head sits against one of the boards behind it."""
+HANDLE_LINE_WIDTH = 12.0        # mm: a door's shape is measured this wide round the handle line (a bar's Ø)
+
+
+def door_span(cabinet: Cabinet, leaf: DoorLeaf, x: float) -> tuple[float, float]:
+    """December 2026: (low, high) above the door's bottom edge where the door has board along its handle line at
+    cabinet ``x`` (``HANDLE_LINE_WIDTH`` wide): its whole height, less a corner its own shape takes (a door rounded
+    beside a bent edge)."""
+    height = leaf.size[2]
+    part = next((p for p in cabinet.parts() if p.role == leaf.role), None)
+    if part is None or not part.shape or part.thickness_axis != "Y":
+        return 0.0, height
+    from ..board_shape import crossings, local, polygon
+    points = [(part.position[0] + q[0], part.position[2] + q[2] - leaf.position[2])
+              for q in (local(a, b, part.size, part.thickness_axis) for a, b in polygon(part.shape))]
+    low, high = 0.0, height
+    for at in (x - HANDLE_LINE_WIDTH / 2, x, x + HANDLE_LINE_WIDTH / 2):
+        spans = crossings(points, 0, at)
+        if not spans:
+            continue
+        a, b = max(spans, key=lambda span: span[1] - span[0])
+        low, high = max(low, a), min(high, b)
+    return low, high
+
+
+def _door_range(leaf: DoorLeaf, setup: HandleSetup, span: tuple | None) -> tuple[float, float]:
+    """Where a door handle's centre can go: its end holes ``end`` from the door's ends, or from the edge of the door's
+    shape along the handle line (``span``, ``door_span``)."""
+    half = setup.spacing / 2
+    low_edge, high_edge = span if span is not None else (0.0, leaf.size[2])
+    low = max(setup.end + half, low_edge + setup.end + half)
+    return low, min(leaf.size[2] - setup.end - half, high_edge - setup.end - half)
+
+
+def _door_centre(leaf: DoorLeaf, elevation: float, setup: HandleSetup, boards: list[CabinetPart],
+                 span: tuple | None = None) -> float:
+    """The handle centre above the door's bottom edge by its alignment, kept on the door's shape (``span``), moved
+    (only when needed, as little as possible) so that no screw head sits against one of the boards behind it."""
     half = setup.spacing / 2
     bottom, height = leaf.position[2], leaf.size[2]
     rule = _handle_centre(elevation, bottom, height, half, setup.end, setup.align)
+    low, high = _door_range(leaf, setup, span)
+    if low <= high + 1e-6:
+        rule = min(max(rule, low), high)
     offsets = (-half, half) if half else (0.0,)
     if not boards or _handle_blocked(boards, [bottom + rule + s for s in offsets]) is None:
         return rule
-    low, high = setup.end + half, height - setup.end - half
     margin = HANDLE_HEAD / 2 + HANDLE_HEAD_ROOM
     options = [round(edge - bottom - s, 1) for board in boards
                for edge in (board.position[2] - margin, board.position[2] + board.size[2] + margin) for s in offsets]
@@ -134,18 +170,18 @@ def door_handle_rule(cabinet: Cabinet, leaf: DoorLeaf, elevation: float = 0.0, h
     setup = handle_setup(cabinet, leaf.role)
     if half is not None:
         setup = replace(setup, spacing=2 * half)
-    return _door_centre(leaf, elevation, setup, _boards_at(_door_boards(cabinet, leaf),
-                                                           door_handle_x(leaf, setup.edge)))
+    x = door_handle_x(leaf, setup.edge)
+    return _door_centre(leaf, elevation, setup, _boards_at(_door_boards(cabinet, leaf), x), door_span(cabinet, leaf, x))
 
 
-def _door_place(leaf: DoorLeaf, elevation: float, setup: HandleSetup, boards: list[CabinetPart]) -> tuple[float, str]:
+def _door_place(leaf: DoorLeaf, elevation: float, setup: HandleSetup, boards: list[CabinetPart],
+                span: tuple | None = None) -> tuple[float, str]:
     """(centre, problem): the aligned centre moved by the handle's own offset; an offset that would take the handle
-    off the door is not applied (problem)."""
-    half = setup.spacing / 2
-    rule = _door_centre(leaf, elevation, setup, boards)
+    off the door (or off its shape, ``span``) is not applied (problem)."""
+    rule = _door_centre(leaf, elevation, setup, boards, span)
     if not setup.offset or setup.kind == "none":
         return rule, ""
-    low, high = setup.end + half, leaf.size[2] - setup.end - half
+    low, high = _door_range(leaf, setup, span)
     if low - 1e-6 <= rule + setup.offset <= high + 1e-6:
         return rule + setup.offset, ""
     return rule, tr("{part}: the handle would come off the door; from where the rule puts it, it can move from {low} "
@@ -159,8 +195,9 @@ def door_handle(cabinet: Cabinet, leaf: DoorLeaf, elevation: float = 0.0) -> tup
     boards behind the door: ``door_handle_rule``) moved by the door's own exception; an offset that would take the
     handle off the door is not applied ("problem")."""
     setup = handle_setup(cabinet, leaf.role)
-    boards = _boards_at(_door_boards(cabinet, leaf), door_handle_x(leaf, setup.edge))
-    centre, problem = _door_place(leaf, elevation, setup, boards)
+    x = door_handle_x(leaf, setup.edge)
+    boards = _boards_at(_door_boards(cabinet, leaf), x)
+    centre, problem = _door_place(leaf, elevation, setup, boards, door_span(cabinet, leaf, x))
     return setup.kind, setup.spacing, centre, problem
 
 
@@ -198,7 +235,7 @@ def door_handle_layout(cabinet: Cabinet, leaf: DoorLeaf, elevation: float = 0.0,
         return host, ([(x - half, z), (x + half, z)] if setup.spacing else [(x, z)]), "", ""
     x = door_handle_x(leaf, setup.edge)
     boards = _boards_at(boards, x)
-    centre, problem = _door_place(leaf, elevation, setup, boards)
+    centre, problem = _door_place(leaf, elevation, setup, boards, door_span(cabinet, leaf, x))
     centre += leaf.position[2]
     points = [(x, centre - half), (x, centre + half)] if setup.spacing else [(x, centre)]
     board = _handle_blocked(boards, [z for _, z in points])

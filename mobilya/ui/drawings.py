@@ -209,10 +209,15 @@ def paint_elevation(painter: QPainter, rect: QRectF, cabinet: Cabinet, show_fron
     if appliances:     # nothing stands in front of them
         _paint_fittings(painter, frame, appliances, 0, 2)
     if show_fronts:
+        shaped = {p.role: p for p in parts if p.group == "front" and not _plain(p)}
         for leaf in cabinet.door_leaves():
             if leaf.axis == "X":     # the second door of an L corner is seen edge-on
+                painter.save()
+                if leaf.role in shaped:      # December 2026: a door of its own shape: the lines on it, not past it
+                    painter.setClipPath(_part_path(frame, shaped[leaf.role], 0, 2), Qt.ClipOperation.IntersectClip)
                 _opening_lines(painter, frame.rect(leaf.position[0], leaf.position[2], leaf.size[0], leaf.size[2]),
                                leaf.hinge_side)
+                painter.restore()
     _paint_worktop(painter, frame, cabinet)
     if cabinet.duct_diameter and not show_fronts:      # K+: the hood's duct through the boards above it
         from mobilya.domain.drilling import duct_boards, duct_centre

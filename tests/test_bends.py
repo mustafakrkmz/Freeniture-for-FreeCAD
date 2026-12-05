@@ -305,3 +305,26 @@ def test_a_section_sees_a_board_cut_round_the_arc_as_it_is():
     found = S.section(BENT, S.Cut("A", "front", "Z", 400, 1))
     tops = [outline for outline in found.beyond_shapes if len(outline) > 4]
     assert tops and not any(box[0] == pytest.approx(-600) and box[1] == pytest.approx(0) for box in found.beyond)
+
+
+def test_a_door_rounded_beside_a_bent_edge_keeps_its_handle_on_the_board():
+    """A wall door rounded under a side bent into the top: its handle holes stay HANDLE_END from the rounded edge
+    along the handle line (before December 2026 the top hole was 13 mm from it and the bar stood over the edge), the
+    3D handle with them; a plain door is unchanged."""
+    from mobilya.domain.drilling.common import HANDLE_END
+    from mobilya.domain.drilling.handle_holes import door_handle_x, door_span
+    from mobilya.domain.fittings import fittings
+    spec = replace(WALL, bends=("top_left radius=150 extend=40",))
+    leaf = spec.door_leaves()[0]
+    x = door_handle_x(leaf)
+    low, high = door_span(spec, leaf, x)
+    assert low == 0 and high < leaf.size[2] - 50                        # the rounded corner over the handle line
+    holes = [h for h in drilling_plan(spec).for_role(leaf.role) if h.purpose == "handle"]
+    assert len(holes) == 2 and max(h.origin[2] for h in holes) <= high - HANDLE_END + 1e-6
+    bar = next(f for f in fittings(spec) if f.kind == "bar")
+    top = max(s.origin[2] + (s.size[1] if s.direction[2] else 0) for s in bar.solids)
+    assert top < leaf.position[2] + high - 10                            # the bar's end on the board, clear of it
+    plain = WALL.door_leaves()[0]
+    assert door_span(WALL, plain, door_handle_x(plain)) == (0.0, plain.size[2])
+    assert max(h.origin[2] for h in drilling_plan(WALL).for_role(plain.role) if h.purpose == "handle") == \
+        pytest.approx(plain.size[2] - HANDLE_END)
