@@ -26,7 +26,7 @@ from .drilling import CABINEO_AXIS, CABINEO_DEPTH, CABINEO_FIRST, CABINEO_PITCH,
 from .suppliers import article_key, sources_text
 
 __all__ = ["HardwareItem", "hardware", "drilling_notes", "hinge_arms", "hinge_count", "hinge_positions", "hinge_key",
-           "hinge_description", "widest_door_hinges", "minifix_line", "dowel_line"]
+           "hinge_description", "widest_door_hinges", "minifix_line", "dowel_line", "wall_hangers", "hanging_note"]
 BACK_SCREW_SPACING = 150
 BACK_NAIL_SPACING = 100         # November 2026: a nailed (stapled) back, about every 100 mm along the edges
 LEG_SCREWS = 4              # screws per leg mounting plate
@@ -302,13 +302,18 @@ def hardware(cabinet: Cabinet, plan: DrillingPlan | None = None) -> list[Hardwar
             _system_hinges(own, count, add)
     add("hinge_bifold", tr("Bi-fold hinge Ø35 cup, joins two doors at 90°"), counts["bifold_hinge"],
         note=tr("cup {edge} mm from the corner edge of door 2", edge=f"{BIFOLD_EDGE:g}"))
+    # The cup is screwed into its Ø2.5 pilots with chipboard screws (a press-in cup sits on its dowels); the mounting
+    # plate goes into the Ø5 system holes of the 37 line, which take Euro screws 6.3 mm, not chipboard screws.
     pressed = cabinet.hinge_system is not None and bool(cabinet.hinge_system.fixing_hole)
-    if pressed:     # stage F: press-in dowels hold the cup; screws only for the plates
-        add("hinge_screw_3.5x16", tr("Hinge screw 3.5×16"), counts["hinge"] * 2 + counts["bifold_hinge"] * 4,
-            note=tr("2 per hinge for the plate (the cup is pressed in on its dowels)"))
-    else:
-        add("hinge_screw_3.5x16", tr("Hinge screw 3.5×16"), (counts["hinge"] + counts["bifold_hinge"]) * 4,
-            note=tr("4 per hinge"))
+    cups = (0 if pressed else counts["hinge"] * 2) + counts["bifold_hinge"] * 4
+    add("hinge_screw_3.5x16", tr("Hinge screw 3.5×16"), cups,
+        note=tr("2 per hinge cup, in its Ø2.5 pilot holes (a bi-fold hinge: 4)"))
+    own = own_hinges(cabinet, plan)
+    plate_screws = _plate_screws(cabinet, counts["hinge"] - sum(own.values()))
+    for (_, angle, system), count in own.items():
+        plate_screws += _plate_screws(_own_hinge_cabinet(cabinet, angle, system), count)
+    add("euro_screw_6.3x13", tr("Euro screw 6.3×13 (system screw)"), plate_screws,
+        note=tr("for the hinges' mounting plates, in the Ø5 system holes"))
     fronts = (0 if cabinet.sliding else cabinet.total_doors) + cabinet.total_drawers      # sliding: their stops
     _sliding_lines(cabinet, counts, add)
     _gola_lines(cabinet, add)
@@ -441,6 +446,21 @@ def _cabineo_note(cabinet: Cabinet) -> str:
               pocket=f"{CABINEO_POCKET:g}", depth=f"{CABINEO_DEPTH:g}", pitch=f"{CABINEO_PITCH:g}",
               first=f"{CABINEO_FIRST:g}", hole=hole, axis=f"{CABINEO_AXIS:g}",
               least=f"{least:g}")
+
+
+def _plate_screws(cabinet: Cabinet, count: int) -> int:
+    """December 2026: the Euro screws for ``count`` mounting plates: one per plate hole, none when the supplier's
+    plate comes with its Euro screws pre-mounted (Hettich's and Grass's cross plates)."""
+    system = cabinet.hinge_system
+    if count <= 0:
+        return 0
+    if system is None:
+        return count * 2                                # Freeniture's plate: two holes 32 mm apart
+    plate = hinge_geometry(cabinet).setting.plate
+    offered = [plate] if plate is not None else system.plate_codes(cabinet.door_overlay)
+    if offered and all("euro screw" in (a.text or "").lower() for a in offered):
+        return 0
+    return count * len(system.plate_holes)
 
 
 def _system_hinges(cabinet: Cabinet, count: int, add) -> None:
@@ -592,6 +612,30 @@ def _handles(add, counts) -> None:
         else:
             code = f"handle_{model}" + (f"_{spacing:g}" if spacing else "") + (f"_{finish}" if finish else "")
             add(code, describe(model, spacing, finish), counts[key])
+
+
+WALL_HANGERS = 2            # December 2026: one in each top back corner of a wall unit (an L corner: two per arm)
+
+
+def wall_hangers(cabinet: Cabinet) -> HardwareItem:
+    """December 2026: the hangers of a cabinet hung on the wall (the project knows it hangs: ``kitchen.row_of``). A
+    concealed, adjustable hanger hooks over a steel wall rail behind a back set in (a groove 18 mm in from the rear
+    edge); a back nailed on the rear edges leaves it no room, so that cabinet needs hangers made for it."""
+    count = WALL_HANGERS * (2 if cabinet.corner_type == "l_shape" else 1)
+    if cabinet.back_type == "surface":
+        return HardwareItem("wall_hanger_surface", tr("Wall-cabinet hanger for a back nailed on"), count, tr("pcs"),
+                            tr("{count} per wall unit, in its top back corners", count=count))
+    return HardwareItem("wall_hanger", tr("Wall-cabinet hanger, concealed and adjustable"), count, tr("pcs"),
+                        tr("{count} per wall unit, in its top back corners", count=count))
+
+
+def hanging_note(cabinet: Cabinet) -> str:
+    """December 2026: what to know before hanging a wall unit whose back is nailed on."""
+    if cabinet.back_type != "surface":
+        return ""
+    return tr("Hangs on the wall with its back nailed on: a concealed hanger on a wall rail needs the back set in "
+              "(groove, 18 mm in from the rear edge). Use hangers made for a nailed-on back, or screw the cabinet to "
+              "the wall through a hanging rail; never let the back carry the cabinet.")
 
 
 def drilling_notes(cabinet: Cabinet, plan: DrillingPlan | None = None) -> list[str]:

@@ -335,7 +335,8 @@ def test_l_corner_doors_fold_with_a_handle_on_the_second_door(side):
     else:
         assert low[0] >= door.position[0] + 18 - 1e-6
     q = quantities(cabinet)
-    assert q["hinge_bifold"] == 2 and q["hinge_35_full_overlay"] == 2 and q["hinge_screw_3.5x16"] == 16
+    assert q["hinge_bifold"] == 2 and q["hinge_35_full_overlay"] == 2 and q["hinge_screw_3.5x16"] == 12
+    assert q["euro_screw_6.3x13"] == 4          # 2 plates on the 37 line: Euro screws in their Ø5 holes
     assert q["back_nail"] == math.ceil((2 * (900 + 720) + 2 * (900 + 720)) / 100)      # the back nailed on
 
 

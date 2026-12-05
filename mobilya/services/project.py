@@ -5,12 +5,13 @@ from typing import Any, Iterable
 from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.checks import DesignWarning, check
 from mobilya.domain.drilling import drilling_plan
-from mobilya.domain.hardware import HardwareItem, drilling_notes, hardware
+from mobilya.domain.hardware import HardwareItem, drilling_notes, hanging_note, hardware, wall_hangers
 from mobilya.domain.cabinet import cutout_kind_name
 from mobilya.domain.layout import (
     WorktopPiece, continue_run, in_band, left_corner_in_band, plan_rectangles, spec_of, worktop_ends, worktop_issues,
     worktop_joints, worktop_pieces,
 )
+from mobilya.domain.kitchen import row_of
 from mobilya.i18n import tr
 from mobilya.services.costing import CostEstimate, estimate, merge_hardware
 from mobilya.domain.production import DEFAULT_PROJECT_CODE
@@ -70,6 +71,10 @@ def analyze(models: Iterable[dict[str, Any]], catalog: Catalog,
         label = model.get("label", model.get("name", ""))
         rows.extend(from_model(model, units.get(model.get("name", ""), "")))
         items.extend(hardware(spec))
+        if row_of(model) == "wall":                 # December 2026: a wall unit's hangers (and its back's word)
+            items.append(wall_hangers(spec))
+            if hanging_note(spec):
+                notes.append(f"{label}: {hanging_note(spec)}")
         # A part exception's door handle is checked where the cabinet hangs (the rule's height depends on it).
         elevation = float(model.get("placement", {}).get("z", 0.0)) if spec.overrides else 0.0
         plan = drilling_plan(spec, elevation) if spec.overrides else None

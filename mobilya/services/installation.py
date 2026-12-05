@@ -8,8 +8,8 @@ Pure Python, no Qt: the PDF (``ui.installation_pdf``) paints what this module wo
 * **Running (chain) dimensions** of every wall from the corner the numbering starts at: each unit, its fillers or
   decor end panels and the free gaps, closed to the wall length so the fitter can check the wall before fitting.
 * **Heights from the finished floor**: plinth/legs with their adjusting range, worktop top, the wall units' underside
-  and top and the **hanging rail** with its plug points. Freeniture has no hanging hardware of its own (hardware.py
-  lists none for wall units), so the rail follows the stated standard below (``HANGER_RAIL_DROP`` …).
+  and top and the **hanging rail** with its plug points. The project's hardware list counts the hangers
+  (``hardware.wall_hangers``) but no rail, so the rail follows the stated standard below (``HANGER_RAIL_DROP`` …).
 * **Service points** (the room's markers) with their height and distance, and the conflicts worth a warning: a box
   behind a cabinet side or the worktop edge, a rail plug drilled right beside one.
 * **Supplies** for the installation: legs, levelling feet, worktop joint bolts and strips from the hardware lists;
@@ -27,7 +27,7 @@ from mobilya.domain.room import MARKER_KINDS, MARKER_SIZE, Room
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 
-# --- the hanging standard (Freeniture has no wall-unit hanging hardware of its own) --------------------------
+# --- the hanging standard (the rail; Freeniture's hardware list counts only the hangers) ----------------------
 # Concealed, adjustable wall-cabinet hangers (e.g. Camar 807, Häfele 290.xx) hook over a steel wall rail. The rail's
 # top edge lies about this far below the cabinet's top; the hangers then adjust the cabinet about ±10 mm in height
 # and in depth. Check the datasheet of the hanger actually used and correct the rail line if it differs.

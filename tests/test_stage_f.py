@@ -221,7 +221,8 @@ def test_hardware_list_carries_article_numbers_and_their_price_keys():
     items = {i.key: i for i in hardware(spec)}
     assert items["hettich:9 073 620"].quantity == 4 and "9 073 620" in items["hettich:9 073 620"].name
     assert items["hettich:9 075 055"].quantity == 4                 # the 0 mm plate the rule chose
-    assert items["hinge_screw_3.5x16"].quantity == 8                # press-in cups: plate screws only
+    assert "hinge_screw_3.5x16" not in items        # press-in cups: no cup screws …
+    assert "euro_screw_6.3x13" not in items         # … and Hettich's plates come with their Euro screws
     push = {i.key for i in hardware(replace(spec, handle_type="push", handle_spacing=0))}
     assert "hettich:9 073 620" in push                               # no push version: the same, with a note
     blum = {i.key for i in hardware(Cabinet(**BASE, handle_type="push", hinge_system=

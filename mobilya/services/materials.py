@@ -77,6 +77,7 @@ class Catalog:
     currency: str = "TL"
     kerf: float = 4.0           # saw blade
     trim: float = 10.0          # edge trimming on each sheet side
+    premill: float = 0.0        # December 2026: the edge bander's pre-milling per banded edge (``cutlist.premill``)
     nest_goal: str = "waste"    # November 2026: the saw plan keeps the least waste or the biggest offcut ("offcut")
     sheets: list[SheetMaterial] = field(default_factory=list)
     band_prices: dict[str, float] = field(default_factory=dict)       # band thickness -> price / m
@@ -195,6 +196,8 @@ class Catalog:
         data.pop("override_error")
         if data["nest_goal"] == "waste":    # the usual goal: the file stays as before
             data.pop("nest_goal")
+        if not data["premill"]:             # no pre-milling: the file stays as before
+            data.pop("premill")
         data["edge_bands"] = [band.to_json() for band in self.edge_bands]
         if not data["edge_bands"]:          # nothing of the user's: the shipped bands stay in use
             data.pop("edge_bands")
@@ -223,6 +226,7 @@ class Catalog:
             catalog = cls(
                 currency=str(data.get("currency", "TL"))[:8],
                 kerf=float(data.get("kerf", 4.0)), trim=float(data.get("trim", 10.0)),
+                premill=float(data.get("premill", 0.0)),
                 nest_goal=str(data.get("nest_goal", "waste")) if data.get("nest_goal") in ("waste", "offcut")
                 else "waste",
                 sheets=sheets,
@@ -247,6 +251,8 @@ class Catalog:
             raise FurnitureError(tr("The material catalog could not be read; check the JSON fields.")) from exc
         if not 0 <= catalog.kerf <= 10 or not 0 <= catalog.trim <= 50:
             raise FurnitureError(tr("Catalog: saw kerf must be 0–10 mm and edge trim 0–50 mm."))
+        if not 0 <= catalog.premill <= 3:
+            raise FurnitureError(tr("Catalog: the edge bander's pre-milling must be 0–3 mm."))
         if any(v < 0 or not math.isfinite(v) for v in [*catalog.band_prices.values(), *catalog.hardware_prices.values()]):
             raise FurnitureError(tr("Catalog: prices cannot be negative."))
         return catalog
@@ -278,9 +284,12 @@ def load_catalog(defaults: Path, overrides: Path | None = None, libraries: tuple
                 catalog.board_materials = local.board_materials
             catalog.hardware_prices.update(local.hardware_prices)
             catalog.currency, catalog.kerf, catalog.trim = local.currency, local.kerf, local.trim
+            catalog.premill = local.premill
             catalog.nest_goal = local.nest_goal
     except json.JSONDecodeError as exc:
         raise FurnitureError(tr("The material catalog is not valid JSON.")) from exc
+    from mobilya.services.cutlist import set_premill
+    set_premill(catalog.premill)            # December 2026: every saw size from now on (cut list, labels, CNC)
     return catalog
 
 

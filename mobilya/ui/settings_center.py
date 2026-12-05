@@ -1022,6 +1022,14 @@ class SettingsCenter(QDialog):
             box.valueChanged.connect(lambda value, k=key: self.set_saw(k, value))
             self.saw_inputs[key] = box
             self._setting(page, label, box, explain, "testere kerf trim tıraş levha sheet")
+        premill = _number(0, 3, 0.1, 1, " mm")               # December 2026: the edge bander's pre-milling
+        premill.setValue(float(getattr(self.app.catalog, "premill", 0.0)))
+        premill.valueChanged.connect(self.set_premill)
+        self.saw_inputs["premill"] = premill
+        self._setting(page, tr("Edge bander pre-milling"), premill, tr(
+            "An edge bander that pre-mills takes this much off every edge before it bands it: the saw size keeps it "
+            "on (finished size − band + pre-milling, for every banded edge). Default: 0 mm (only the band is taken "
+            "off)."), "bant bantlama ön freze premill pre-milling kesim ölçüsü cut size")
         goal = getattr(self.app, "nest_goal", None)
         if goal is not None:
             plan = _combo([(goal.itemData(i), goal.itemText(i)) for i in range(goal.count())], goal.currentData())
@@ -1038,8 +1046,9 @@ class SettingsCenter(QDialog):
         page.add(_note(tr("The saw settings are kept with the prices: press Save prices (Company and quotes) or answer "
                           "Yes when Freeniture asks on closing.")))
         page.reset = self._reset_cnc
-        page.reset_text = tr("The CNC files back to DXF only and the saw back to a 4 mm kerf, a 10 mm trim, the least "
-                             "waste and no stock? The machine profile and the cutters stay as they are.")
+        page.reset_text = tr("The CNC files back to DXF only and the saw back to a 4 mm kerf, a 10 mm trim, no "
+                             "pre-milling, the least waste and no stock? The machine profile and the cutters stay as "
+                             "they are.")
 
     def set_cnc_format(self, key: str, on: bool) -> None:
         source = self.app.cnc_checks.get(key)
@@ -1061,10 +1070,22 @@ class SettingsCenter(QDialog):
             widget.setValue(float(value))
         self.show_message(tr("Used by new calculations; press 'Save prices' to keep it."), True)
 
+    def set_premill(self, value: float) -> None:
+        """December 2026: the edge bander's pre-milling, kept with the saw settings (the catalogue)."""
+        from dataclasses import replace
+        from mobilya.services import cutlist
+        if abs(float(value) - float(getattr(self.app.catalog, "premill", 0.0))) < 1e-9:
+            return
+        self.app.catalog = replace(self.app.catalog, premill=float(value))
+        cutlist.set_premill(value)
+        self.app._catalog_dirty = True
+        QTimer.singleShot(0, self.app._refresh_analysis)
+        self.show_message(tr("Used by new calculations; press 'Save prices' to keep it."), True)
+
     def _reset_cnc(self) -> None:
         for key, box in self.cnc_mirrors.items():
             box.setChecked(key == "dxf")
-        for key, value in (("kerf", 4.0), ("trim", 10.0)):
+        for key, value in (("kerf", 4.0), ("trim", 10.0), ("premill", 0.0)):
             self.saw_inputs[key].setValue(value)
         if "goal" in self.saw_inputs:
             self.saw_inputs["goal"].setCurrentIndex(max(0, self.saw_inputs["goal"].findData("waste")))

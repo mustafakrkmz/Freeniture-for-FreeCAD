@@ -14,6 +14,21 @@ from mobilya.domain.production import join_ids, part_code, production_id, workto
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 
+# December 2026: an edge bander that pre-mills takes this much off every edge before it bands it, so the saw leaves
+# it on (the catalogue's ``premill``, set where the catalogue is loaded or changed; 0: the band thickness only).
+_PREMILL = {"mm": 0.0}
+PREMILL_RANGE = (0.0, 3.0)
+
+
+def set_premill(mm: float) -> None:
+    low, high = PREMILL_RANGE
+    _PREMILL["mm"] = min(max(float(mm or 0.0), low), high)
+
+
+def premill() -> float:
+    return _PREMILL["mm"]
+
+
 # The first six columns are the v0.2 contract; new columns are appended (stage E1: the part ID; October 2026: the
 # edge band's code, and for a board cut to a shape its kind, its corners and its edges' lengths; November 2026: its
 # edge profiles; December 2026: the supplier's names of a decor colour's board, for the sheet order).
@@ -61,13 +76,18 @@ class CutlistRow:
     shape_key: str = ""
 
     @property
+    def band_allowance(self) -> float:
+        """What one banded edge takes off the saw size: the band, less the edge bander's pre-milling."""
+        return self.band_thickness - _PREMILL["mm"] if self.band_thickness else 0.0
+
+    @property
     def cut_length(self) -> float:
-        """Saw size: edges banded at the ends of the length shorten it."""
-        return self.length - self.band_thickness * self.band_width
+        """Saw size: edges banded at the ends of the length shorten it (by the band, less the pre-milling)."""
+        return self.length - self.band_allowance * self.band_width
 
     @property
     def cut_width(self) -> float:
-        return self.width - self.band_thickness * self.band_length
+        return self.width - self.band_allowance * self.band_length
 
     @property
     def area_m2(self) -> float:
@@ -434,8 +454,10 @@ COLUMNS = (
     Column("part_name", "Part"),
     Column("cabinet", "Cabinet"),
     Column("quantity", "Qty", "count"),
-    Column("cut_length", "Cut length", "size", "The saw size: the finished length less the bands at its ends"),
-    Column("cut_width", "Cut width", "size", "The saw size: the finished width less the bands on its long edges"),
+    Column("cut_length", "Cut length", "size", "The saw size: the finished length less the bands at its ends "
+           "(plus the edge bander's pre-milling)"),
+    Column("cut_width", "Cut width", "size", "The saw size: the finished width less the bands on its long edges "
+           "(plus the edge bander's pre-milling)"),
     Column("length", "Finished length", "size", "With the edge bands"),
     Column("width", "Finished width", "size", "With the edge bands"),
     Column("thickness", "Thickness", "mm"),
