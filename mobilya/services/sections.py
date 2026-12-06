@@ -65,6 +65,7 @@ class Face:
     bands: tuple = ()
     fitting: bool = False
     fills: tuple = ()           # November 2026: the fasteners in its holes (``Fill``)
+    holes: tuple = ()           # December 2026: those of its voids that are drilled (nothing beyond shows through)
 
 
 @dataclass(frozen=True)
@@ -105,6 +106,18 @@ class Symbol:
 
 
 @dataclass(frozen=True)
+class Seen:
+    """December 2026: the half of a joint drawn in the section that lies in a board seen beyond the plane, not cut
+    (the edge holes of a side seen under a top the plane cuts, its dowels drawn in it): its holes as if the plane went
+    through them (``voids``, painted the paper's colour), their walls (``edges``, polylines left open at the hole's
+    mouth on the board's face) and the fasteners in them (``fills``). Before, only the cut board's half was drawn."""
+    role: str
+    voids: tuple = ()
+    edges: tuple = ()
+    fills: tuple = ()
+
+
+@dataclass(frozen=True)
 class Note:
     """A machining the section crosses, for the detail's notes: where (u, v) and what ("Groove 8 × 10", "Ø 35")."""
     at: tuple
@@ -122,6 +135,7 @@ class Section:
     v_axis: int = 2
     mirror: bool = False
     beyond_shapes: list = field(default_factory=list)   # December 2026: shaped and bent boards beyond, ((u, v), …)
+    seen: list = field(default_factory=list)            # December 2026: joints' halves in boards seen beyond (Seen)
 
     def extent(self) -> tuple[float, float, float, float]:
         points = [p for face in self.faces for p in face.outline] + \
@@ -536,17 +550,52 @@ def _rank(kinds: set, prefer: str) -> int:
     return 0
 
 
+def _walls(polygon, box) -> list[tuple]:
+    """December 2026: the edges of a hole's outline (u, v) that are not on the board's outline ``box`` (its mouth on
+    the board's face), as polylines."""
+    us, vs = [p[0] for p in box], [p[1] for p in box]
+    lines_u, lines_v = (min(us), max(us)), (min(vs), max(vs))
+
+    def on_face(a: tuple, b: tuple) -> bool:
+        return any(abs(a[0] - x) < 1e-3 and abs(b[0] - x) < 1e-3 for x in lines_u) or \
+            any(abs(a[1] - y) < 1e-3 and abs(b[1] - y) < 1e-3 for y in lines_v)
+    points = list(polygon)
+    count = len(points)
+    keep = [not on_face(points[i], points[(i + 1) % count]) for i in range(count)]
+    if all(keep):
+        return [tuple(points + points[:1])]
+    first = keep.index(False)
+    lines, current = [], []
+    for step in range(1, count + 1):
+        i = (first + step) % count
+        if keep[i]:
+            current = current or [points[i]]
+            current.append(points[(i + 1) % count])
+        elif current:
+            lines.append(tuple(current))
+            current = []
+    if current:
+        lines.append(tuple(current))
+    return lines
+
+
 def _nearest_joints(plan, crossed: dict, n: int, at: float, u: int, v: int, mirror: bool,
-                    prefer: str = "connector") -> dict[str, list]:
+                    prefer: str = "connector", seen: dict | None = None,
+                    unseen: Iterable = ()) -> tuple[dict[str, list], dict[str, list]]:
     """The joints the plane does not go through, drawn in it as a drafter would: where the cut boards are joined
     (a side and the bottom…), the joint nearest the plane, its holes (both boards' halves of it: the cam, the bolt,
     a dowel…) drawn as if the plane went through them. Joints nearer the plane come first; one whose picture would
     cover another's (a dowel and a Minifix on the same line) is left out, as is anything over a fastener the plane
     really cuts. ``prefer``: "connector" (a Minifix, a screw before a dowel), "dowel" or "nearest" (only the
-    distance). {role: holes}."""
+    distance).
+
+    December 2026: ``seen`` (role: part), the boards seen beyond the plane: a joint's half in one of them is drawn
+    with the joint (the side's edge hole under the top's face hole), and of joints alike the one whose halves are all
+    drawn comes first (not one going into a board behind the viewer, ``unseen`` roles). ({role: holes} of the cut
+    boards, {role: holes} of the boards seen)."""
     taken = []
-    for _, _, _, _, _, fills in crossed.values():
-        taken += [_box(fill.outline) for fill in fills]
+    for entry in crossed.values():
+        taken += [_box(fill.outline) for fill in entry[5]]
     joints: dict[str, list] = {}
     cut: set[str] = set()                               # the joints the plane goes through
     from mobilya.domain.drilling import ADJUST_PURPOSES
@@ -569,6 +618,12 @@ def _nearest_joints(plan, crossed: dict, n: int, at: float, u: int, v: int, mirr
                 cut.add(key)
                 continue
             joints.setdefault(key, []).append((abs(origin - at), role, hole, part))
+    partners: dict[str, list] = {}                      # December 2026: the halves in boards seen beyond
+    for role, part in (seen or {}).items():
+        for hole in plan.for_role(role):
+            if hole.joint and hole.purpose in FASTENERS and hole.purpose not in ADJUST_PURPOSES:
+                partners.setdefault(hole.joint, []).append((role, hole, part))
+    behind = {hole.joint for role in unseen for hole in plan.for_role(role) if hole.joint}
     # a pilot hole (optional: the screw finds its own way) is drawn with a joint the plane cuts, not on its own,
     # except an angle connector's, whose screws are all pilots
     for key in set(joints) - cut:
@@ -576,6 +631,15 @@ def _nearest_joints(plan, crossed: dict, n: int, at: float, u: int, v: int, mirr
         if not joints[key]:
             del joints[key]
     chosen: dict[str, list] = {}
+    beyond: dict[str, list] = {}
+
+    def halves(key: str) -> tuple[list, bool]:
+        """The boxes of the joint's halves in the boards seen, and whether they cover nothing drawn."""
+        boxes = []
+        for _, hole, part in partners.get(key, []):
+            voids, _, _ = _hole_voids(hole, part, n, at, u, v, mirror, projected=True)
+            boxes += [_box(void) for void in voids]
+        return boxes, not any(_overlap(a, b) for a in boxes for b in taken)
     # November 2026: a joint the plane goes through keeps its other holes (the other board's half of an angle
     # connector, the second screw…), each drawn where it covers nothing already drawn; before, a twin of a cut hole
     # on the same line took the whole joint out and the connector showed only in part.
@@ -587,9 +651,17 @@ def _nearest_joints(plan, crossed: dict, n: int, at: float, u: int, v: int, mirr
                 continue
             taken += boxes
             chosen.setdefault(role, []).append(hole)
+    for key in sorted(cut & set(partners)):             # December 2026: … and its half in a board seen beyond
+        boxes, free = halves(key)
+        if boxes and free:
+            taken += boxes
+            for role, hole, _ in partners[key]:
+                beyond.setdefault(role, []).append(hole)
+
     def order(item) -> tuple:
-        members = item[1]
-        return (_rank({FASTENERS[m[2].purpose] for m in members}, prefer), min(m[0] for m in members))
+        key, members = item
+        return (_rank({FASTENERS[m[2].purpose] for m in members}, prefer), key in behind,
+                min(m[0] for m in members), -len(partners.get(key, ())))
     for key, members in sorted(joints.items(), key=order):
         boxes = []
         for _, role, hole, part in members:
@@ -600,7 +672,12 @@ def _nearest_joints(plan, crossed: dict, n: int, at: float, u: int, v: int, mirr
         taken += boxes
         for _, role, hole, _ in members:
             chosen.setdefault(role, []).append(hole)
-    return chosen
+        boxes, free = halves(key)
+        if boxes and free:
+            taken += boxes
+            for role, hole, _ in partners[key]:
+                beyond.setdefault(role, []).append(hole)
+    return chosen, beyond
 
 
 def _groove_voids(groove, part: CabinetPart, n: int, at: float, u: int, v: int, mirror: bool) -> tuple[list, list]:
@@ -806,6 +883,8 @@ def section(cabinet: Cabinet, cut: Cut, plan=None, fitting_list=None, materials:
         return low[n] >= at - EPS if cut.look > 0 else high[n] <= at + EPS
 
     crossed: dict[str, tuple] = {}
+    seen: dict[str, CabinetPart] = {}                   # December 2026: the boards seen beyond the plane
+    unseen: set[str] = set()                            # … and those behind the viewer
     drawn: dict[str, list] = {}                         # an angle connector's screws drawn, by joint
     shaped: dict[str, tuple] = {}                       # November 2026: role -> (its face's outline or None, voids)
     for part in cabinet.parts():
@@ -837,11 +916,15 @@ def section(cabinet: Cabinet, cut: Cut, plan=None, fitting_list=None, materials:
             elif ahead(low, high):
                 outline = _rect(low, high, u, v, mirror)
                 result.beyond.append((outline[0][0], outline[0][1], outline[2][0], outline[2][1]))
+            if ahead(low, high) and not curved:
+                seen[part.role] = part
+            else:
+                unseen.add(part.role)
             continue
         entry = find(materials, part.material)
         hatch, coating = material_hatch(part.material, type_of(materials, part.material) if materials else "",
                                         getattr(entry, "hatch", "") if entry is not None else "")
-        voids, notes, fills = [], [], []
+        voids, notes, fills, holes = [], [], [], []
         for groove in plan.grooves_for(part.role):
             found, said = _groove_voids(groove, part, n, at, u, v, mirror)
             voids += found
@@ -849,6 +932,7 @@ def section(cabinet: Cabinet, cut: Cut, plan=None, fitting_list=None, materials:
         for hole in plan.for_role(part.role):
             found, said, filled = _hole_voids(hole, part, n, at, u, v, mirror)
             voids += found
+            holes += found
             notes += said
             fills += filled
             if filled and hole.purpose == "angle_pilot":
@@ -862,21 +946,36 @@ def section(cabinet: Cabinet, cut: Cut, plan=None, fitting_list=None, materials:
         for triangle in mitres.get(part.role, ()):
             voids += _mitre_voids(triangle, part, n, at, u, v, mirror)
         voids += shaped.get(part.role, (None, []))[1]
-        crossed[part.role] = (part, hatch, coating, voids, notes, fills)
-    for role, holes in _nearest_joints(plan, crossed, n, at, u, v, mirror, prefer).items():
-        part, _, _, voids, notes, fills = crossed[role]
-        for hole in holes:
+        crossed[part.role] = (part, hatch, coating, voids, notes, fills, holes)
+    joined, halves = _nearest_joints(plan, crossed, n, at, u, v, mirror, prefer, seen, unseen)
+    for role, chosen in joined.items():
+        part, _, _, voids, notes, fills, holes = crossed[role]
+        for hole in chosen:
             found, said, filled = _hole_voids(hole, part, n, at, u, v, mirror, projected=True)
             voids += found
+            holes += found
             notes += said
             fills += filled
             if filled and hole.purpose == "angle_pilot":
                 drawn.setdefault(hole.joint, []).append((hole, part))
+    for role, chosen in halves.items():                 # December 2026: the joint's halves in boards seen beyond
+        part = seen[role]
+        box = _rect(part.position, tuple(p + s for p, s in zip(part.position, part.size)), u, v, mirror)
+        voids, edges, fills = [], [], []
+        for hole in chosen:
+            found, _, filled = _hole_voids(hole, part, n, at, u, v, mirror, projected=True)
+            voids += found
+            fills += filled
+            edges += [line for void in found for line in _walls(void, box)]
+            if filled and hole.purpose == "angle_pilot":
+                drawn.setdefault(hole.joint, []).append((hole, part))
+        if voids:
+            result.seen.append(Seen(role, tuple(voids), tuple(edges), tuple(fills)))
     for joint, holes in drawn.items():                  # the connector's body in the corner, over its screws
         outline = _angle_bracket(holes, n, at, u, v, mirror) if joint else None
         if outline:
             result.extras.append(Fill(outline, "bracket"))
-    for part, hatch, coating, voids, notes, fills in crossed.values():
+    for part, hatch, coating, voids, notes, fills, holes in crossed.values():
         low = part.position
         high = tuple(p + s for p, s in zip(part.position, part.size))
         t = AXES.index(part.thickness_axis)
@@ -887,7 +986,8 @@ def section(cabinet: Cabinet, cut: Cut, plan=None, fitting_list=None, materials:
         result.faces.append(Face(part.role, part.display_name or part.name, part.material,
                                  tuple(outline) if outline else _rect(low, high, u, v, mirror), hatch, coating,
                                  _grain(part, n, u, v), thickness, tuple(voids),
-                                 () if outline else _bands(part, low, high, u, v, mirror), fills=tuple(fills)))
+                                 () if outline else _bands(part, low, high, u, v, mirror), fills=tuple(fills),
+                                 holes=tuple(holes)))
         result.notes += notes
     for index, (x0, x1, y0, y1, _) in enumerate(_worktops(cabinet)):
         low, high = (x0, y0, cabinet.height), (x1, y1, cabinet.height + cabinet.worktop_thickness)
@@ -1315,5 +1415,5 @@ def detail_faces(found: Section, window: tuple) -> list[Face]:
             and min(p[1] for p in f.outline) < v1 and max(p[1] for p in f.outline) > v0]
 
 
-__all__ = ["AXES", "Cut", "Face", "LETTERS", "Note", "Section", "VIEWS", "VIEW_AXES", "detail_faces",
+__all__ = ["AXES", "Cut", "Face", "LETTERS", "Note", "Section", "Seen", "VIEWS", "VIEW_AXES", "detail_faces",
            "detail_measures", "detail_notes", "part_cut", "part_outline", "section", "section_axes", "section_of", "view_extent", "view_fittings", "view_outlines"]

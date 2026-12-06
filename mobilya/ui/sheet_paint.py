@@ -18,8 +18,8 @@ from mobilya.services import sections as S
 from mobilya.services import sheets as SH
 from mobilya.ui.hatch_paint import paint_hatch
 from mobilya.ui.qt import (
-    QBrush, QColor, QFont, QImage, QMarginsF, QPageLayout, QPageSize, QPainter, QPainterPath, QPdfWriter, QPen,
-    QPointF, QPolygonF, QRectF, QSizeF, Qt, font_points,
+    QBrush, QColor, QFont, QImage, QMarginsF, QPageLayout, QPageSize, QPainter, QPainterPath, QPainterPathStroker,
+    QPdfWriter, QPen, QPointF, QPolygonF, QRectF, QSizeF, Qt, font_points,
 )
 
 INK = QColor("#1f2329")
@@ -89,15 +89,27 @@ class _Map:
         return self.view.scale * self.k
 
 
+MOUTH_MM = 0.01            # December 2026: a void grown this much (paper mm) before it is taken out of its board
+
+
+def _grown(polygon: QPolygonF, by: float) -> QPainterPath:
+    """The polygon's area grown ``by`` device units all round."""
+    path = _closed(polygon)
+    stroker = QPainterPathStroker()
+    stroker.setWidth(2 * by)
+    stroker.setJoinStyle(Qt.PenJoinStyle.MiterJoin)
+    return path.united(stroker.createStroke(path))
+
+
 def _path(m: _Map, outline, voids=()) -> QPainterPath:
+    """A cut board's area: its outline less its voids. December 2026: each void a hair larger (``MOUTH_MM``), so a
+    hole whose mouth lies on the board's face opens its outline there; Qt's subtraction can keep such a hole as an
+    inner ring touching the outline, and the board's edge then ran on across the hole's mouth as if not drilled."""
     path = QPainterPath()
     path.addPolygon(m.polygon(outline))
     path.closeSubpath()
     for void in voids:
-        hole = QPainterPath()
-        hole.addPolygon(m.polygon(void))
-        hole.closeSubpath()
-        path = path.subtracted(hole)
+        path = path.subtracted(_grown(m.polygon(void), MOUTH_MM * m.k))
     return path
 
 
@@ -453,12 +465,23 @@ def _paint_section(painter: QPainter, m: _Map, found: S.Section, own: dict, fast
         painter.drawPolygon(m.polygon(((a, b), (c, b), (c, d), (a, d))))
     for outline in getattr(found, "beyond_shapes", ()):      # December 2026: a corner cut round, a bent board
         painter.drawPolygon(m.polygon(outline))
+    # December 2026: nothing seen beyond shows through a drilled hole (the edge of a board beyond ran across the
+    # mouth of a hole drilled into the cut board's face), nor through a joint's hole in a board seen beyond
+    seen = getattr(found, "seen", ())
+    painter.save()
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QBrush(PAPER))
+    for void in [v for face in found.faces for v in getattr(face, "holes", ())] + \
+            [v for item in seen for v in item.voids]:
+        painter.drawPath(_grown(m.polygon(void), THIN_MM * m.k))
+    painter.restore()
     for face in found.faces:
         path = _path(m, face.outline, face.voids)
         paint_hatch(painter, path, face.hatch, face.grain, face.thickness, m.k, m.model_px, own)
         if face.coating and face.thickness in ("u", "v"):
             us, vs = [p[0] for p in face.outline], [p[1] for p in face.outline]
             painter.save()
+            painter.setClipPath(path, Qt.ClipOperation.IntersectClip)  # December 2026: not across a hole's mouth
             painter.setPen(_pen(INK, 0.35 if face.coating == "laminate" else 0.5, m.k))
             inset = 0.25 / m.model_px if m.model_px else 0
             if face.thickness == "u":
@@ -480,9 +503,17 @@ def _paint_section(painter: QPainter, m: _Map, found: S.Section, own: dict, fast
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(_pen(INK, CUT_MM, m.k))
         painter.drawPath(path)
+    if seen:                   # December 2026: the walls of a joint's holes in a board seen beyond, open at the mouth
+        painter.setPen(_pen(INK, LINE_MM, m.k))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for item in seen:
+            for edge in item.edges:
+                painter.drawPolyline(m.polygon(edge))
     if fasteners:              # after every board: a screw reaching on into the next board is not hatched over
         for face in found.faces:
             _paint_fills(painter, m, face.fills)
+        for item in seen:
+            _paint_fills(painter, m, item.fills)
         for fill in found.extras:
             _paint_bracket(painter, m, fill)
 
