@@ -83,8 +83,9 @@ Freeniture is young (version 0.6). Check its results like you would check a new 
 Freeniture sends nothing about you or your projects anywhere and has no telemetry. It connects to the internet only
 for this:
 
-- **Decor photos**: the first time you use a decor colour, its photo is downloaded from the board maker's website and
-  kept on your computer for the render. Turn it off in ⚙ › **Materials and edge bands** › *Decor photos*.
+- **Decor photos**: the first render that uses a decor colour asks whether its photo may be downloaded from the board
+  maker's or its dealer's website; only after a yes is it downloaded and kept on your computer for the render. Change
+  your answer in ⚙ › **Materials and edge bands** › *Decor photos*.
 
 The optional **assistant connection** (⚙ › **Assistant connection**) lets an AI assistant on your computer, such as
 Claude Desktop, read and build your project. It is **off** until you turn it on, listens only on this computer
@@ -191,8 +192,9 @@ Freeniture genç bir program (sürüm 0.6). Sonuçlarını yeni bir çalışma a
 Freeniture sizinle ya da projelerinizle ilgili hiçbir şeyi hiçbir yere göndermez, kullanım verisi toplamaz. İnternete
 yalnız şunun için bağlanır:
 
-- **Desen fotoğrafları**: bir desen rengini ilk kullandığınızda fotoğrafı levha üreticisinin sitesinden indirilir ve
-  render için bu bilgisayarda saklanır. ⚙ › **Malzemeler ve kenar bantları** › *Desen fotoğrafları*'ndan kapatılır.
+- **Desen fotoğrafları**: desen rengi kullanan ilk render, fotoğrafın levha üreticisinin ya da bayisinin sitesinden
+  indirilip indirilmeyeceğini sorar; yalnız "evet" derseniz indirilir ve render için bu bilgisayarda saklanır. Cevabınızı
+  ⚙ › **Malzemeler ve kenar bantları** › *Desen fotoğrafları*'ndan değiştirebilirsiniz.
 
 İsteğe bağlı **ajan bağlantısı** (⚙ › **Ajan bağlantısı**), bilgisayarınızdaki bir yapay zekâ asistanının (ör. Claude
 Desktop) projenizi okuyup kurmasını sağlar. Siz açana kadar **kapalıdır**, yalnız bu bilgisayarda (127.0.0.1) dinler

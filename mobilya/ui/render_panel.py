@@ -141,6 +141,7 @@ class RenderController(QObject):
         options = self.options()
         for name in ("light", "camera", "quality"):
             self.app.prefs.set(f"render_{name}", getattr(options, name))
+        self._ask_for_photos()
         try:
             job = service.prepare(self.app.cad, self.app.document, self.app.project, options, self.app.prefs,
                                   self.app.settings.output_dir, self._project_name(), catalog=self.app.catalog,
@@ -149,6 +150,24 @@ class RenderController(QObject):
             self._say(str(exc), False)
             return
         self._run(job)
+
+    def _ask_for_photos(self) -> None:
+        """December 2026: the first render that uses a decor colour asks once whether its photo may be downloaded
+        from the board maker's website; the answer is kept (⚙ › Materials and edge bands changes it)."""
+        from mobilya.services import decors
+        if not decors.undecided(self.app.prefs) or self.app.host is None:
+            return
+        analysis = getattr(self.app, "analysis", None)
+        materials = {row.material for row in getattr(analysis, "rows", ())}
+        if not decors.used(materials):
+            return
+        from mobilya.ui.fields import ask
+        yes = ask(self.app._dialog_parent(), tr("Decor photos"), tr(
+            "This render uses decor colours. May Freeniture download their photos from the board makers' and their "
+            "dealers' websites? They are kept on this computer for the render; nothing about you or your project is "
+            "sent. Without them the decors are rendered in their plain colour.") + "\n\n" + tr(
+            "You can change this later in ⚙ › Materials and edge bands."))
+        self.app.prefs.set(decors.PREFERENCE, bool(yes))
 
     def _run(self, job: service.Job) -> None:
         self.job = job

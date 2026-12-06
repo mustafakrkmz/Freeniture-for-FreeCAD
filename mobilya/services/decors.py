@@ -33,7 +33,7 @@ __all__ = ["Colour", "Decor", "allowed", "colours", "current", "decors", "fetch"
 LOG = logging.getLogger(__name__)
 DATA = Path(__file__).resolve().parents[1] / "data" / "decors.json"
 FOLDER = "decors"                       # the data folder's decor photos (``services.render.DECORS``)
-PREFERENCE = "decor_downloads"          # photos fetched from the makers' sites (on unless turned off)
+PREFERENCE = "decor_downloads"          # photos fetched from the makers' sites (December 2026: asked the first time)
 TIMEOUT = 15.0                          # seconds for one photo (a maker's site may be slow to answer first)
 MAX_BYTES = 8 * 1024 * 1024
 AGENT = "Freeniture decor photos"
@@ -142,12 +142,23 @@ def photo_path(data_dir: Path | str, decor: Decor) -> Path:
     return Path(data_dir) / FOLDER / decor.photo
 
 
-def allowed(prefs: Any) -> bool:
-    """Photos are fetched unless the user turned it off (⚙ › Material library)."""
+def _choice(prefs: Any) -> bool | None:
     try:
-        return bool(prefs.get(PREFERENCE, True)) if prefs is not None else True
-    except Exception:  # noqa: BLE001 - an unreadable preference keeps the default
-        return True
+        value = prefs.get(PREFERENCE, None) if prefs is not None else None
+    except Exception:  # noqa: BLE001 - an unreadable preference: not chosen
+        return None
+    return None if value is None else bool(value)
+
+
+def allowed(prefs: Any) -> bool:
+    """Photos are fetched only once the user said yes (December 2026: asked the first time a render needs one, or
+    ⚙ › Materials and edge bands); until then nothing is downloaded."""
+    return _choice(prefs) is True
+
+
+def undecided(prefs: Any) -> bool:
+    """The user has not been asked yet (the render asks before it fetches anything)."""
+    return _choice(prefs) is None
 
 
 def fetch(decor: Decor, data_dir: Path | str, timeout: float = TIMEOUT) -> Path | None:

@@ -859,7 +859,8 @@ class SettingsCenter(QDialog):
             "Decor colours: {count} colours in {types}. Each colour is a material in every board type it comes in "
             "(its 3D colour at once); its photo comes from a maker's site the first time it is used and is kept on "
             "this computer for the render.", count=len(decors.colours()),
-            types=", ".join(f"{kind} ({count})" for kind, count in counts.items())) + " " + tr("Default: on."),
+            types=", ".join(f"{kind} ({count})" for kind, count in counts.items())) + " " + tr(
+            "Default: asked the first time a render needs a photo."),
             "dekor desen renk resim fotoğraf indir internet decor colour photo download")
         self.decor_type = _combo([(kind, f"{kind} ({count})") for kind, count in counts.items()], length=12)
         fetch = QPushButton(tr("Fetch all its photos"))

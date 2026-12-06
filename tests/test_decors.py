@@ -77,7 +77,10 @@ def test_only_the_decors_used_are_fetched_and_downloads_can_be_off(tmp_path, mon
     first, second = decors.decors()[2], decors.decors()[3]
     fetched = []
     monkeypatch.setattr(decors, "fetch", lambda d, data_dir, timeout=15.0: fetched.append(d.key) or Path("x"))
-    thread = decors.prefetch(["Suntalam", first.material, first.material], tmp_path)
+    # December 2026: nothing is downloaded before the user said yes (the render asks the first time).
+    assert decors.undecided({}) and not decors.allowed({}) and not decors.allowed(None)
+    assert decors.prefetch([first.material], tmp_path, {}) is None and fetched == []
+    thread = decors.prefetch(["Suntalam", first.material, first.material], tmp_path, {decors.PREFERENCE: True})
     thread.join(5)
     assert fetched == [first.key]
     fetched.clear()
@@ -129,7 +132,9 @@ def test_the_settings_centre_and_the_searchable_material_list(qt_app, tmp_path, 
     window = MobilyaApp(Settings(output_dir=tmp_path, data_dir=tmp_path / "data"), cad=ApiCad())
     try:
         center = window.open_settings(run=False)
-        assert center.decor_downloads.isChecked() and center.decor_type.count() == 5
+        assert not center.decor_downloads.isChecked() and center.decor_type.count() == 5   # not asked yet: off
+        center.decor_downloads.setChecked(True)
+        assert window.prefs.get(decors.PREFERENCE) is True
         center.decor_downloads.setChecked(False)
         assert window.prefs.get(decors.PREFERENCE) is False
         assert center.matches("dekor") and center.matches("renk") and not center.matches("kastamonu")
@@ -142,3 +147,28 @@ def test_the_settings_centre_and_the_searchable_material_list(qt_app, tmp_path, 
         assert combo.count() > 700 and combo.completer().filterMode() == combo.completer().filterMode().MatchContains
     finally:
         window.panel.close()
+
+
+def test_the_first_render_with_a_decor_asks_once_before_any_photo_is_fetched(monkeypatch):
+    """December 2026: nothing is downloaded until the user said yes; the render asks the first time it needs one."""
+    from types import SimpleNamespace
+    from mobilya.ui import fields
+    from mobilya.ui.render_panel import RenderController
+    asked = []
+    monkeypatch.setattr(fields, "ask", lambda parent, title, text, danger=False: asked.append(text) or True)
+    class Prefs(dict):
+        def set(self, key, value):
+            self[key] = value
+    decor = decors.decors()[2]
+    prefs = Prefs()
+    rows = [SimpleNamespace(material="Suntalam"), SimpleNamespace(material=decor.material)]
+    app = SimpleNamespace(prefs=prefs, host=object(), analysis=SimpleNamespace(rows=rows), _dialog_parent=lambda: None)
+    panel = SimpleNamespace(app=app)
+    RenderController._ask_for_photos(panel)
+    assert len(asked) == 1 and prefs[decors.PREFERENCE] is True and decors.allowed(prefs)
+    RenderController._ask_for_photos(panel)                                   # answered: never asked again
+    assert len(asked) == 1
+    plain = SimpleNamespace(app=SimpleNamespace(prefs=Prefs(), host=object(), _dialog_parent=lambda: None,
+                                                analysis=SimpleNamespace(rows=rows[:1])))
+    RenderController._ask_for_photos(plain)                                   # no decor in the project: no question
+    assert len(asked) == 1 and decors.undecided(plain.app.prefs)

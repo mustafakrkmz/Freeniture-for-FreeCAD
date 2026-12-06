@@ -141,7 +141,7 @@ def test_an_old_panel_model_of_a_bound_part():
 def test_the_photo_of_an_old_name_is_fetched_once(tmp_path, monkeypatch):
     fetched = []
     monkeypatch.setattr(decors, "fetch", lambda d, data_dir, timeout=15.0: fetched.append(d.key) or Path("x"))
-    thread = decors.prefetch([OLD, OTHER, "MDF Lam Antrasit"], tmp_path)
+    thread = decors.prefetch([OLD, OTHER, "MDF Lam Antrasit"], tmp_path, {decors.PREFERENCE: True})
     thread.join(5)
     assert fetched == [decors.find("MDF Lam Antrasit").key]
 

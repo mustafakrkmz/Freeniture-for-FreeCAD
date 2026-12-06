@@ -50,6 +50,9 @@ def report(settings: Any = None) -> str:
     return "\n".join(head + (lines or [tr("The log file is empty or missing.")]))
 
 
+ISSUES = "https://github.com/mustafakrkmz/Freeniture-for-FreeCAD/issues"     # December 2026: where problems go
+
+
 def report_problem(parent: Any = None, settings: Any = None) -> str:
     """Copy the report to the clipboard, open the log file, and say so; returns the report."""
     from mobilya.ui import fields
@@ -58,8 +61,9 @@ def report_problem(parent: Any = None, settings: Any = None) -> str:
     QApplication.clipboard().setText(text)
     path = log_path(settings)
     opened = path.is_file() and QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
-    message = tr("The problem report (the versions and the last lines of the log) was copied: paste it into your "
-                 "e-mail. The log file: {path}", path=str(path))
+    message = tr("The problem report (the versions and the last lines of the log) was copied. Open an issue at "
+                 "{issues} and paste it there, with what you did just before. The log file: {path}", issues=ISSUES,
+                 path=str(path))
     if not opened:
         message += "\n" + tr("The log file could not be opened here; its place is above.")
     if parent is not None:
@@ -67,4 +71,4 @@ def report_problem(parent: Any = None, settings: Any = None) -> str:
     return text
 
 
-__all__ = ["DETAILS", "log_path", "mentions_log", "report", "report_problem"]
+__all__ = ["DETAILS", "ISSUES", "log_path", "mentions_log", "report", "report_problem"]

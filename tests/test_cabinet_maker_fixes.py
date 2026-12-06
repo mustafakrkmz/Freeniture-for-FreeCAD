@@ -85,3 +85,18 @@ def test_the_catalogue_keeps_the_pre_milling_and_loading_it_applies_it(tmp_path)
         assert load_catalog(ROOT_CATALOG, own).premill == 0.5 and cutlist.premill() == 0.5
     finally:
         cutlist.set_premill(0)
+
+
+def test_the_shipped_labour_rates_are_called_examples_until_the_workshop_types_its_own():
+    """December 2026: 600 an hour is Freeniture's example; a quote built on it says so."""
+    from dataclasses import replace as copy
+    from mobilya.services.labour import DEFAULT_RATES, LabourSettings
+    shipped = LabourSettings()
+    assert shipped.example_rates
+    own = copy(shipped, rates={**DEFAULT_RATES, next(iter(DEFAULT_RATES)): 850.0})
+    assert not own.example_rates
+
+
+def test_a_problem_report_names_where_to_send_it():
+    from mobilya.ui import support
+    assert support.ISSUES.startswith("https://github.com/") and support.ISSUES.endswith("/issues")

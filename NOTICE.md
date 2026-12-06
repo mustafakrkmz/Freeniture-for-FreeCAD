@@ -52,8 +52,8 @@ its own licence. Drilling conventions were cross-checked against the
 and does not need at run time. Catalogue numbers of hardware (Samet, Lamello, Blum and others) are facts taken
 from the makers' public catalogues; their names are the makers' trademarks. The decor colours (names and RGB values)
 were gathered from the public decor catalogues of Turkish board makers (AGT, Kastamonu Entegre, Yıldız Entegre,
-Starwood); Freeniture does not ship their photos: a photo is downloaded from the maker's own website the first time
-a colour is used, only when decor downloads are on, and is kept on the user's computer.
+Starwood); Freeniture does not ship their photos: a photo is downloaded from the maker's or its dealer's website
+only after the user agreed to it (asked the first time a render needs one), and is kept on the user's computer.
 Render textures and the environment light are CC0 from Poly Haven ([credits](mobilya/data/render/CREDITS.md)).
 
 ---

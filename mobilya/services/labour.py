@@ -117,6 +117,12 @@ class LabourSettings:
     kind_factors: dict[str, dict[str, float]] = field(default_factory=dict)
     material_factors: dict[str, dict[str, float]] = field(default_factory=dict)
 
+    @property
+    def example_rates(self) -> bool:
+        """December 2026: the hourly rates are still the shipped examples (no workshop's own): a quote built on them
+        is a guess, and the quote says so."""
+        return all(abs(self.rates.get(op, 0.0) - rate) < 1e-9 for op, rate in DEFAULT_RATES.items())
+
     def factor(self, work: "Work") -> float:
         """The factor of one work item: its operation's, times its type's and its material's (1 when none)."""
         return self.factors.get(work.operation, 1.0) * self.extra(work)

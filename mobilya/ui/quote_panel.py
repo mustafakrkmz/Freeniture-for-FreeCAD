@@ -280,7 +280,8 @@ class QuoteController(QObject):
                 "VAT {vat}; total {total} {currency}", material=money(quote.material), labour=money(quote.labour),
                 overhead=money(quote.overhead), margin=money(quote.margin), net=money(quote.net), vat=money(quote.vat),
                 total=money(quote.total), currency=currency)
-                + ("  ·  " + tr("{count} items have no price", count=quote.unpriced) if quote.unpriced else ""))
+                + ("  ·  " + tr("{count} items have no price", count=quote.unpriced) if quote.unpriced else "")
+                + ("  ·  ⚠ " + tr("example labour rates") if settings.example_rates else ""))
         self.quote_button.setEnabled(quote is not None and not self.app._busy)
         self.timesheet_button.setEnabled(bool(self.lines))
         self._show_number()
@@ -359,6 +360,9 @@ class QuoteController(QObject):
         if self.quote is not None and self.quote.unpriced:
             problems.append(tr("{count} materials have no price yet, so they are counted as 0.",
                                count=self.quote.unpriced))
+        if self.settings.example_rates:          # December 2026: the shipped rates are no workshop's
+            problems.append(tr("The labour rates are still Freeniture's examples (600 an hour), not your workshop's: "
+                               "type your own rates into the table first."))
         if not self.customer.text().strip():
             problems.append(tr("The customer name is empty."))
         if not problems or self.app.host is None:
