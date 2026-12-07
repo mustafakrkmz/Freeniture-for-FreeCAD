@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 import math
 from typing import Any, Iterable
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya.domain.drilling import drilling_plan
 from mobilya.i18n import tr
 
@@ -392,7 +393,7 @@ def item_description(spec: Any, elevation: float = 0.0, label: str = "") -> str:
             shelves = 0
         if shelves:
             bits.append(tr("{count} shelves", count=shelves))
-        bits.append(tr("carcass {material} {thickness} mm", material=spec.material,
+        bits.append(tr("carcass {material} {thickness} mm", material=material_label(spec.material),
                        thickness=i18n.number(spec.panel_thickness)))
     if fronts and spec.handle_type not in ("none", "push", "profile"):
         bits.append(handle_name(spec.handle_type))

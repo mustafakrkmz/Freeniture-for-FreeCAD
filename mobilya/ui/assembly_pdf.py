@@ -14,6 +14,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import units
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
@@ -898,7 +899,8 @@ def paint_parts(painter: QPainter, page: QRectF, guide: Guide) -> None:
     top += _mm(3)
     headers = (tr("No"), tr("Part"), tr("Size (L × W × T)"), tr("Material"))
     shares = (0.08, 0.42, 0.26, 0.24)
-    rows = [(str(p.number), p.name, " × ".join(units.size(v) for v in p.size[:2]) + f" × {p.size[2]:g}", p.material)
+    rows = [(str(p.number), p.name, " × ".join(units.size(v) for v in p.size[:2]) + f" × {p.size[2]:g}",
+             material_label(p.material))
             for p in guide.parts]
     if guide.packing:                   # November 2026: the package and the layer each board is in
         headers += (tr("Package · layer"),)

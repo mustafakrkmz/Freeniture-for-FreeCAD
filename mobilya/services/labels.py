@@ -17,6 +17,7 @@ import itertools
 import math
 from typing import Any, Iterable
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya import units
 from mobilya.errors import FurnitureError
@@ -133,7 +134,7 @@ class Label:
 
     @property
     def material_text(self) -> str:
-        text = f"{self.material} {i18n.number(self.size[2])} mm"
+        text = f"{material_label(self.material)} {i18n.number(self.size[2])} mm"
         return f"{text} · {tr('band')} {self.band_code}" if self.band_code else text
 
 

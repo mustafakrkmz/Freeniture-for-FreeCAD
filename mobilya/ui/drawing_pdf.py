@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya import units
 from mobilya.ui.qt import QMarginsF, QPointF, QPolygonF, QRectF, Qt
@@ -211,8 +212,8 @@ def _shelves_moved(cabinet: Cabinet) -> bool:
 
 
 def _notes(cabinet: Cabinet, elevation: float = 0.0) -> list[str]:
-    notes = [tr("Carcass {material} {thickness} mm, back {back} {back_thickness} mm.", material=cabinet.material,
-                thickness=f"{cabinet.panel_thickness:g}", back=cabinet.back_material,
+    notes = [tr("Carcass {material} {thickness} mm, back {back} {back_thickness} mm.", material=material_label(cabinet.material),
+                thickness=f"{cabinet.panel_thickness:g}", back=material_label(cabinet.back_material),
                 back_thickness=f"{cabinet.back_thickness:g}")]
     if cabinet.has_plinth:
         notes.append(tr("Plinth {height} mm, set back {setback} mm from the front.",
@@ -614,7 +615,7 @@ def _paint_part_sheet(painter: QPainter, sheet: DrawingSheet, part: CabinetPart,
         (tr("Cabinet"), f"{sheet.label}   ·   {sheet.code}" if sheet.code else sheet.label),
         (tr("Project"), project or tr("Furniture project")),
         (tr("Size"), f"{units.size(length)} × {units.size(width)} × {i18n.number(thickness)} mm"),
-        (tr("Material"), part.material),
+        (tr("Material"), material_label(part.material)),
         (tr("Scale"), f"1:{denominator}   ·   "
                       f"{tr('dimensions in inches, holes in mm') if units.imperial() else tr('dimensions in mm')}"),
         (tr("Date / Page"), f"{datetime.now():%d.%m.%Y}   ·   {page}/{pages}"),
@@ -728,7 +729,7 @@ def board_sheet(painter: QPainter, row: Any, project: str, page: int, pages: int
         (tr("Cabinet"), row.cabinet or "—"),
         (tr("Project"), project or tr("Furniture project")),
         (tr("Size"), f"{units.size(row.length)} × {units.size(row.width)} × {i18n.number(row.thickness)} mm"),
-        (tr("Material"), row.material),
+        (tr("Material"), material_label(row.material)),
         (tr("Scale"), f"1:{denominator}   ·   "
                       f"{tr('dimensions in inches, holes in mm') if units.imperial() else tr('dimensions in mm')}"),
         (tr("Date / Page"), f"{datetime.now():%d.%m.%Y}   ·   {page}/{pages}"),

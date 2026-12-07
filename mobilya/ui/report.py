@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import units
 from mobilya.ui.qt import QAbstractTextDocumentLayout, QGuiApplication, QMarginsF, QPalette, QRectF, QSizeF, Qt, QUrl
 from mobilya.ui.qt import QColor, QFont, QImage, QPageLayout, QPageSize, QPainter, QPdfWriter, QTextDocument
@@ -181,7 +182,7 @@ def build_document(analysis: ProjectAnalysis | None, project: dict[str, Any], sh
         # The material heading is the first header row: it never stays alone at the foot of a page, and it repeats
         # with the column headers on every page the table runs over.
         html.append(_table(headers, cells, numeric={2, 3, 4, 7, 8}, wrap={0, 1, 9},
-                           caption=f"{material} {number(thickness)} mm"))
+                           caption=f"{material_label(material)} {number(thickness)} mm"))
     if analysis.band_totals:
         html.append(f"<h3>{tr('Edge band')}</h3>" + _table(
             [tr("Band"), tr("Metres")], [[f"PVC {number(t)} mm", number(m, ".2f")] for t, m in sorted(analysis.band_totals.items())], {1}))

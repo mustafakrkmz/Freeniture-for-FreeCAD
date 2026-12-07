@@ -11,6 +11,7 @@ from typing import Any
 
 from mobilya import i18n
 from mobilya.domain.production import DEFAULT_PROJECT_CODE, MAX_PROJECT_CODE, clean_project_code, compact_ids
+from mobilya.domain.material_names import shown as material_label
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services.cutlist import (
@@ -428,7 +429,7 @@ class ProductionController(QObject):
         self.label_material.blockSignals(True)
         self.label_material.clear()
         for name in names:
-            self.label_material.addItem(name, name)
+            self.label_material.addItem(material_label(name), name)
         self.label_material.setCurrentIndex(max(0, self.label_material.findData(current)))
         self.label_material.blockSignals(False)
 

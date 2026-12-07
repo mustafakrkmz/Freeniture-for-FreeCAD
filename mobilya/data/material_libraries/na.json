@@ -1,0 +1,109 @@
+{
+ "format": "mobilya-material-library",
+ "version": 1,
+ "code": "na",
+ "name": "North America (4 × 8 ft)",
+ "note": "The common North American sheets, 4 × 8 ft, in their nominal thicknesses and without makers. Prices are never shipped: enter your supplier's, and check the thickness your supplier really sells.",
+ "sources": [
+  {
+   "document": "Home Depot listing: sanded plywood, common 23/32 in. × 4 ft. × 8 ft. (actual 0.703 in × 48 × 96 in)",
+   "edition": "",
+   "url": "https://www.homedepot.com/p/100000837"
+  }
+ ],
+ "bands": [
+  0.5,
+  1,
+  3
+ ],
+ "sheets": [
+  {
+   "material": "Melamine particleboard 4×8 ft (3/4 in)",
+   "thickness": 19,
+   "length": 2438.4,
+   "width": 1219.2,
+   "grain": false,
+   "brand": "",
+   "kind": "melamine_particleboard",
+   "product": "Melamine particleboard 4×8 ft (3/4 in)",
+   "source": "the common North American sheet, 4 × 8 ft (48 × 96 in); the thickness is nominal: check your supplier's"
+  },
+  {
+   "material": "Melamine particleboard 4×8 ft (5/8 in)",
+   "thickness": 16,
+   "length": 2438.4,
+   "width": 1219.2,
+   "grain": false,
+   "brand": "",
+   "kind": "melamine_particleboard",
+   "product": "Melamine particleboard 4×8 ft (5/8 in)",
+   "source": "the common North American sheet, 4 × 8 ft (48 × 96 in); the thickness is nominal: check your supplier's"
+  },
+  {
+   "material": "MDF 4×8 ft (3/4 in)",
+   "thickness": 19,
+   "length": 2438.4,
+   "width": 1219.2,
+   "grain": false,
+   "brand": "",
+   "kind": "mdf",
+   "product": "MDF 4×8 ft (3/4 in)",
+   "source": "the common North American sheet, 4 × 8 ft (48 × 96 in); the thickness is nominal: check your supplier's"
+  },
+  {
+   "material": "MDF 4×8 ft (1/2 in)",
+   "thickness": 12.7,
+   "length": 2438.4,
+   "width": 1219.2,
+   "grain": false,
+   "brand": "",
+   "kind": "mdf",
+   "product": "MDF 4×8 ft (1/2 in)",
+   "source": "the common North American sheet, 4 × 8 ft (48 × 96 in); the thickness is nominal: check your supplier's"
+  },
+  {
+   "material": "Plywood 4×8 ft (23/32 in)",
+   "thickness": 18,
+   "length": 2438.4,
+   "width": 1219.2,
+   "grain": true,
+   "brand": "",
+   "kind": "plywood",
+   "product": "Plywood 4×8 ft (23/32 in)",
+   "source": "Home Depot listing: sanded plywood, common 23/32 in. × 4 ft. × 8 ft. (actual 0.703 in × 48 × 96 in)"
+  },
+  {
+   "material": "Plywood 4×8 ft (15/32 in)",
+   "thickness": 12,
+   "length": 2438.4,
+   "width": 1219.2,
+   "grain": true,
+   "brand": "",
+   "kind": "plywood",
+   "product": "Plywood 4×8 ft (15/32 in)",
+   "source": "the common North American sheet, 4 × 8 ft (48 × 96 in); the thickness is nominal: check your supplier's"
+  },
+  {
+   "material": "Plywood 4×8 ft (1/4 in)",
+   "thickness": 6,
+   "length": 2438.4,
+   "width": 1219.2,
+   "grain": true,
+   "brand": "",
+   "kind": "plywood",
+   "product": "Plywood 4×8 ft (1/4 in)",
+   "source": "the common North American sheet, 4 × 8 ft (48 × 96 in); the thickness is nominal: check your supplier's"
+  },
+  {
+   "material": "Hardboard 4×8 ft (1/4 in)",
+   "thickness": 6,
+   "length": 2438.4,
+   "width": 1219.2,
+   "grain": false,
+   "brand": "",
+   "kind": "hdf",
+   "product": "Hardboard 4×8 ft (1/4 in)",
+   "source": "the common North American sheet, 4 × 8 ft (48 × 96 in); the thickness is nominal: check your supplier's"
+  }
+ ]
+}

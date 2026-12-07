@@ -10,6 +10,7 @@ from typing import Any
 
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
+from mobilya.services import region
 from mobilya.settings import Settings
 from .registry import READ, ApiError, get, json_ready
 
@@ -44,12 +45,12 @@ class Session:
             from mobilya.services.materials import load_catalog, stand_in_catalog
             try:
                 self._catalog = load_catalog(self.settings.catalog_defaults, self.settings.catalog_overrides,
-                                             self.prefs.get("material_libraries", []))
+                                             self.prefs.get("material_libraries", region.libraries()))
             except FurnitureError as exc:
                 # Quality round (M1): the stand-in is never saved over the user's file (save_catalog refuses).
                 LOG.exception("The catalogue could not be read; using the shipped one, not saved over the file")
                 self._catalog = stand_in_catalog(self.settings.catalog_defaults, self.settings.catalog_overrides,
-                                                 self.prefs.get("material_libraries", []), str(exc))
+                                                 self.prefs.get("material_libraries", region.libraries()), str(exc))
         return self._catalog
 
     @property

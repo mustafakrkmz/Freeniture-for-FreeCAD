@@ -362,7 +362,7 @@ def test_rows_list_every_system_with_its_sources():
 # --- material libraries ---------------------------------------------------------------------------------------
 def test_material_libraries_ship_real_sizes_and_never_prices():
     libraries = {lib.code: lib for lib in material_libraries()}
-    assert set(libraries) == {"tr", "eu"}
+    assert set(libraries) == {"tr", "eu", "na"}
     for lib in libraries.values():
         assert lib.sources and all(s.url.startswith("https://") for s in lib.sources)
         assert all(sheet.price == 0 and sheet.brand is not None and sheet.source for sheet in lib.sheets)
@@ -459,6 +459,6 @@ def test_import_and_export_library_files(api_session, tmp_path):
 def test_material_libraries_through_the_command(api_session):
     session, _ = api_session
     result = session.execute("material_libraries", {"code": "eu"})
-    assert {lib["code"] for lib in result["libraries"]} == {"tr", "eu"} and result["chosen"] == []
+    assert {lib["code"] for lib in result["libraries"]} == {"tr", "eu", "na"} and result["chosen"] == []
     assert any(sheet["length"] == 2800 and sheet["width"] == 2070 for sheet in result["sheets"])
     assert session.run("material_libraries", {"code": "xx"})["code"] == "not_found"

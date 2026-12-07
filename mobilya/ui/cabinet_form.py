@@ -23,6 +23,7 @@ from mobilya.domain.legs import MODELS as LEG_MODELS, finish_name, model_name, s
 from mobilya import units
 from mobilya.domain.sliding import MAX_DOORS as MAX_SLIDING_DOORS, MIN_DOORS as MIN_SLIDING_DOORS, SYSTEMS as SLIDING_SYSTEMS
 from mobilya.domain import suppliers
+from mobilya.domain.material_names import shown as material_label
 from mobilya.domain.suppliers import MOUNTS, mount_name
 from mobilya.domain.cabinet_exceptions import drawer_bottom_text, frame_joint_text, gap_front_text
 from mobilya.domain.drilling import (
@@ -1086,7 +1087,7 @@ class CabinetForm(QWidget):
         self._number(form, "worktop_end_overhang")
         combo = NoWheelCombo()
         combo.setEditable(True)
-        combo.addItems(material_names)
+        combo.addItems([material_label(name) for name in material_names])
         self.material_inputs["worktop_material"] = combo
         self._add_row(form, tr("Worktop material"), self._with_chooser("worktop_material", tr("Worktop material")),
                       "worktop_material", [combo])
@@ -2102,7 +2103,7 @@ class CabinetForm(QWidget):
             text = combo.currentText()
             combo.blockSignals(True)
             combo.clear()
-            combo.addItems(names)
+            combo.addItems([material_label(name) for name in names])
             combo.setCurrentText(text)
             combo.blockSignals(False)
         self.refresh_material_stock()
@@ -2112,7 +2113,7 @@ class CabinetForm(QWidget):
         """A material with its thickness and what the stock holds of it."""
         combo = NoWheelCombo()
         combo.setEditable(True)
-        combo.addItems(names)
+        combo.addItems([material_label(name) for name in names])
         self.material_inputs[key] = combo
         self._add_row(form, tr(label), self._with_chooser(key, tr(label)), key, [combo])
         self._number(form, MATERIAL_THICKNESS[key])
@@ -2158,7 +2159,7 @@ class CabinetForm(QWidget):
                       [value] if value else [],
                       tr("For this cabinet. Material management changes every cabinet at once."))
         if name:
-            combo.setCurrentText(name)
+            combo.setCurrentText(material_label(name))
         return name
 
     def _stock_note(self, form: Any, key: str) -> None:
@@ -2496,7 +2497,7 @@ class CabinetForm(QWidget):
                 back = self.choices["back_type"]
                 back.setCurrentIndex(back.findData("bare"))
             for key, combo in self.material_inputs.items():
-                combo.setCurrentText(getattr(spec, key))
+                combo.setCurrentText(material_label(getattr(spec, key)))     # December 2026: in the interface's language
             self._load_handles(spec)    # knobs, profiles and push latches keep the last bar spacing
             self.model_holes.setChecked(spec.model_holes)
             self.sliding_soft_close.setChecked(spec.sliding_soft_close)

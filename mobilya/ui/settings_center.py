@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from mobilya import units
+from mobilya.domain.material_names import shown as material_label, typed as material_typed
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services import defaults
@@ -253,7 +254,7 @@ class DefaultsEditor(QWidget):
         elif key in MATERIALS:
             editor = _combo(length=16)
             editor.setEditable(True)
-            editor.addItems(self.app.catalog.material_names())
+            editor.addItems([material_label(name) for name in self.app.catalog.material_names()])
             editor.lineEdit().editingFinished.connect(lambda k=key: self._edited(k))
             editor.activated.connect(lambda _i, k=key: self._edited(k))
         elif key in LENGTHS or not isinstance(defaults.PROGRAM[key], int):     # 800 mm is a length, not a count
@@ -283,6 +284,8 @@ class DefaultsEditor(QWidget):
     def shown(key: str, value: Any) -> str:
         """A value as the form shows it: a choice by its name, a length with its unit."""
         named = dict(choices().get(key, ()))
+        if key in MATERIALS:            # December 2026: a material in the interface's language
+            return material_label(str(value))
         if value in named:
             return named[value]
         if key in LENGTHS:
@@ -300,7 +303,10 @@ class DefaultsEditor(QWidget):
     def _value(self, key: str) -> Any:
         editor = self.editors[key]
         if isinstance(editor, QComboBox):
-            return editor.currentText().strip() if editor.isEditable() else editor.currentData()
+            if editor.isEditable():
+                text = editor.currentText().strip()
+                return material_typed(text) if key in MATERIALS else text
+            return editor.currentData()
         return editor.value()
 
     def refresh(self) -> None:
@@ -311,7 +317,7 @@ class DefaultsEditor(QWidget):
             if isinstance(editor, QComboBox) and not editor.isEditable():
                 editor.setCurrentIndex(max(0, editor.findData(value)))
             elif isinstance(editor, QComboBox):
-                editor.setEditText(str(value))
+                editor.setEditText(material_label(str(value)) if key in MATERIALS else str(value))
             else:
                 editor.setValue(value)
             editor.blockSignals(False)

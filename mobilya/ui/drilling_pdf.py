@@ -2,6 +2,7 @@
 from datetime import datetime
 from pathlib import Path
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya.ui.qt import QMarginsF, QRectF, Qt
 from mobilya.ui.qt import QColor, QFont, QPageLayout, QPageSize, QPainter, QPdfWriter, QPen, font_points
@@ -204,7 +205,7 @@ def write_drilling_pdf(entries: list[DrilledCabinet], target: Path, project: str
                         size = "×".join(i18n.number(v) for v in (length, width, thickness))
                         title = ((f"{part_id}  " if part_id else "") +
                                  f"{part.display_name} — {view.name}   ·   {size} "
-                                 f"{part.material}   ·   " + tr("{count} holes", count=len(view.points))
+                                 f"{material_label(part.material)}   ·   " + tr("{count} holes", count=len(view.points))
                                  + (" · " + tr("{count} grooves", count=len(view.grooves)) if view.grooves else "")
                                  + (" · " + tr("{count} edge profiles", count=len(view.profiles))
                                     if view.profiles else "")

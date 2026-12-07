@@ -10,6 +10,7 @@ the cost table use it (``services.sheet_sizes``).
 from typing import Any
 
 from mobilya import i18n, units
+from mobilya.domain.material_names import shown as material_label, typed as material_typed
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services import sheet_sizes as ss
@@ -100,7 +101,7 @@ class BoardsPage(QWidget):
         layout.addWidget(self._subhead(tr("Material")))
         self.material = NoWheelCombo()
         self.material.setEditable(True)
-        self.material.lineEdit().setPlaceholderText(tr("e.g. MDF Lam Beyaz"))
+        self.material.lineEdit().setPlaceholderText(tr("e.g. Melamine MDF White"))
         self.material.currentTextChanged.connect(lambda _: self._material_changed())
         layout.addWidget(self.material)
         layout.addWidget(self._subhead(tr("Thickness (tick every one you buy)")))
@@ -252,7 +253,7 @@ class BoardsPage(QWidget):
         self.table.setRowCount(len(boards))
         for index, sheet in enumerate(boards):
             colour = catalog.board_material(sheet.material).hex or PLAIN
-            cells = [sheet.material, i18n.number(sheet.thickness), size_text(sheet.length, sheet.width),
+            cells = [material_label(sheet.material), i18n.number(sheet.thickness), size_text(sheet.length, sheet.width),
                      f"{i18n.number(round(sheet.price, 2))} {currency}" if sheet.price else "—",
                      f"{i18n.number(round(ss.price_per_m2(sheet), 2))} {currency}" if sheet.price else "—",
                      tr("Yes") if sheet.grain else "", self._held(sheet.material, sheet.thickness)]
@@ -322,7 +323,7 @@ class BoardsPage(QWidget):
         self.grain.setChecked(sheet.grain)
         self.rack_count.setValue(0)
         self._loading = False
-        self.card_title.setText(tr("{material} {thickness} mm", material=sheet.material,
+        self.card_title.setText(tr("{material} {thickness} mm", material=material_label(sheet.material),
                                    thickness=i18n.number(sheet.thickness)))
         self._show_price()
 
@@ -380,7 +381,7 @@ class BoardsPage(QWidget):
         """A material with boards already: their size and grain to start from."""
         if self._loading:
             return
-        name = self.material.currentText().strip()
+        name = material_typed(self.material.currentText().strip())
         boards = [s for s in self.controller.catalog.sheets if _key(s.material, 0)[0] == _key(name, 0)[0]]
         if boards:
             self.set_size(boards[0].length, boards[0].width)
@@ -393,7 +394,7 @@ class BoardsPage(QWidget):
         self.status.setText(("" if ok else "⚠ ") + text)
 
     def save(self) -> bool:
-        material = " ".join(self.material.currentText().split())
+        material = material_typed(" ".join(self.material.currentText().split()))
         thicknesses = self.thicknesses()
         length, width = self.size()
         if not material:

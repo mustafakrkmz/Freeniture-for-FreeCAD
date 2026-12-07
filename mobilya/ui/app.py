@@ -12,6 +12,7 @@ import logging
 import re
 from typing import Any
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.checks import check
@@ -27,6 +28,7 @@ from mobilya.services.cutlist import (
     profile_name, unit_ids,
 )
 from mobilya.services.preferences import Preferences
+from mobilya.services import region
 from mobilya import units
 from mobilya.services.drilling_export import DrilledCabinet, ascii_name, export_cnc, export_hole_csv
 from mobilya.services.materials import Catalog, SheetMaterial, load_catalog, locked_message, save_catalog
@@ -258,11 +260,11 @@ class MobilyaApp(QObject):
         catalog_error = ""
         try:
             self.catalog = load_catalog(self.settings.catalog_defaults, self.settings.catalog_overrides,
-                                        self.prefs.get("material_libraries", []))
+                                        self.prefs.get("material_libraries", region.libraries()))
         except FurnitureError as exc:
             # Quality round (M1): the stand-in catalogue is never saved over the user's file, and the panel says so.
             self.catalog = stand_in_catalog(self.settings.catalog_defaults, self.settings.catalog_overrides,
-                                            self.prefs.get("material_libraries", []), str(exc))
+                                            self.prefs.get("material_libraries", region.libraries()), str(exc))
             catalog_error = locked_message(self.settings.catalog_overrides, str(exc))                 if unreadable_reason(self.settings.catalog_overrides) else str(exc)
         self.panel = _root(self._build_panel())
         # November 2026: the cabinets and, under them, the product tree, in one window of their own (it was two);
@@ -3829,7 +3831,7 @@ class MobilyaApp(QObject):
             band = f"{row.band_length}/{row.band_width}" if row.band_thickness else "—"
             # Stage F: lengths in the unit chosen; the board thickness stays in mm.
             cells = [row.part_name, row.cabinet, str(row.quantity), units.size(row.length), units.size(row.width),
-                     _number(row.thickness), row.material, band, GRAIN_TEXT()[row.grain],
+                     _number(row.thickness), material_label(row.material), band, GRAIN_TEXT()[row.grain],
                      units.size(row.cut_length), units.size(row.cut_width), str(row.holes) if row.holes else "—",
                      row.part_id]
             for column, text in enumerate(cells):

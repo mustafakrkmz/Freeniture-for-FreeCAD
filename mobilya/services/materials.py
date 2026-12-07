@@ -16,7 +16,7 @@ from typing import Any
 from mobilya.domain import material_names, suppliers
 from mobilya.domain.appliances import DEFAULT_APPLIANCES, DEFAULTS_BY_KEY, ApplianceType, find_type, merge_types
 from mobilya.errors import FurnitureError
-from mobilya.services import board_materials
+from mobilya.services import board_materials, region
 from mobilya.services.board_materials import BoardMaterial
 from mobilya.services.edge_bands import EdgeBand, checked
 from mobilya.i18n import tr
@@ -224,7 +224,8 @@ class Catalog:
         try:
             sheets = [SheetMaterial(**{k: v for k, v in item.items() if k != "known"}) for item in data.get("sheets", [])]
             catalog = cls(
-                currency=str(data.get("currency", "TL"))[:8],
+                # December 2026: the shipped catalogue leaves it empty: the computer's region gives it (TL in Turkey).
+                currency=str(data.get("currency", "TL"))[:8] or region.currency(),
                 kerf=float(data.get("kerf", 4.0)), trim=float(data.get("trim", 10.0)),
                 premill=float(data.get("premill", 0.0)),
                 nest_goal=str(data.get("nest_goal", "waste")) if data.get("nest_goal") in ("waste", "offcut")

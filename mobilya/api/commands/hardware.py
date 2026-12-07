@@ -173,11 +173,11 @@ def hardware_export(session: Any, args: dict[str, Any], dry_run: bool) -> dict[s
 
 
 @command("material_libraries", "List the material libraries",
-         "The board libraries per country (Turkey, Europe and international): makers' products with their real "
-         "sheet sizes and thicknesses (never prices), their sources, and which libraries the user has chosen. With "
-         "code: the sheets of that library.",
+         "The board libraries per country (Turkey, Europe and international, North America): makers' products and "
+         "the common sheets with their real sizes and thicknesses (never prices), their sources, and which libraries "
+         "the user has chosen. With code: the sheets of that library.",
          access=READ, properties=lambda: {"code": {"type": "string", "description": tr(
-             "A library code (tr, eu): list its sheets.")}},
+             "A library code (tr, eu, na): list its sheets.")}},
          examples=({"code": "tr"},))
 def material_libraries(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, Any]:
     from mobilya.services.materials import kind_name, material_libraries as libraries

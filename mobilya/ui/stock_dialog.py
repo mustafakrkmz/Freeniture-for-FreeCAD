@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from mobilya import i18n
+from mobilya.domain.material_names import shown as material_label, typed as material_typed
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services import board_materials as bm
@@ -365,7 +366,7 @@ class StockDialog(QDialog):
         self.type_bar.setTabData(0, "")
         for kind in kinds:
             count = sum(1 for item in self.stock.on_rack() if bm.type_of(materials, item.material) == kind)
-            index = self.type_bar.addTab(f"{kind} ({count})" if count else kind)
+            index = self.type_bar.addTab(f"{material_label(kind)} ({count})" if count else material_label(kind))
             self.type_bar.setTabData(index, kind)
         found = next((i for i in range(self.type_bar.count()) if self.type_bar.tabData(i) == current), 0)
         self.type_bar.setCurrentIndex(found)
@@ -373,19 +374,19 @@ class StockDialog(QDialog):
         chosen = self.add_type.currentText()
         self.add_type.blockSignals(True)
         self.add_type.clear()
-        self.add_type.addItems(kinds)
-        self.add_type.setCurrentText(chosen or (kinds[0] if kinds else ""))
+        self.add_type.addItems([material_label(kind) for kind in kinds])
+        self.add_type.setCurrentText(chosen or (material_label(kinds[0]) if kinds else ""))
         self.add_type.blockSignals(False)
         self._type_changed()
 
     def _type_changed(self) -> None:
-        kind = self.add_type.currentText().strip()
+        kind = material_typed(self.add_type.currentText().strip())
         chosen = self.add_colour.currentText()
         self.add_colour.blockSignals(True)
         self.add_colour.clear()
         for material in self._materials():
             if material.type.casefold() == kind.casefold():
-                self.add_colour.addItem(swatch(material.hex or PLAIN), material.colour)
+                self.add_colour.addItem(swatch(material.hex or PLAIN), material_label(material.colour))
         index = self.add_colour.findText(chosen)
         self.add_colour.setCurrentIndex(index if index >= 0 else 0)
         self.add_colour.blockSignals(False)
@@ -393,7 +394,8 @@ class StockDialog(QDialog):
 
     def add_material_name(self) -> str:
         """The material the add box makes: the library's name of that type and colour, else "Type Colour"."""
-        kind, colour = self.add_type.currentText().strip(), self.add_colour.currentText().strip()
+        kind = material_typed(self.add_type.currentText().strip())
+        colour = material_typed(self.add_colour.currentText().strip())
         entry = next((m for m in self._materials() if m.type.casefold() == kind.casefold()
                       and m.colour.casefold() == colour.casefold()), None)
         return entry.name if entry is not None else bm.default_name(kind, colour)
@@ -447,7 +449,8 @@ class StockDialog(QDialog):
         items = [item for item in self.stock.items if shown == "all" or (shown == "in") == (item.status == "in")]
         if kind:
             items = [item for item in items if bm.type_of(materials, item.material) == kind]
-        return [item for item in items if not text or text in item.material.casefold()]
+        return [item for item in items
+                if not text or text in item.material.casefold() or text in material_label(item.material).casefold()]
 
     def _cell(self, text: str, data: Any, editable: bool = False, number: bool = False) -> QTableWidgetItem:
         cell = QTableWidgetItem(text)
@@ -459,7 +462,7 @@ class StockDialog(QDialog):
         return cell
 
     def _material_cell(self, name: str, data: Any, editable: bool = False) -> QTableWidgetItem:
-        cell = self._cell(name, data, editable)
+        cell = self._cell(material_label(name), data, editable)    # December 2026: in the interface's language
         cell.setIcon(swatch(self.catalog.board_material(name).hex or PLAIN, 14))
         return cell
 
@@ -611,6 +614,8 @@ class StockDialog(QDialog):
             value: Any = cell.text()
             if key in ("thickness", "length", "width"):
                 value = parse_amount(value)
+            elif key == "material":
+                value = material_typed(value.strip())
             stock = st.edit(self.stock, code, **{key: value})
         except ValueError as exc:
             self.say(str(exc), False)
@@ -619,7 +624,8 @@ class StockDialog(QDialog):
         self._keep(stock, tr("{code} corrected.", code=code), [code])
 
     def add(self) -> None:
-        kind, colour = self.add_type.currentText().strip(), self.add_colour.currentText().strip()
+        kind = material_typed(self.add_type.currentText().strip())
+        colour = material_typed(self.add_colour.currentText().strip())
         if not kind:
             self.say(tr("Choose or type a material type first."), False)
             return

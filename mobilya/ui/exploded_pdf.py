@@ -14,6 +14,7 @@ from datetime import datetime
 import math
 from pathlib import Path
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import units
 from mobilya.domain.cabinet import Cabinet
 from mobilya.errors import FurnitureError
@@ -113,13 +114,13 @@ def page_parts(sheet: ExplodedSheet) -> tuple[list, list[Mark], list[tuple[str, 
         face = next((p for p in members if p.group == "front"), members[0])
         rows.append((drawer.mark, face.part_id, tr("{drawer}: {count} parts, on its own page", drawer=drawer.name,
                                                    count=len(members)),
-                     " × ".join(units.size(v) for v in face.size[:2]) + f" × {face.size[2]:g}", face.material))
+                     " × ".join(units.size(v) for v in face.size[:2]) + f" × {face.size[2]:g}", material_label(face.material)))
     return parts, marks, rows
 
 
 def _row(part) -> tuple[str, ...]:
     return (str(part.number), part.part_id, part.name,
-            " × ".join(units.size(v) for v in part.size[:2]) + f" × {part.size[2]:g}", part.material)
+            " × ".join(units.size(v) for v in part.size[:2]) + f" × {part.size[2]:g}", material_label(part.material))
 
 
 def sheet_layout() -> dict[str, QRectF]:

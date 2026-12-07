@@ -50,10 +50,86 @@ def renamed() -> dict[str, str]:
 
 def current(name: str) -> str:
     """The material's name of today: an old maker's decor name gives its colour's ("Kastamonu MDF Lam D143 Antrasit"
-    → "MDF Lam Antrasit"); every other name (or a value that is not a text) comes back unchanged."""
+    → "MDF Lam Antrasit"); a name as an English interface shows it gives the material's own ("Melamine chipboard
+    White" → "Suntalam Beyaz", see ``shown``); every other name (or a value that is not a text) comes back unchanged."""
     if not isinstance(name, str):
         return name
+    name = typed(name)
     return renamed().get(fold(name), name)
+
+
+# --- names in the interface's language (December 2026) -------------------------------------------------------------
+# The shipped board types and plain colours are Turkish words: an English interface shows them in English. Only what
+# is shown changes: a project, a price, a stock piece and every file keep the material's own name, so a project
+# opens the same in either language. Product and decor names ("Abanoz", "Capri") are names and stay as they are.
+TYPES_EN = {"Suntalam": "Melamine chipboard", "MDF Lam": "Melamine MDF", "MDF Lake": "Lacquered MDF", "MDF": "MDF",
+            "HDF": "HDF", "Kontrplak": "Plywood", "Laminat Tezgah": "Laminate worktop",
+            "Parlak Panel": "High-gloss panel", "Mat Panel": "Matt panel", "Akrilik Panel": "Acrylic panel"}
+COLOURS_EN = {"Beyaz": "White", "Siyah": "Black", "Antrasit": "Anthracite", "Gri": "Grey", "Açık Gri": "Light grey",
+              "Koyu Gri": "Dark grey", "Krem": "Cream", "Kaşmir": "Cashmere", "Kahverengi": "Brown", "Ceviz": "Walnut",
+              "Meşe": "Oak", "Bej": "Beige", "Kırmızı": "Red", "Mavi": "Blue", "Yeşil": "Green", "Sarı": "Yellow",
+              "Turuncu": "Orange", "Pembe": "Pink", "Lacivert": "Navy blue", "Bordo": "Burgundy", "Vizon": "Mink",
+              "Fildişi": "Ivory", "Gümüş": "Silver", "Bronz": "Bronze", "Granit": "Granite", "Abanoz": "Ebony",
+              "Akçaağaç": "Maple", "Armut": "Pear", "Bambu": "Bamboo"}      # never one a decor is named already ("Teak")
+
+
+def _english() -> bool:
+    from mobilya.i18n import language
+    return language() == "en"
+
+
+def _swap(name: str, types: dict[str, str], colours: dict[str, str]) -> str:
+    """The name with its leading type and a colour that is all the rest put through the tables (whole words only)."""
+    text = " ".join(name.split())
+    folded = text.casefold()
+    kind = max((k for k in types if folded == k.casefold() or folded.startswith(k.casefold() + " ")), key=len,
+               default="")
+    rest = text[len(kind):].strip()
+    colour = next((v for k, v in colours.items() if k.casefold() == rest.casefold()), None) if rest else None
+    if not kind and colour is None:
+        return name
+    return " ".join(part for part in (types.get(kind, "") if kind else "", colour if colour is not None else rest)
+                    if part)
+
+
+def shown(name: str) -> str:
+    """A material's name as the interface shows it: in English the Turkish board type and plain colour words in
+    English ("Suntalam Beyaz" → "Melamine chipboard White", "Meşe" → "Oak", "MDF Lam Abanoz" → "Melamine MDF Ebony");
+    in Turkish, and for any other name, the name itself."""
+    if not isinstance(name, str) or not name or not _english():
+        return name
+    return _swap(name, TYPES_EN, COLOURS_EN)
+
+
+def typed(name: str) -> str:
+    """The material's own name from one an English interface shows (``shown`` the other way round); any other name
+    as it is."""
+    if not isinstance(name, str) or not name or not _english():
+        return name
+    if fold(name) in _shipped():        # a name that is one already ("Plywood 4×8 ft (23/32 in)") stays itself
+        return name
+    back = _swap(name, {v: k for k, v in TYPES_EN.items()}, {v: k for k, v in COLOURS_EN.items()})
+    return back if shown(back) == " ".join(name.split()) else name
+
+
+@lru_cache(maxsize=1)
+def _shipped() -> frozenset[str]:
+    """The names, folded, Freeniture's own lists give materials (the catalogue, the decor colours, the material
+    libraries): a name typed as one of them is that material, never read as a shown one."""
+    data = DATA.parent
+    names: set[str] = set()
+    try:
+        catalogue = json.loads((data / "materials.json").read_text(encoding="utf-8"))
+        names.update(fold(item["material"]) for item in catalogue.get("sheets", ()))
+        names.update(fold(item["name"]) for item in catalogue.get("board_materials", ()))
+        for path in sorted((data / "material_libraries").glob("*.json")):
+            library = json.loads(path.read_text(encoding="utf-8"))
+            names.update(fold(item["material"]) for item in library.get("sheets", ()))
+        for colour in json.loads(DATA.read_text(encoding="utf-8")).get("colours", ()):
+            names.update(fold(f"{board['type']} {colour['name']}") for board in colour.get("boards", ()))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        LOG.warning("The shipped material names could not be read", exc_info=True)
+    return frozenset(names)
 
 
 def supplier(name: str, limit: int = 3) -> str:

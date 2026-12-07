@@ -45,6 +45,7 @@ from mobilya.domain.room import (
     SLOPE_ANGLE, WALL_HEIGHT, WALL_LENGTH, WALL_THICKNESS, Opening, Room, Slope, Wall, new_opening, opening_name, preset,
     shape_name,
 )
+from mobilya.domain.material_names import shown as material_label, typed as material_typed
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services.cutlist import unit_ids
@@ -1206,8 +1207,8 @@ class KitchenController(QObject):
             widget.blockSignals(True)
         try:
             self.worktop_material.clear()
-            self.worktop_material.addItems(self.app.catalog.material_names())
-            material = self._most([s.worktop_material for s in specs], self.style().worktop_material)
+            self.worktop_material.addItems([material_label(n) for n in self.app.catalog.material_names()])
+            material = material_label(self._most([s.worktop_material for s in specs], self.style().worktop_material))
             if self.worktop_material.findText(material) < 0:
                 self.worktop_material.addItem(material)
             self.worktop_material.setCurrentText(material)
@@ -1236,7 +1237,7 @@ class KitchenController(QObject):
             else tr("no worktop yet"))
 
     def worktop_changes(self) -> list[tuple[dict[str, Any], Cabinet]]:
-        values = {"worktop_material": self.worktop_material.currentText().strip(),
+        values = {"worktop_material": material_typed(self.worktop_material.currentText().strip()),
                   "worktop_thickness": self.worktop_thickness.value(),
                   "worktop_overhang": self.worktop_overhang.value()}
         result = []

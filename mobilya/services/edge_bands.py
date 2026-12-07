@@ -48,8 +48,9 @@ class EdgeBand:
 
     @property
     def text(self) -> str:
-        """"Beyaz 0.8 mm" (the name people read in lists and on the cost table)."""
-        return f"{self.name} {self.thickness:g} mm"
+        """"Beyaz 0.8 mm" (the name people read in lists and on the cost table; "White 0.8 mm" in English)."""
+        from mobilya.domain.material_names import shown
+        return f"{shown(self.name)} {self.thickness:g} mm"
 
     def to_json(self) -> dict:
         return {"code": self.code, "name": self.name, "color": self.color, "thickness": self.thickness,

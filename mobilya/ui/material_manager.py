@@ -19,6 +19,7 @@ put on a group of the selected cabinet from "This part".
 from typing import Any
 
 from mobilya import i18n, units
+from mobilya.domain.material_names import shown as material_label, typed as material_typed
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services import material_manager as mm
@@ -40,6 +41,7 @@ def fill_materials(combo: Any, rows: list, current: str) -> dict[str, str]:
     """A material combo: the stock's materials first with their colour, a line, then the others; the stock note as
     each item's tooltip. Returns the notes by name (casefolded)."""
     from mobilya.ui.edge_band_dialog import swatch
+    current = material_label(current)
     combo.blockSignals(True)
     combo.clear()
     notes = {}
@@ -47,9 +49,9 @@ def fill_materials(combo: Any, rows: list, current: str) -> dict[str, str]:
     for index, (name, colour, note, _) in enumerate(held + [r for r in rows if not r[3]]):
         if index == len(held) and held:
             combo.insertSeparator(combo.count())
-        combo.addItem(swatch(colour), name)
+        combo.addItem(swatch(colour), material_label(name))       # December 2026: in the interface's language
         combo.setItemData(combo.count() - 1, note, Qt.ItemDataRole.ToolTipRole)
-        notes[name.casefold()] = note
+        notes[material_label(name).casefold()] = note
     if current and combo.findText(current) < 0:
         combo.addItem(current)
     combo.setCurrentText(current)

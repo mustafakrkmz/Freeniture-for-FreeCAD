@@ -2,11 +2,14 @@
 
 Integration tests (``-m integration``) run inside a real FreeCAD; see ``tools/run_freecad_tests.py``.
 """
+import os
+
 import pytest
 
 from mobilya import experimental, i18n
 
 i18n.set_language("tr")
+os.environ.setdefault("MOBILYA_REGION", "TR")       # December 2026: the first catalogue follows the region (TL here)
 # November 2026: the experimental features (solid wood, canvas, bound parts) are hidden for users; their tests see them.
 experimental.set_enabled(True)
 

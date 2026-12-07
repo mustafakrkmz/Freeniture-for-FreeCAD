@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from mobilya import i18n
+from mobilya.domain.material_names import shown as material_label, typed as material_typed
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.ui.qt import (
@@ -48,7 +49,7 @@ class Entry:
 
     def detail(self) -> str:
         """The second line: "Suntalam · 18, 8 mm · in stock: 2 sheets, 0 offcuts (11.76 m²)"."""
-        bits = [self.kind] if self.kind and self.kind.casefold() != self.name.casefold() else []
+        bits = [material_label(self.kind)] if self.kind and self.kind.casefold() != self.name.casefold() else []
         if self.thicknesses:
             bits.append(tr("{values} mm", values=", ".join(i18n.number(t) for t in self.thicknesses)))
         if self.note and self.held:
@@ -63,7 +64,7 @@ def fold(text: str) -> str:
 
 def matches(entry: Entry, words: str) -> bool:
     """Every word typed is in the name or the type (Turkish letters or not, any case)."""
-    haystack = fold(f"{entry.name} {entry.kind}")
+    haystack = fold(f"{entry.name} {entry.kind} {material_label(entry.name)} {material_label(entry.kind)}")
     return all(word in haystack for word in fold(words).split())
 
 
@@ -254,7 +255,8 @@ class _Delegate(QStyledItemDelegate):
         painter.setFont(name)
         painter.setPen(QColor("#205d90" if entry.section == "new" else "#1f2d3d"))
         top = QRect(left, rect.top() + 4, right - left, rect.height() // 2 - 3)
-        text = tr("Use “{name}” as a new material", name=entry.name) if entry.section == "new" else entry.name
+        text = tr("Use “{name}” as a new material", name=entry.name) if entry.section == "new" \
+            else material_label(entry.name)
         painter.drawText(top, int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
                          painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, top.width()))
         small = QFont(option.font)
@@ -349,10 +351,10 @@ class MaterialPicker(QWidget):
                 heading.setSizeHint(QSize(0, HEAD))
                 self.list.addItem(heading)
             section = entry.section
-            item = QListWidgetItem(entry.name)
+            item = QListWidgetItem(material_label(entry.name) if entry.section != "new" else entry.name)
             item.setData(ENTRY, entry)
             item.setSizeHint(QSize(0, ROW))
-            item.setToolTip("\n".join(bit for bit in (entry.name, entry.detail(), "" if entry.held else entry.note)
+            item.setToolTip("\n".join(bit for bit in (material_label(entry.name), entry.detail(), "" if entry.held else entry.note)
                                       if bit))
             self.list.addItem(item)
         self.list.blockSignals(False)
@@ -390,11 +392,12 @@ class MaterialPicker(QWidget):
 
     def text(self) -> str:
         """The material chosen: the one selected, else the name typed."""
-        return self.selected() or " ".join(self.search.text().split())
+        return self.selected() or material_typed(" ".join(self.search.text().split()))
 
     def select(self, name: str) -> bool:
-        """Select a material by name (any case); a name the list lacks is typed in the search as a new one."""
-        name = " ".join(str(name).split())
+        """Select a material by name (any case; in English also as the interface shows it); a name the list lacks
+        is typed in the search as a new one."""
+        name = material_typed(" ".join(str(name).split()))
         for row in range(self.list.count()):
             entry = self.list.item(row).data(ENTRY)
             if entry is not None and entry.section != "new" and entry.name.casefold() == name.casefold():

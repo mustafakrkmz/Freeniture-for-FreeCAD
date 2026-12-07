@@ -7,6 +7,7 @@ done elsewhere (the other face, edge holes, pocket screws).
 """
 from pathlib import Path
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya.ui.qt import QMarginsF, QPointF, QRectF, Qt
 from mobilya.ui.qt import QColor, QFont, QPageLayout, QPageSize, QPainter, QPdfWriter, QPen, font_points
@@ -108,7 +109,7 @@ def _page(painter: QPainter, k: float, sheet, total: int, profile, rows: list, f
     hold = tr("tabs") if profile.sheet_hold == "tabs" else tr("onion skin")
     _text(painter, QRectF(margin, margin + 9 * k, 190 * k, 6 * k),
           tr("{material} {thickness} mm · {length} × {width} mm · {count} parts · hold: {hold}",
-             material=sheet.material, thickness=f"{sheet.thickness:g}", length=f"{sheet.length:g}",
+             material=material_label(sheet.material), thickness=f"{sheet.thickness:g}", length=f"{sheet.length:g}",
              width=f"{sheet.width:g}", count=len(sheet.parts), hold=hold), 9, False, MUTED)
     _text(painter, QRectF(margin, margin + 15 * k, 190 * k, 5 * k),
           tr("Program: {file}", file=f"{sheet.stem}.nc"), 9, False, INK)

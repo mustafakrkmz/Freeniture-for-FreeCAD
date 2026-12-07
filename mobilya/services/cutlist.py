@@ -8,7 +8,7 @@ from typing import Any, Iterable
 from mobilya import units
 from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.drilling import model_plan
-from mobilya.domain.material_names import supplier
+from mobilya.domain.material_names import shown, supplier
 from mobilya.domain.panel import Panel
 from mobilya.domain.production import join_ids, part_code, production_id, worktop_id
 from mobilya.errors import FurnitureError
@@ -428,7 +428,7 @@ def _excel_rows(rows: list[CutlistRow], decimal: str, bands: Iterable[Any] = ())
             return _localized(size(value), decimal)
 
         values = (row.part_id, row.part_name, row.cabinet, row.quantity, _localized(size(row.length), decimal),
-                  _localized(size(row.width), decimal), _localized(row.thickness, decimal), row.material,
+                  _localized(size(row.width), decimal), _localized(row.thickness, decimal), shown(row.material),
                   _localized(size(row.cut_length), decimal), _localized(size(row.cut_width), decimal),
                   GRAIN_TEXT()[row.grain],
                   edges_text(row), _localized(row.band_thickness, decimal) if row.band_thickness else "", row.holes,
@@ -536,7 +536,7 @@ def _custom_rows(rows: list[CutlistRow], keys: tuple[str, ...], decimal: str, ca
             "part_id": row.part_id, "part_name": row.part_name, "cabinet": row.cabinet, "quantity": row.quantity,
             "cut_length": size(row.cut_length), "cut_width": size(row.cut_width),
             "length": size(row.length), "width": size(row.width), "thickness": plain(row.thickness),
-            "material": row.material, "grain": GRAIN_TEXT()[row.grain],
+            "material": shown(row.material), "grain": GRAIN_TEXT()[row.grain],
             "can_rotate": tr("button|No") if grain else tr("Yes"), "edges": edges_text(row),
             "band_l1": band if edges[0] else "", "band_l2": band if edges[1] else "",
             "band_w1": band if edges[2] else "", "band_w2": band if edges[3] else "",

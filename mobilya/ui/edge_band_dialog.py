@@ -12,6 +12,7 @@ management and its own window (from a part's page).
 from dataclasses import replace
 from typing import Any
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya.domain.cabinet import Cabinet, CabinetPart
 from mobilya.errors import FurnitureError
@@ -199,7 +200,7 @@ class EdgeBandPage(QWidget):
         layout.addWidget(self.shelf)
         editor = QHBoxLayout()
         self.band_name = QLineEdit()
-        self.band_name.setPlaceholderText(tr("Name, e.g. Antrasit"))
+        self.band_name.setPlaceholderText(tr("Name, e.g. Anthracite"))
         self.band_name.setMaxLength(edge_bands.MAX_NAME)
         self.band_name.setMinimumWidth(150)
         self.band_name.editingFinished.connect(self._band_edited)
@@ -252,7 +253,7 @@ class EdgeBandPage(QWidget):
         self._loading = True
         self.shelf.clear()
         for band in self.bands():
-            text = f"{band.name}\n{i18n.number(band.thickness)} × {i18n.number(band.width)} mm"
+            text = f"{material_label(band.name)}\n{i18n.number(band.thickness)} × {i18n.number(band.width)} mm"
             item = QListWidgetItem(swatch_bar(band.color), text + (" ★" if band.default else ""))
             item.setData(Qt.ItemDataRole.UserRole, band.code)
             item.setSizeHint(self._cell)                # room for both lines (name, thickness × width)

@@ -4,7 +4,7 @@ Three tabs, each with a plain sentence on what it does:
 
 - **Units**: millimetres (default), inches with fractions or with decimals. Only what people read and type
   changes; the model, the files and the CNC programs stay in millimetres.
-- **Materials**: the board libraries per country (Turkey, Europe and international) to add to the material
+- **Materials**: the board libraries per country (Turkey, Europe and international, North America) to add to the material
   lists, with their sheets and sources. Prices stay the user's (Cost tab).
 - **Hardware**: every hinge and runner system (maker, series, article numbers, source and edition), the
   systems new cabinets start with, "use for every cabinet of the project" (one Undo step), and library files:

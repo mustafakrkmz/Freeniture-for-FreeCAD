@@ -5,6 +5,7 @@ Used by the live drawing tab, the sheet-plan tab and the PDF report.
 import math
 from typing import Any
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya import units
 from mobilya.ui.qt import QPointF, QRectF, Qt
@@ -714,7 +715,7 @@ def sheet_summary_text(material: str, thickness: float, found) -> str:
 
 def sheet_title(layout: SheetLayout, index: int, total: int) -> str:
     title = tr("Sheet {index}/{total} · {material} {thickness} mm · {length}×{width} · {percent}% used",
-               index=index, total=total, material=layout.material, thickness=f"{layout.thickness:g}",
+               index=index, total=total, material=material_label(layout.material), thickness=f"{layout.thickness:g}",
                length=units.size(layout.sheet_length), width=units.size(layout.sheet_width),
                percent=f"{layout.utilization * 100:.0f}")
     if getattr(layout, "stock_code", ""):
