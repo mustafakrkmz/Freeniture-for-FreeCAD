@@ -354,6 +354,81 @@ def area(vertices) -> float:
     return abs(_signed_area(polygon(vertices, math.radians(1))))
 
 
+def clip_strip(vertices, along: int, low: float, high: float) -> list[tuple[float, float, tuple | None]]:
+    """December 2026 (a split back): the part of an outline between ``low`` and ``high`` along u (``along`` 0) or v
+    (1), as (u, v, centre of the arc to the next corner or None); the arcs cut where the strip ends them."""
+    edges = []
+    for j, (u, v, curve) in enumerate(vertices):
+        nxt = vertices[(j + 1) % len(vertices)]
+        edges.append(((u, v), (nxt[0], nxt[1]), arc((u, v), nxt[:2], curve) if abs(curve) > EPS else None))
+    for keep_above, at in ((True, low), (False, high)):
+        edges = _clip_edges(edges, along, at, keep_above)
+        if not edges:
+            return []
+    found: list[tuple[float, float, tuple | None]] = []
+    for start, _, circle in edges:
+        point = (start[0], start[1], circle[0] if circle else None)
+        if found and math.dist(found[-1][:2], start) < EPS:
+            found[-1] = point
+        else:
+            found.append(point)
+    if len(found) > 1 and math.dist(found[0][:2], found[-1][:2]) < EPS:
+        found.pop()
+    return found
+
+
+def _clip_edges(edges: list, along: int, at: float, keep_above: bool) -> list:
+    """The closed run of edges (start, end, arc or None) on one side of the line u = ``at`` (v = ``at``); where it
+    leaves the side and comes back a straight edge along the line joins the two."""
+    def inside(point) -> bool:
+        return point[along] >= at - EPS if keep_above else point[along] <= at + EPS
+
+    pieces = []
+    for start, end, circle in edges:
+        cuts = []
+        if circle is None:
+            d0, d1 = start[along] - at, end[along] - at
+            if d0 * d1 < 0:
+                s = d0 / (d0 - d1)
+                cuts.append(((start[0] + s * (end[0] - start[0]), start[1] + s * (end[1] - start[1])), None))
+        else:
+            centre, radius, angle, sweep = circle
+            offset = at - centre[along]
+            if abs(offset) < radius:
+                other = math.sqrt(radius * radius - offset * offset)
+                for sign in (1, -1):
+                    point = [0.0, 0.0]
+                    point[along], point[1 - along] = at, centre[1 - along] + sign * other
+                    turn = math.atan2(point[1] - centre[1], point[0] - centre[0]) - angle
+                    turn = turn % (2 * math.pi) if sweep > 0 else -((-turn) % (2 * math.pi))
+                    if EPS < abs(turn) < abs(sweep) - EPS:
+                        cuts.append((tuple(point), turn))
+                cuts.sort(key=lambda c: abs(c[1]))
+        points = [start] + [p for p, _ in cuts] + [end]
+        for a, b in zip(points, points[1:]):
+            if math.dist(a, b) < EPS:
+                continue
+            if circle is None:
+                middle = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                piece_arc = None
+            else:
+                centre, radius = circle[0], circle[1]
+                ta = math.atan2(a[1] - centre[1], a[0] - centre[0])
+                tb = math.atan2(b[1] - centre[1], b[0] - centre[0])
+                step = (tb - ta) % (2 * math.pi) if circle[3] > 0 else -((ta - tb) % (2 * math.pi))
+                middle = (centre[0] + radius * math.cos(ta + step / 2), centre[1] + radius * math.sin(ta + step / 2))
+                piece_arc = (centre, radius, ta, step)
+            if inside(middle):
+                pieces.append((a, b, piece_arc))
+    result = []
+    for j, (a, b, piece_arc) in enumerate(pieces):
+        result.append((a, b, piece_arc))
+        following = pieces[(j + 1) % len(pieces)][0]
+        if math.dist(b, following) > EPS:           # left the side here, back at ``following``: along the line
+            result.append((b, following, None))
+    return result
+
+
 def perimeter(vertices) -> float:
     total = 0.0
     n = len(vertices)
@@ -532,6 +607,6 @@ def kind_name(kind: str) -> str:
 
 
 __all__ = ["CORNERS", "CORNER_KINDS", "EDGES", "EDGE_KINDS", "Feature", "KIND", "KINDS", "arc", "arc_middle", "area",
-           "board_size", "chord_polygon", "crossings", "describe", "edge_distance", "fit", "inside", "kind_name",
+           "board_size", "chord_polygon", "clip_strip", "crossings", "describe", "edge_distance", "fit", "inside", "kind_name",
            "local", "normalise_text", "outline", "parse_shape", "perimeter", "polygon", "shape_text", "summary",
            "to_board"]

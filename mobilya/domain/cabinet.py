@@ -4336,8 +4336,8 @@ class Cabinet:
             rows = self._shape_parts(rows, blocked)
         if self.bends:                      # November 2026: the bent sides, and the boards beside them
             rows = self._bend_parts(rows, blocked)
-        if self.back_split != "none":       # November 2026: the back in pieces, for packing
-            rows = self._split_back(rows)
+        if self.back_split != "none" and not self.bends:    # the back in pieces, for packing (``_bend_parts``
+            rows = self._split_back(rows)                       # splits it itself before its arcs)
         left_out: tuple[CabinetPart, ...] = ()
         if self.drawer_shelves == "none" and self.gap_drawers:     # the gaps stay as they were (``gap_bounds``)
             between = self.drawer_shelf_roles()
@@ -4557,6 +4557,9 @@ class Cabinet:
                 result.append(bent[part.role])
                 continue
             hits = [c for c in corners if c["fronts"]] if part.group in ("front", "drawer") else corners
+            if part.role == "back" and self.back_split != "none":
+                result += self._split_back_at_bends(part, rows, hits, blocked, own_shapes)
+                continue
             result.append(self._clip_at_bends(part, hits, blocked, own_shapes) if hits else part)
         for corner in corners:
             result += self._arc_insides(corner, result)
@@ -4668,6 +4671,44 @@ class Cabinet:
                         (world(t, a, disc[2], 0.0), None)]
             added.append(replace(part, shape=fit(outline_words(part, vertices), part.size, part.thickness_axis)))
         return added
+
+    def _split_back_at_bends(self, back: CabinetPart, rows: list[CabinetPart], corners: list[dict], blocked: dict,
+                             own_shapes: dict) -> list[CabinetPart]:
+        """December 2026: a split back beside bent edges. The whole back stops beside the bends and loses the corners
+        the arcs take as one board (its cuts stay where they were); each piece keeps only the part of that outline
+        it covers, so a piece far from the bent edge stays a plain rectangle."""
+        from .bends import outline_words
+        from .board_shape import clip_strip, fit
+        from .operations import board_axes
+        whole = self._clip_at_bends(back, corners, blocked, own_shapes) if corners else back
+        split = self._split_back([replace(whole, shape=()) if p is back else p for p in rows])
+        pieces = [p for p in split if p.role == "back" or re.fullmatch(r"back_\d+", p.role)]
+        if not whole.shape:
+            return pieces
+        axis = 0 if self.back_split_axis == "width" else 2
+        _, length, width = board_axes(whole.size, whole.thickness_axis)
+        along = 0 if length == axis else 1
+
+        def world(u: float, v: float) -> tuple:
+            point = list(whole.position)
+            point[length] += u
+            point[width] += v
+            return tuple(point)
+        result = []
+        for piece in pieces:
+            low = piece.position[axis] - whole.position[axis]
+            kept = clip_strip(whole.shape, along, low, low + piece.size[axis])
+            if len(kept) <= 4 and all(centre is None for _, _, centre in kept):
+                result.append(piece)
+                continue
+            vertices = [(world(u, v), world(*centre) if centre else None) for u, v, centre in kept]
+            try:
+                shape = fit(outline_words(piece, vertices), piece.size, piece.thickness_axis)
+            except ValueError as exc:
+                raise ValueError(tr("{part} cannot follow the bent edge: {reason}", part=piece.display_name,
+                                    reason=str(exc))) from None
+            result.append(replace(piece, shape=shape))
+        return result
 
     @staticmethod
     def _clip_at_bends(part: CabinetPart, corners: list[dict], blocked: dict, own_shapes: dict) -> CabinetPart:
