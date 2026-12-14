@@ -178,3 +178,63 @@ def test_the_long_answers_are_short_unless_asked(session):
 def mcp_brief_keys():
     from mobilya.api.commands.catalogue import BRIEF
     return BRIEF
+
+
+def _bridge_file(folder, port, token, pid):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "agent_bridge.json").write_text(json.dumps({"port": port, "token": token, "pid": pid}),
+                                              encoding="utf-8")
+
+
+def test_the_assistant_finds_the_panel_when_freecad_keeps_its_data_per_version(tmp_path, monkeypatch):
+    # December 2026: FreeCAD 1.1.4 writes its user data to FreeCAD/v1-1; the assistant was set up with FreeCAD/Freeniture
+    # and kept reading a file an earlier FreeCAD had left there.
+    import os
+    import socket
+    import threading
+    from mobilya.api import mcp
+    server = socket.create_server(("127.0.0.1", 0))
+    closed = socket.create_server(("127.0.0.1", 0))
+    closed_port = closed.getsockname()[1]
+    closed.close()
+    seen = {}
+
+    def panel():
+        client, _ = server.accept()
+        with client:
+            data = b""
+            while not data.endswith(b"\n"):
+                data += client.recv(65536)
+            seen.update(json.loads(data))
+            client.sendall(b'{"ok": true, "result": {"panel": "v1-1"}}\n')
+
+    thread = threading.Thread(target=panel)
+    thread.start()
+    monkeypatch.setattr(mcp, "_alive", lambda pid: {1: False, 2: None}.get(pid, pid == os.getpid()))
+    configured = tmp_path / "Roaming" / "FreeCAD" / "Freeniture"
+    _bridge_file(configured, closed_port, "old", 1)                                  # its FreeCAD has ended
+    _bridge_file(tmp_path / "Roaming" / "FreeCAD" / "v1-1" / "Freeniture", server.getsockname()[1], "new", os.getpid())
+    _bridge_file(tmp_path / "Roaming" / "FreeCAD1-1" / "Freeniture", closed_port, "unknown", 2)
+    try:
+        bridge = mcp.Bridge(configured, 5)
+        assert [token for _, token in bridge.targets()] == ["new", "unknown"]         # the stale one is not tried
+        assert mcp.call(bridge, "panel_state", {}) == ({"panel": "v1-1"}, False)
+        assert seen["token"] == "new"
+    finally:
+        thread.join(5)
+        server.close()
+
+
+def test_only_freecad_data_folders_are_searched(tmp_path):
+    from mobilya.api import mcp
+    _bridge_file(tmp_path / "FreeCAD" / "v1-1" / "data", 1, "x", 1)
+    assert mcp.bridge_files(tmp_path / "FreeCAD" / "data") == [tmp_path / "FreeCAD" / "data" / "agent_bridge.json"]
+    assert mcp.bridge_files(tmp_path / "elsewhere" / "Freeniture") == [
+        tmp_path / "elsewhere" / "Freeniture" / "agent_bridge.json"]
+
+
+def test_the_process_that_wrote_a_bridge_file_is_checked():
+    import os
+    from mobilya.api import mcp
+    assert mcp._alive(os.getpid()) is True
+    assert mcp._alive(None) is None and mcp._alive(True) is None

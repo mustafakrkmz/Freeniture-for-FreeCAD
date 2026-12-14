@@ -7,11 +7,13 @@ It speaks MCP (JSON-RPC 2.0, one message per line on stdin/stdout) and needs onl
 are a chosen set of the command catalogue (the whole catalogue would fill an assistant's context) plus
 ``freeniture_command`` for any other command and ``freeniture_help`` for its arguments. Each tool call is sent to the
 assistant bridge of the running Freeniture panel (``mobilya.ui.agent_bridge``: 127.0.0.1, the port and the secret
-token from ``agent_bridge.json`` in the data folder), so it runs there, in one Undo step, with the permissions the
+token from ``agent_bridge.json`` in the data folder, or in the same folder of another FreeCAD version's
+user data beside it), so it runs there, in one Undo step, with the permissions the
 user gave; when the panel or the bridge is not running, the tool says how to turn it on.
 """
 import argparse
 import json
+import os
 import re
 import socket
 import sys
@@ -202,34 +204,114 @@ def _help(name: str | None) -> dict[str, Any]:
     return {key: entry[key] for key in ("name", "summary", "description", "access", "dry_run", "input_schema")}
 
 
+FILE_NAME = "agent_bridge.json"
+STILL_ACTIVE = 259                      # GetExitCodeProcess while a Windows process runs
+
+
+def _alive(pid: Any) -> bool | None:
+    """Whether the process that wrote a bridge file still runs (None: cannot tell)."""
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
+        return None
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+        handle = kernel.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return True if ctypes.get_last_error() == 5 else False   # access denied: it is there
+        code = wintypes.DWORD()
+        try:
+            if not kernel.GetExitCodeProcess(handle, ctypes.byref(code)):
+                return None
+        finally:
+            kernel.CloseHandle(handle)
+        return code.value == STILL_ACTIVE
+    try:
+        os.kill(pid, 0)                                         # POSIX only: signal 0 only asks
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return None
+    return True
+
+
+def bridge_files(data_dir: Path) -> list[Path]:
+    """Where the panel may have written its bridge file: the given folder first; when that is FreeCAD's own
+    Freeniture folder, also the same folder of every FreeCAD user data folder beside it. FreeCAD 1.1 keeps its user
+    data per version (``FreeCAD/v1-1``, earlier ``FreeCAD1-1``), so an assistant set up for one FreeCAD would
+    otherwise lose the panel each time FreeCAD moves it (December 2026)."""
+    data_dir = Path(data_dir)
+    found = [data_dir / FILE_NAME]
+    if data_dir.name.lower() not in ("freeniture", "mobilya"):
+        return found
+    home = next((p for p in list(data_dir.parents)[:3] if p.name.lower().startswith("freecad")), None)
+    if home is None:
+        return found
+    for pattern in (f"FreeCAD*/{data_dir.name}/{FILE_NAME}", f"FreeCAD*/*/{data_dir.name}/{FILE_NAME}"):
+        found += sorted(home.parent.glob(pattern))
+    seen, unique = set(), []
+    for path in found:
+        key = str(path.resolve()).lower() if sys.platform == "win32" else str(path.resolve())
+        if key not in seen:
+            seen.add(key)
+            unique.append(path)
+    return unique
+
+
 class Bridge:
     """The way to the running panel: one connection per request."""
 
     def __init__(self, data_dir: Path, timeout: float = 120.0):
-        self.path = Path(data_dir) / "agent_bridge.json"
+        self.path = Path(data_dir) / FILE_NAME
         self.timeout = timeout
 
+    def targets(self) -> list[tuple[int, str]]:
+        """(port, token) of every bridge file that may be the running panel's: those whose FreeCAD still runs,
+        the newest first; a file left by a FreeCAD that has ended is not tried."""
+        ranked = []
+        for path in bridge_files(self.path.parent):
+            try:
+                found = json.loads(path.read_text(encoding="utf-8"))
+                port, token, written = int(found["port"]), str(found["token"]), path.stat().st_mtime
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+            alive = _alive(found.get("pid"))
+            if alive is not False:
+                ranked.append((alive is True, written, port, token))
+        ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        return [(port, token) for _, _, port, token in ranked]
+
     def send(self, request: dict[str, Any]) -> dict[str, Any]:
-        try:
-            found = json.loads(self.path.read_text(encoding="utf-8"))
-            port, token = int(found["port"]), str(found["token"])
-        except (OSError, ValueError, KeyError, TypeError):
-            return {"ok": False, "code": "not_running", "error": NOT_RUNNING}
-        try:
-            with socket.create_connection(("127.0.0.1", port), timeout=self.timeout) as connection:
-                connection.sendall((json.dumps({**request, "token": token}, ensure_ascii=False) + "\n").encode())
-                data = b""
-                while not data.endswith(b"\n"):
-                    chunk = connection.recv(65536)
-                    if not chunk:
-                        break
-                    data += chunk
-        except OSError:
-            return {"ok": False, "code": "not_running", "error": NOT_RUNNING}
-        try:
-            return json.loads(data.decode("utf-8"))
-        except ValueError:
-            return {"ok": False, "code": "failed", "error": "Freeniture gave no answer."}
+        refused = None
+        for port, token in self.targets():
+            try:
+                connection = socket.create_connection(("127.0.0.1", port), timeout=self.timeout)
+            except OSError:
+                continue                                        # not this one: the next file
+            try:
+                with connection:
+                    connection.sendall((json.dumps({**request, "token": token}, ensure_ascii=False) + "\n").encode())
+                    data = b""
+                    while not data.endswith(b"\n"):
+                        chunk = connection.recv(65536)
+                        if not chunk:
+                            break
+                        data += chunk
+            except OSError:
+                return {"ok": False, "code": "not_running", "error": NOT_RUNNING}
+            try:
+                answer = json.loads(data.decode("utf-8"))
+            except ValueError:
+                return {"ok": False, "code": "failed", "error": "Freeniture gave no answer."}
+            if answer.get("code") == "permission" and not answer.get("ok"):
+                refused = answer                                # an old key: nothing was run, try the next file
+                continue
+            return answer
+        return refused or {"ok": False, "code": "not_running", "error": NOT_RUNNING}
 
 
 def call(bridge: Bridge, name: str, arguments: dict[str, Any]) -> tuple[Any, bool]:
