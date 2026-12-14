@@ -120,7 +120,7 @@ def design_line(design: Design, width: float, height: float) -> P.Path:
                             width=_n(width), height=_n(height)))
     for shape, h, s in ((design.top, design.rise, design.shoulder),
                         (design.bottom, design.bottom_rise, design.bottom_shoulder)):
-        if shape == "arch" and h > span / 2 + 1e-9:
+        if shape in ("arch", "inverse") and h > span / 2 + 1e-9:
             raise ValueError(tr("An arch rises at most half the width of the panel ({size} mm here).",
                                 size=_n(span / 2)))
         if shape == "cathedral" and (h - s > (span - 2 * s) / 2 + 1e-9 or 2 * s >= span - MIN_PANEL):
@@ -133,6 +133,8 @@ def design_line(design: Design, width: float, height: float) -> P.Path:
     elif design.bottom == "arch":
         h = design.bottom_rise
         v += [(x0, y0 + h, 2 * h / span), (x1, y0 + h, 0.0)]
+    elif design.bottom == "inverse":          # December 2026: from the corners up into the panel
+        v += [(x0, y0, -2 * design.bottom_rise / span), (x1, y0, 0.0)]
     else:
         h, s = design.bottom_rise, design.bottom_shoulder
         v += [(x0, y0 + h, -t), (x0 + s, y0 + h - s, 2 * (h - s) / (span - 2 * s)), (x1 - s, y0 + h - s, -t),
@@ -142,18 +144,22 @@ def design_line(design: Design, width: float, height: float) -> P.Path:
     elif design.top == "arch":
         h = design.rise
         v += [(x1, y1 - h, 2 * h / span), (x0, y1 - h, 0.0)]
+    elif design.top == "inverse":
+        v += [(x1, y1, -2 * design.rise / span), (x0, y1, 0.0)]
     else:
         h, s = design.rise, design.shoulder
         v += [(x1, y1 - h, -t), (x1 - s, y1 - h + s, 2 * (h - s) / (span - 2 * s)), (x0 + s, y1 - h + s, -t),
               (x0, y1 - h, 0.0)]
     path = P.Path(tuple(P.cleaned(v)))
     if design.corner > 0:
-        path = _round_corners(path, design.corner)
+        path = _round_corners(path, design.corner, design.corner_style)
     return path
 
 
-def _round_corners(path: P.Path, radius: float) -> P.Path:
-    """Every corner between two straight pieces rounded with ``radius``."""
+def _round_corners(path: P.Path, radius: float, style: str = "round") -> P.Path:
+    """Every corner between two straight pieces rounded with ``radius``; December 2026: or, by ``style``, coved (a
+    quarter circle about the corner, into the panel), chamfered or stepped (a square notch) ``radius`` in along each
+    side."""
     v = list(path.vertices)
     n = len(v)
     out = []
@@ -170,11 +176,21 @@ def _round_corners(path: P.Path, radius: float) -> P.Path:
         if abs(turn) < 1e-6:
             out.append(here)
             continue
-        cut = radius * math.tan(abs(turn) / 2)
+        cut = radius * math.tan(abs(turn) / 2) if style == "round" else radius
         if cut > min(a, b) / 2 + 1e-9:
             raise ValueError(tr("The corner radius ({radius} mm) is too large for the panel.", radius=_n(radius)))
-        out.append((here[0] - incoming[0] / a * cut, here[1] - incoming[1] / a * cut, math.tan(turn / 4)))
-        out.append((here[0] + outgoing[0] / b * cut, here[1] + outgoing[1] / b * cut, 0.0))
+        before_cut = (here[0] - incoming[0] / a * cut, here[1] - incoming[1] / a * cut)
+        after_cut = (here[0] + outgoing[0] / b * cut, here[1] + outgoing[1] / b * cut)
+        if style == "round":
+            out.append((*before_cut, math.tan(turn / 4)))
+        elif style == "cove":                   # about the corner, turning the other way
+            out.append((*before_cut, -math.copysign(math.tan((math.pi - abs(turn)) / 4), turn)))
+        elif style == "step":
+            out.append((*before_cut, 0.0))
+            out.append((before_cut[0] + outgoing[0] / b * cut, before_cut[1] + outgoing[1] / b * cut, 0.0))
+        else:
+            out.append((*before_cut, 0.0))
+        out.append((*after_cut, 0.0))
     return P.Path(tuple(P.cleaned(out)))
 
 

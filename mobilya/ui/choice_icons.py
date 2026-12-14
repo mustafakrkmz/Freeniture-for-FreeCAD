@@ -116,6 +116,9 @@ SHORT = {
 ("door_shape", "flat"): "shape|Flat", ("door_shape", "arch"): "Arch", ("door_shape", "cathedral"): "Cathedral",
 ("door_shape_bottom", "flat"): "shape|Flat", ("door_shape_bottom", "arch"): "Arch",
 ("door_shape_bottom", "cathedral"): "Cathedral",
+("door_shape", "inverse"): "Inverse arch", ("door_shape_bottom", "inverse"): "Inverse arch",
+("corner_style", "round"): "corner|Round", ("corner_style", "cove"): "corner|Cove",
+("corner_style", "chamfer"): "corner|Chamfer", ("corner_style", "step"): "corner|Step",
 ("edge_profile", ""): "edge|None", ("edge_profile", "chamfer"): "Chamfer", ("edge_profile", "roundover"): "Roundover",
 ("edge_profile", "cove"): "Cove",
 ("groove_dir", "v"): "Vertical", ("groove_dir", "h"): "Across",
@@ -1411,6 +1414,9 @@ def _door_shape(shape: str, bottom: bool = False) -> Callable[[QPainter], None]:
         elif shape == "arch":
             path.lineTo(18, 12)
             path.quadTo(26, 2, 34, 12)
+        elif shape == "inverse":               # December 2026: dipping into the panel
+            path.lineTo(18, 7)
+            path.quadTo(26, 15, 34, 7)
         else:
             path.lineTo(18, 13)
             path.quadTo(18, 10, 21, 10)
@@ -1418,6 +1424,33 @@ def _door_shape(shape: str, bottom: bool = False) -> Callable[[QPainter], None]:
             path.quadTo(34, 10, 34, 13)
         path.lineTo(34, 31)
         path.closeSubpath()
+        p.setPen(_pen(ACCENT, 1.4))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawPath(path)
+    return draw
+
+
+def _corner_style(style: str) -> Callable[[QPainter], None]:
+    """December 2026: the corner of a door's design line: rounded, coved, chamfered or stepped."""
+    def draw(p: QPainter) -> None:
+        _box(p, QRectF(8, 4, 36, 32), FRONT, INK, 1.2)
+        from mobilya.ui.qt import QPainterPath
+        path = QPainterPath()
+        path.moveTo(14, 36)
+        if style == "round":
+            path.lineTo(14, 20)
+            path.quadTo(14, 10, 24, 10)
+        elif style == "cove":
+            path.lineTo(14, 20)
+            path.quadTo(24, 20, 24, 10)
+        elif style == "chamfer":
+            path.lineTo(14, 20)
+            path.lineTo(24, 10)
+        else:
+            path.lineTo(14, 18)
+            path.lineTo(22, 18)
+            path.lineTo(22, 10)
+        path.lineTo(44, 10)
         p.setPen(_pen(ACCENT, 1.4))
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawPath(path)
@@ -1653,8 +1686,9 @@ DRAWINGS: dict[tuple[str, Any], Callable[[QPainter], None]] = {
     **{("grain", kind): _grain(kind) for kind in ("length", "width", "none")},
     **{("pack_method", kind): _pack_method(kind) for kind in ("single", "count", "limits", "weight")},
     **{("pack_opening", kind): _pack_opening(kind) for kind in ("auto", "top", "end")},
-    **{("door_shape", shape): _door_shape(shape) for shape in ("flat", "arch", "cathedral")},
-    **{("door_shape_bottom", shape): _door_shape(shape, True) for shape in ("flat", "arch", "cathedral")},
+    **{("door_shape", shape): _door_shape(shape) for shape in ("flat", "arch", "cathedral", "inverse")},
+    **{("door_shape_bottom", shape): _door_shape(shape, True) for shape in ("flat", "arch", "cathedral", "inverse")},
+    **{("corner_style", style): _corner_style(style) for style in ("round", "cove", "chamfer", "step")},
     **{("edge_profile", kind): _edge_profile(kind) for kind in ("", "chamfer", "roundover", "cove")},
     **{("groove_dir", direction): _groove_dir(direction) for direction in ("v", "h")},
     **{("motif_fit", kind): _motif_fit(kind) for kind in ("contain", "stretch", "fixed")},

@@ -23,6 +23,9 @@ SHIPPED = {
                       "grooves offset=4 tool=V90 depth=3 pitch=80",
     "Glass": "design name=Glass frame=70 corner=0; line offset=-6 tool=V90 depth=3 sharp; cutout tool=E10; "
              "pocket offset=-10 tool=E10 depth=8 face=B",
+    # December 2026: the classic door: its panel's corners coved
+    "Classic": "design name=Classic frame=70 corner=25 corner_style=cove; line tool=V90 depth=5 sharp; "
+               "pocket tool=E12 depth=5",
 }
 
 
@@ -30,7 +33,7 @@ def names() -> dict[str, str]:
     """The shipped designs' names in the interface language."""
     return {"Shaker": tr("Shaker"), "V Shaker": tr("V Shaker"), "Arched": tr("Arched"), "Cathedral": tr("Cathedral"),
             "Double line": tr("Double line"), "Bead": tr("Bead"), "Grooved": tr("Grooved"),
-            "Framed grooves": tr("Framed grooves"), "Glass": tr("Glass opening")}
+            "Framed grooves": tr("Framed grooves"), "Glass": tr("Glass opening"), "Classic": tr("Classic")}
 
 
 def shown_name(name: str) -> str:

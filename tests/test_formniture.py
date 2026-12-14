@@ -94,6 +94,75 @@ def test_a_cathedral_line_has_its_shoulders_and_its_apex():
     assert P.simple(line) and P.area(line) > 0
 
 
+def _arcs(line):
+    return [(p0, p1, b) for p0, p1, b in line.segments() if abs(b) > 1e-9]
+
+
+@pytest.mark.parametrize("where", ["top", "bottom"])
+def test_an_inverse_arch_dips_into_the_panel(where):
+    """December 2026: an inverse arch (ters kemer) starts at the frame's corners and dips into the panel by its rise
+    in the middle: the bottom of a wall unit's door, the top of a drawer front under an arched door."""
+    flat = design_line(parse("design frame=70"), 446, 716)
+    text = "design frame=70 top=inverse rise=60" if where == "top" else "design frame=70 bottom=inverse bottom_rise=60"
+    design = parse(text)
+    assert design.text() == text
+    line = design_line(design, 446, 716)
+    assert P.bounds(line) == pytest.approx((70, 70, 376, 646), abs=0.1)       # its corners are the frame's
+    arc, = _arcs(line)
+    centre, radius, _ = P.arc_of(*arc)
+    middle = 646 - 60 if where == "top" else 70 + 60
+    assert math.dist(centre, (223, middle)) == pytest.approx(radius, abs=0.05)  # through the middle point, dipped
+    assert P.contains(line, (223, middle + (-3 if where == "top" else 3)))
+    assert not P.contains(line, (223, middle + (3 if where == "top" else -3)))
+    assert P.simple(line) and P.area(line) < P.area(flat)
+    assert fits(parse(text + "; line tool=V90 depth=5 sharp; pocket tool=E12 depth=5"), 446, 716, 18) == ""
+    with pytest.raises(ValueError):
+        design_line(parse("design frame=70 top=inverse rise=200"), 446, 716)   # more than half the panel's width
+
+
+def test_the_flat_corners_of_a_design_line_by_their_style():
+    """December 2026: the flat corners of the design line rounded (as before), coved (a quarter circle cut into the
+    panel about the corner), chamfered or stepped (a square notch), ``corner`` their size."""
+    plain = design_line(parse("design frame=70"), 446, 716)
+    styles = {}
+    for style in ("round", "cove", "chamfer", "step"):
+        text = f"design frame=70 corner=25" + ("" if style == "round" else f" corner_style={style}")
+        design = parse(text)
+        assert design.corner_style == style and design.text() == text
+        styles[style] = line = design_line(design, 446, 716)
+        assert P.simple(line) and P.bounds(line) == pytest.approx((70, 70, 376, 646), abs=0.1)
+        assert not P.contains(line, (72, 72))                                   # the corner itself is gone
+        assert P.contains(line, (223, 358))
+    cove = _arcs(styles["cove"])
+    assert len(cove) == 4
+    assert {tuple(round(c, 3) for c in P.arc_of(*arc)[0]) for arc in cove} == {(70, 70), (376, 70), (376, 646),
+                                                                                (70, 646)}
+    assert all(P.arc_of(*arc)[1] == pytest.approx(25) for arc in cove)
+    assert P.contains(styles["round"], (90, 72)) and not P.contains(styles["cove"], (90, 72))
+    assert not _arcs(styles["chamfer"]) and len(styles["chamfer"].vertices) == 8
+    assert not _arcs(styles["step"]) and len(styles["step"].vertices) == 12
+    assert (95, 95) in {(round(x, 6), round(y, 6)) for x, y, _ in styles["step"].vertices}   # the notch's corner
+    area = P.area(plain)
+    assert P.area(styles["chamfer"]) == pytest.approx(area - 4 * 25 * 25 / 2, abs=0.5)
+    assert P.area(styles["step"]) == pytest.approx(area - 4 * 25 * 25, abs=0.5)
+    assert P.area(styles["cove"]) == pytest.approx(area - math.pi * 25 * 25, abs=1)
+    for style in ("cove", "chamfer", "step"):                                     # the shipped passes run on them
+        assert fits(parse(f"design frame=70 corner=25 corner_style={style}; line tool=V90 depth=5 sharp; "
+                          "pocket tool=E12 depth=5"), 446, 716, 18) == "", style
+    with pytest.raises(ValueError):
+        parse("design frame=70 corner_style=cove")                               # a style needs its size
+    with pytest.raises(ValueError):
+        parse("design frame=70 corner=20 corner_style=wavy")
+    with pytest.raises(ValueError):
+        design_line(parse("design frame=70 corner=200 corner_style=step"), 446, 716)   # larger than the panel
+
+
+def test_corner_styles_and_the_inverse_arch_in_words():
+    design = parse("design frame=70 top=inverse rise=40 corner=20 corner_style=cove; pocket tool=E12 depth=4")
+    assert words.summary(design) == "Frame 70 · Inverse arch 40 · Cove corners 20 · 1 pass"
+    assert words.summary(parse("design frame=70 corner=20; pocket tool=E12 depth=4")) == "Frame 70 · R20 · 1 pass"
+
+
 # ------------------------------------------------------------------------------------------------ on a door
 def test_a_design_on_a_door_its_passes_and_how_deep_they_reach():
     m = build(parse(ARCHED), 446, 716, 18)

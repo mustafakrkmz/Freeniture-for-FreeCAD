@@ -19,7 +19,14 @@ def fit_name(fit: str) -> str:
 
 
 def shape_name(shape: str) -> str:
-    return {"flat": tr("shape|Flat"), "arch": tr("Arch"), "cathedral": tr("Cathedral")}[shape]
+    return {"flat": tr("shape|Flat"), "arch": tr("Arch"), "cathedral": tr("Cathedral"),
+            "inverse": tr("Inverse arch")}[shape]
+
+
+def corner_name(style: str) -> str:
+    """December 2026: the style of a design line's flat corners."""
+    return {"round": tr("corner|Round"), "cove": tr("corner|Cove"), "chamfer": tr("corner|Chamfer"),
+            "step": tr("corner|Step")}[style]
 
 
 def edge_name(kind: str) -> str:
@@ -63,8 +70,10 @@ def summary(design: Design) -> str:
         bits.append(f"{shape_name(design.top)} {_n(design.rise)}")
     if design.bottom != "flat":
         bits.append(tr("bottom: {shape} {rise}", shape=shape_name(design.bottom), rise=_n(design.bottom_rise)))
-    if design.corner:
+    if design.corner and design.corner_style == "round":
         bits.append(f"R{_n(design.corner)}")
+    elif design.corner:
+        bits.append(tr("{style} corners {size}", style=corner_name(design.corner_style), size=_n(design.corner)))
     profile = design.edge_profile()
     if profile:
         bits.append(f"{edge_name(profile[0])} {_n(profile[1])}")
@@ -72,4 +81,4 @@ def summary(design: Design) -> str:
     return " · ".join(bits)
 
 
-__all__ = ["describe_pass", "edge_name", "fit_name", "kind_name", "shape_name", "summary"]
+__all__ = ["corner_name", "describe_pass", "edge_name", "fit_name", "kind_name", "shape_name", "summary"]

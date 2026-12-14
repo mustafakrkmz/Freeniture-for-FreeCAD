@@ -3,7 +3,10 @@
 The design line is the inner edge of the frame: ``frame`` in from the sides, ``frame_top`` from the top and
 ``frame_bottom`` from the bottom of the door. At the top (and the bottom) it is ``flat``, an ``arch`` rising ``rise``
 in the middle, or a ``cathedral`` (the arch between two shoulders of radius ``shoulder``); its flat corners may be
-rounded (``corner``). Every pass follows a line ``offset`` from the design line (> 0 inwards, < 0 outwards):
+rounded (``corner``). December 2026: the top or the bottom may also be an ``inverse`` arch (ters kemer: from the
+frame's corners it dips ``rise`` into the panel in the middle), and the flat corners have a style
+(``corner_style``): ``round`` (as before), ``cove`` (a quarter circle cut into the panel about the corner), ``chamfer``
+or ``step`` (a square notch), ``corner`` their size. Every pass follows a line ``offset`` from the design line (> 0 inwards, < 0 outwards):
 
 * ``line``: the tool runs along the line (a V groove, a ball-nose bead, a slot); ``sharp`` lifts a V cutter out of the
   corners so they come out square (köşe keskinleştirme);
@@ -36,7 +39,8 @@ import shlex
 from mobilya.i18n import tr
 from . import tools as tool_codes
 
-SHAPES = ("flat", "arch", "cathedral")
+SHAPES = ("flat", "arch", "cathedral", "inverse")
+CORNER_STYLES = ("round", "cove", "chamfer", "step")
 PASS_KINDS = ("line", "pocket", "grooves", "cutout", "motif")
 FITS = ("contain", "stretch", "fixed")
 MAX_REPEAT = 30
@@ -115,6 +119,7 @@ class Design:
     bottom_rise: float = 0.0
     bottom_shoulder: float = 0.0
     corner: float = 0.0
+    corner_style: str = "round"             # round | cove | chamfer | step (December 2026)
     edge: str = ""                          # "" | "roundover:3" | "chamfer:2" | "cove:6"
     passes: tuple = field(default_factory=tuple)
 
@@ -150,6 +155,8 @@ class Design:
                     words.append(f"{prefix}shoulder={_n(shoulder)}")
         if self.corner:
             words.append(f"corner={_n(self.corner)}")
+        if self.corner_style != "round":
+            words.append(f"corner_style={self.corner_style}")
         if self.edge:
             words.append(f"edge={self.edge}")
         return "; ".join([" ".join(words)] + [p.text() for p in self.passes])
@@ -228,7 +235,7 @@ def parse(text: str) -> Design:
             values[name] = value.lower()
         elif name == "name":
             values[name] = value.strip()
-        elif name == "edge":
+        elif name in ("edge", "corner_style"):
             values[name] = value.lower()
         else:
             raise _bad(items[0])
@@ -280,7 +287,11 @@ def check(design: Design) -> None:
             raise ValueError(tr("{name} of a design is 0–{high} mm.", name=name, high=_n(MAX_SIZE)))
     for shape in (design.top, design.bottom):
         if shape not in SHAPES:
-            raise ValueError(tr("The top and the bottom of a design are flat, arch or cathedral."))
+            raise ValueError(tr("The top and the bottom of a design are flat, arch, cathedral or inverse."))
+    if design.corner_style not in CORNER_STYLES:
+        raise ValueError(tr("The corners of a design are round, cove, chamfer or step."))
+    if design.corner_style != "round" and not design.corner:
+        raise ValueError(tr("A corner style needs the corner's size (corner=…)."))
     for shape, rise, shoulder in ((design.top, design.rise, design.shoulder),
                                   (design.bottom, design.bottom_rise, design.bottom_shoulder)):
         if shape != "flat" and rise <= 0:
@@ -368,6 +379,6 @@ def name_of(text: str) -> str:
         return ""
 
 
-__all__ = ["DIRECTIONS", "Design", "EDGE_KINDS", "FACES", "FITS", "PASS_KINDS", "Pass", "SHAPES", "check", "name_of",
+__all__ = ["CORNER_STYLES", "DIRECTIONS", "Design", "EDGE_KINDS", "FACES", "FITS", "PASS_KINDS", "Pass", "SHAPES", "check", "name_of",
            "normalise", "parse", "with_pass", "with_values"]
 

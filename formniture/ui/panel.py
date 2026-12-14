@@ -26,7 +26,7 @@ from mobilya.ui.qt import (
 )
 from formniture.domain import catalog, words
 from formniture.domain.build import build
-from formniture.domain.design import Design, Pass, check
+from formniture.domain.design import CORNER_STYLES, SHAPES, Design, Pass, check
 from formniture.domain.tools import describe as tool_words, parse as tool_of
 from formniture.services import library
 from formniture.services.session import LOOSE_SIZE, Target
@@ -161,13 +161,21 @@ class FormniturePanel(QWidget):
         for prefix, label in (("", tr("shape|Top")), ("bottom_", tr("shape|Bottom"))):
             # November 2026: by pictures (mobilya/ui/choice_icons.py), as Freeniture's choices
             shape = tiles("door_shape_bottom" if prefix else "door_shape",
-                          tuple((key, words.shape_name(key)) for key in ("flat", "arch", "cathedral")), 3, compact=True)
+                          tuple((key, words.shape_name(key)) for key in SHAPES), 4, compact=True)
             shape.currentIndexChanged.connect(lambda *_: self._changed())
             self.fields[prefix + "shape"] = shape
             form.addRow(label, shape)
-            number(prefix + "rise", tr("Rise"), 0, 1000, 5, tr("How high the arch climbs in the middle"))
+            number(prefix + "rise", tr("Rise"), 0, 1000, 5, tr("How high the arch climbs in the middle (an inverse "
+                                                              "arch: how far it dips into the panel)"))
             number(prefix + "shoulder", tr("Shoulder"), 0, 500, 5, tr("The radius of a cathedral's shoulders"))
-        number("corner", tr("Corner radius"), 0, 300, 5, tr("Rounds the flat corners of the design line"))
+        # December 2026: the flat corners rounded, coved, chamfered or stepped, ``corner`` their size
+        corners = tiles("corner_style", tuple((key, words.corner_name(key)) for key in CORNER_STYLES), 4,
+                        compact=True)
+        corners.currentIndexChanged.connect(lambda *_: self._changed())
+        self.fields["corner_style"] = corners
+        form.addRow(tr("Corners"), corners)
+        number("corner", tr("Corner size"), 0, 300, 5, tr("The radius of the flat corners of the design line, or how "
+                                                          "far in along each side they are chamfered or stepped"))
         self.edge_kind = tiles("edge_profile", (("", tr("No edge profile")), *((kind, words.edge_name(kind)) for kind in (
             "chamfer", "roundover", "cove"))), 4, compact=True)
         self.edge_kind.currentIndexChanged.connect(lambda *_: self._changed())
@@ -456,6 +464,7 @@ class FormniturePanel(QWidget):
             f["bottom_shape"].setCurrentIndex(f["bottom_shape"].findData(design.bottom))
             f["bottom_rise"].setValue(design.bottom_rise)
             f["bottom_shoulder"].setValue(design.bottom_shoulder)
+            f["corner_style"].setCurrentIndex(f["corner_style"].findData(design.corner_style))
             profile = design.edge_profile()
             self.edge_kind.setCurrentIndex(self.edge_kind.findData(profile[0] if profile else ""))
             if profile:
@@ -493,6 +502,7 @@ class FormniturePanel(QWidget):
                        shoulder=round(f["shoulder"].value(), 2), bottom=f["bottom_shape"].currentData(),
                        bottom_rise=round(f["bottom_rise"].value(), 2),
                        bottom_shoulder=round(f["bottom_shoulder"].value(), 2), corner=round(f["corner"].value(), 2),
+                       corner_style=f["corner_style"].currentData() or "round",
                        edge=f"{kind}:{self.edge_size.value():g}" if kind else "")
 
     def _changed(self) -> None:
@@ -506,6 +516,8 @@ class FormniturePanel(QWidget):
             candidate = replace(candidate, shoulder=round(candidate.rise / 3, 1))
         if candidate.bottom != "flat" and candidate.bottom_rise <= 0:
             candidate = replace(candidate, bottom_rise=60.0)
+        if candidate.corner_style != "round" and not candidate.corner:
+            candidate = replace(candidate, corner=20.0)
         if candidate.bottom == "cathedral" and not 0 < candidate.bottom_shoulder < candidate.bottom_rise:
             candidate = replace(candidate, bottom_shoulder=round(candidate.bottom_rise / 3, 1))
         self._take(candidate)
@@ -532,7 +544,8 @@ class FormniturePanel(QWidget):
                 or candidate.bottom_frame != round(f["frame_bottom"].value(), 2)
                 or candidate.rise != round(f["rise"].value(), 2) or candidate.shoulder != round(f["shoulder"].value(), 2)
                 or candidate.bottom_rise != round(f["bottom_rise"].value(), 2)
-                or candidate.bottom_shoulder != round(f["bottom_shoulder"].value(), 2))
+                or candidate.bottom_shoulder != round(f["bottom_shoulder"].value(), 2)
+                or candidate.corner != round(f["corner"].value(), 2))
 
     def _show_reason(self, reason: str) -> None:
         self.reason = reason

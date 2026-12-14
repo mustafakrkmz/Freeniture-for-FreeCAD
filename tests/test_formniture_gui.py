@@ -105,6 +105,14 @@ def test_the_panel_builds_a_design_from_the_catalogue_and_the_fields(panel):
     panel.apply_requested.connect(lambda text, everywhere: sent.append((text, everywhere)))
     panel.all_button.click()
     assert sent == [(panel.text(), True)] and parse(sent[0][0]).top == "cathedral"
+    # December 2026: the inverse arch and the corner styles are tiles too
+    panel.fields["bottom_shape"].setCurrentIndex(panel.fields["bottom_shape"].findData("inverse"))
+    assert panel.design.bottom == "inverse" and panel.design.bottom_rise > 0
+    panel.fields["corner"].setValue(20)
+    panel.fields["corner_style"].setCurrentIndex(panel.fields["corner_style"].findData("chamfer"))
+    assert panel.design.corner_style == "chamfer" and "corner_style=chamfer" in panel.text()
+    panel.load(parse("design frame=70 corner=15 corner_style=step"))
+    assert panel.fields["corner_style"].currentData() == "step"
 
 
 def test_a_loose_door_and_own_designs(panel, tmp_path, monkeypatch):
