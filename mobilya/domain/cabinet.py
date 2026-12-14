@@ -2670,8 +2670,10 @@ class Cabinet:
                 set_(self, "leg_top", 0)
             if not model.bottom[2]:
                 set_(self, "leg_bottom", 0)
-            if not model.accents:
+            if not model.accents or self.leg_accent == model.accents[0]:
                 set_(self, "leg_accent", "")
+            if model.colours and self.leg_colour == model.colours[0]:    # the model's own colour is written as ""
+                set_(self, "leg_colour", "")                                # (as the panel writes it, December 2026)
             if model.key != "hairpin":
                 set_(self, "leg_rods", 2)
         if self.base_type == "plinth_legs":     # the plinths place the front (and back) legs

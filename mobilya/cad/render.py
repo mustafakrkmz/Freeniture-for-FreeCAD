@@ -53,7 +53,7 @@ def _part(obj: Any, kind: str, material: str, owner: str = "", key: str = "") ->
 
 
 def _finish(obj: Any) -> str:
-    """A leg's colour as the render's look (November 2026), else nothing (the kind's look)."""
+    """A leg's or a handle's colour as the render's look (November 2026), else nothing (the kind's look)."""
     from mobilya.domain.legs import FINISHES
     finish = FINISHES.get(getattr(obj, "FittingFinish", ""))
     return finish.look if finish else ""

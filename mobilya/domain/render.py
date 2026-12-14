@@ -241,8 +241,8 @@ def material_look(material: str, kind: str, chosen: dict[str, str] | None = None
                   decors: dict[str, Decor] | None = None) -> tuple[str, Look]:
     """(key, look) of a part: its kind's (a handle, a wall…); the user's choice for the material; the material
     library's entry (``decor_look``); the guess from the material's name."""
-    if kind == "leg" and material in LOOKS:          # November 2026: a leg in its own colour
-        return material, LOOKS[material]
+    if kind in ("leg", "handle") and material in LOOKS:     # a leg (November 2026) or a handle (December 2026)
+        return material, LOOKS[material]                    # in its own colour
     if kind in KIND_LOOKS:
         return KIND_LOOKS[kind], LOOKS[KIND_LOOKS[kind]]
     picked = (chosen or {}).get(material, "")
