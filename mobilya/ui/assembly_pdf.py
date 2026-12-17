@@ -62,12 +62,12 @@ class _Placed:
 
 def _lift(guide: Guide, step: Step, role: str) -> tuple[float, float, float]:
     """How far a part mounted in the step is drawn off its place (towards where it comes from)."""
-    if not step.lifted or step.stage not in LIFTS:
+    way = dict(step.ways).get(role)
+    if not step.lifted or (way is None and step.stage not in LIFTS):
         return (0.0, 0.0, 0.0)
     cabinet = guide.cabinet
-    axis, share = LIFTS[step.stage]
+    axis, share = LIFTS.get(step.stage, ("z", 0.0))
     width, depth, height = (float(cabinet.width), float(cabinet.depth), float(cabinet.height))
-    way = dict(step.ways).get(role)
     if way is not None:                     # December 2026: drawn where its joints let it come from
         index, sign = way
         offset = [0.0, 0.0, 0.0]
@@ -102,9 +102,29 @@ def placements(guide: Guide, step: Step | None) -> tuple[dict[str, tuple], set[s
             depth = max(p.size[1] for p in cabinet.parts() if p.role in drawer.roles)
             offsets.update({role: (0.0, -0.6 * depth, 0.0) for role in step.new})
         return offsets, set(step.new)
+    if step.stage == "aside":               # December 2026: a group put together beside the cabinet, pulled apart
+        return _apart(guide, step), set(step.new)
     offsets = {role: (0.0, 0.0, 0.0) for role in step.done}
-    offsets.update({role: _lift(guide, step, role) for role in step.new})
-    return offsets, set(step.new)
+    moved = step.new or step.group
+    offsets.update({role: _lift(guide, step, role) for role in moved})
+    if step.stage == "start":               # the board the others are fixed to stays where it is
+        offsets[step.new[0]] = (0.0, 0.0, 0.0)
+    return offsets, set(moved)
+
+
+def _apart(guide: Guide, step: Step) -> dict[str, tuple[float, float, float]]:
+    """The boards of a group, one after the other along the axis they are pushed together in."""
+    boards = {p.role: p for p in guide.cabinet.parts()}
+    axis = step.ways[0][1][0]
+    places = sorted({round(boards[role].position[axis], 1) for role in step.new})
+    gap = _gap(guide, axis)
+    return {role: tuple(places.index(round(boards[role].position[axis], 1)) * gap if k == axis else 0.0
+                        for k in range(3)) for role in step.new}
+
+
+def _gap(guide: Guide, axis: int) -> float:
+    cabinet = guide.cabinet
+    return 0.6 * WAY_LIFTS[axis] * (float(cabinet.width), float(cabinet.depth), float(cabinet.height))[axis]
 
 
 def step_solids(guide: Guide, step: Step | None) -> tuple[list, dict[str, tuple], Camera]:
@@ -163,22 +183,28 @@ def paint_step_picture(painter: QPainter, rect: QRectF, guide: Guide, step: Step
     drawn = paint_pictorial(painter, rect, image)
     point = _mapper(camera, image.bounds, drawn)
     arrows = 0
-    if step is not None and step.lifted:
+    if step is not None and (step.lifted or step.stage == "aside"):
         boards = {p.role: p for p in guide.cabinet.parts()}
-        for role in step.new[:8]:
+        for role in step.new[:8] or step.group[len(step.group) // 2:][:1]:
             offset = offsets.get(role, (0.0, 0.0, 0.0))
             if not any(abs(v) > 1 for v in offset):
                 continue
             part = boards[role]
             middle = tuple(p + s / 2 for p, s in zip(part.position, part.size))
             start = point(tuple(m + d for m, d in zip(middle, offset)))
-            end = point(tuple(m + d * 0.15 for m, d in zip(middle, offset)))
+            if step.stage == "aside":       # towards the board before it in the group
+                axis = step.ways[0][1][0]
+                end = point(tuple(m + d - (0.7 * _gap(guide, axis) if k == axis else 0.0)
+                                  for k, (m, d) in enumerate(zip(middle, offset))))
+            else:
+                end = point(tuple(m + d * 0.15 for m, d in zip(middle, offset)))
             _arrow(painter, start, end)
             arrows += 1
     zoomed = None
     if zoom and step is not None and step.zoom:
         joint = [h for h in holes if h.joint == step.zoom]
-        mouths = [h.centre for h in joint if h.role in step.done] or [h.centre for h in joint]
+        mouths = [h.centre for h in joint if h.role in (step.new[:1] if step.stage == "start" else step.done) and h.role not in step.group] or \
+            [h.centre for h in joint if h.role == joint[0].role]
         if mouths:
             centre = tuple(sum(c[i] for c in mouths) / len(mouths) for i in range(3))
             zoomed = _close_up(painter, rect, drawn, image, point(centre))
@@ -641,6 +667,20 @@ def paint_tool(painter: QPainter, rect: QRectF, tool: str) -> None:
         painter.drawRect(r(-9, -2.5, 18, 5))
         painter.setBrush(QBrush(QColor("#d8f1a8")))
         painter.drawRoundedRect(r(-2.5, -1.5, 5, 3), u, u)
+    elif tool == "glue":
+        painter.setBrush(QBrush(QColor("#f4f1e6")))
+        painter.drawRoundedRect(r(-4, -2, 8, 11), 1.5 * u, 1.5 * u)
+        painter.setBrush(QBrush(handle))
+        painter.drawPolygon(QPolygonF([p(-2, -2), p(2, -2), p(0.7, -8), p(-0.7, -8)]))
+        painter.drawRect(r(-4, 2, 8, 3))
+    elif tool == "clamp":
+        painter.setBrush(QBrush(STEEL))
+        painter.drawRect(r(-9, -7, 17, 1.8))
+        painter.setBrush(QBrush(QColor("#3b4047")))
+        painter.drawRect(r(-9, -7, 2, 11))
+        painter.drawRect(r(2, -8, 2, 12))
+        painter.setBrush(QBrush(handle))
+        painter.drawRect(r(4, 1.5, 5, 2.5))
     painter.restore()
 
 
@@ -797,6 +837,9 @@ def paint_step(painter: QPainter, rect: QRectF, guide: Guide, step: Step) -> dic
         if step.reason:
             line += _text(painter, QRectF(head.left(), line + _mm(0.5), inner.right() - head.left(), _mm(8)),
                           "⚠ " + step.reason, 9, colour=QColor("#8a5300")) + _mm(0.5)
+    if step.glue:
+        line += _text(painter, QRectF(head.left(), line + _mm(0.5), head.width(), _mm(8)), step.glue, 9,
+                      colour=QColor("#8a5300")) + _mm(0.5)
     if step.care:                       # December 2026: boards that do not go in with one straight move
         line += _text(painter, QRectF(head.left(), line + _mm(0.5), head.width(), _mm(8)),
                       "⚠ " + step.care, 9, colour=QColor("#8a5300")) + _mm(0.5)

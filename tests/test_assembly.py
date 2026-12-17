@@ -21,7 +21,7 @@ def test_every_part_once_bottom_up_and_the_hardware_adds_up(key):
     mounted = [role for step in found.steps for role in step.new]
     assert sorted(mounted) == sorted(boards)                     # every part once in the carcass steps
     stages = [step.stage for step in found.steps]
-    later = [s for s in stages if s not in CARCASS_STAGES]      # the carcass by its joints (test_assembly_order)
+    later = [s for s in stages if s not in (*CARCASS_STAGES, "start", "aside", "group")]      # the carcass by its joints (test_assembly_order)
     assert stages[len(stages) - len(later):] == later == sorted(later, key=STAGES.index)
     for index, step in enumerate(found.steps):                   # nothing is mounted on what is not there yet
         assert set(step.done) == {r for s in found.steps[:index] for r in s.new}

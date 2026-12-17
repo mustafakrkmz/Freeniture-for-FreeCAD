@@ -10,22 +10,30 @@ two sides whose bolts and dowels already stood out towards it. Now the order fol
    together along its axis, so a board with such joints to boards already there must be able to reach all of them in one
    straight move. A shelf between two sides goes onto one side before the other closes it.
 3. **Before** pairs given by the caller (a back in grooves before the board that closes the grooves).
-4. Between orders that are as good: the fewest steps, then the fewest boards ahead of a board of an earlier stage, then
+4. **From a side**: the work starts with a side the plinth or the bottom is fixed to, and those go on it next (the
+   owner's rule, as printed guides do it); without such a side it starts with the plinth or the bottom.
+5. Between orders that are as good: the fewest steps, then the fewest boards ahead of a board of an earlier stage, then
    from the bottom up and from left to right.
 
-Rules 1 to 3 are weighed, not absolute: some carcasses (shelves on both faces of a partition that also stands on dowels)
-cannot be put together in straight moves at all. The order that breaks the rules least is kept, and ``Placing.tight``
-names the boards that have to be eased in, so the guide can say so. The fixed boards with the same
-neighbours (the fixed shelves of a bay) are one unit of the search, which keeps the ``WIDTH`` best part-built carcasses
-at every step (a beam search): the same cabinet always gives the same order; the best one of all is certain only while
-there are never more than ``WIDTH`` of them.
+**Groups put together aside** (the owner's order, version 3 of the rules): a board standing on dowels between two others
+(an upright between two shelves, the shelves between two partitions) cannot go in once both are fixed to the carcass.
+Such a board and the two it stands between, joined along one axis, are put together beside the cabinet and go in as one,
+like a drawer. The groups are found in the joints; one is made only when no order without it keeps all the rules.
+
+Rules 1 to 4 are weighed, not absolute: some carcasses cannot be put together in straight moves at all. The order that
+breaks the rules least is kept, and ``Placing.tight`` names the boards that have to be eased in, so the guide can say
+so. The fixed boards with the same neighbours (the fixed shelves of a bay) are one unit of the search, which keeps the
+``WIDTH`` best part-built carcasses at every step (a beam search): the same cabinet always gives the same order; the
+best one of all is certain only while there are never more than ``WIDTH`` of them.
 """
 from dataclasses import dataclass
 from typing import Any, Iterable
 
 WIDTH = 200                     # part-built carcasses kept at every step
 TOUCH = 0.6                     # mm: faces this near touch
-UNSUPPORTED, TOO_EARLY, TIGHT = 100, 100, 1     # what breaking rule 1, rule 3 and rule 2 costs
+UNSUPPORTED, TOO_EARLY, TIGHT, OTHER_START = 1000, 1000, 10, 1      # what breaking rules 1, 3, 2 and 4 costs
+CHAINS = 20                     # groups tried along one axis
+TRIAL_WIDTH = 8                 # part-built carcasses kept while the groups are tried
 PUSHED = ("cam_bolt", "dowel_", "own_connector")        # holes whose connector stands out of the board
 
 Way = tuple[int, int]           # (axis 0 … 2, +1 or -1): the direction a board moves in to its place
@@ -39,6 +47,7 @@ class Placing:
     stage: str
     way: Way | None = None
     tight: bool = False
+    group: tuple[str, ...] = ()     # the boards put together aside and fitted as one with this board, in their order
 
 
 def joint_boards(holes: Iterable[Any], boards: dict[str, Any]) -> dict[str, set[str]]:
@@ -74,6 +83,7 @@ def towards(part: Any, other: Any) -> Way | None:
 
 def mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[str], holes: Iterable[Any],
                    before: Iterable[tuple[str, str]] = (), lying: tuple[str, ...] = ("base", "bottom"),
+                   standing: tuple[str, ...] = ("sides",),
                    together: tuple[str, ...] = ("fixed",)) -> list[Placing]:
     """The boards of ``stages`` (role -> stage) in the order they are mounted. ``order``: the stages' usual order;
     ``before``: (first, then) pairs; ``lying``: the stages whose boards lie side by side on the floor
@@ -103,29 +113,121 @@ def mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[s
         if first in ways and then in ways:
             needs[then].add(first)
 
+    relations = _Relations(boards, stages, order, ranked, ways, touching, needs, lying, standing, together)
+    groups: list[tuple[str, ...]] = []
+    best = _search(relations, groups)
+    chains = _chains(relations)
+    while best[0][0]:               # a rule is broken: try with one group more (or one longer) put together aside
+        tried = []
+        for chain in chains:
+            joined = [g for g in groups if set(g) & set(chain)]
+            if any(set(chain) <= set(g) for g in joined) or any(not set(g) <= set(chain) for g in joined):
+                continue
+            now = [g for g in groups if g not in joined] + [chain]
+            tried.append((_search(relations, now, TRIAL_WIDTH), len(now), len(chain), chain, now))
+        found = min(tried, key=lambda c: (c[0][0][0], c[1], c[0][0][1:], c[2], c[3]), default=None)
+        if found is None or found[0][0][0] >= best[0][0]:
+            break
+        best, groups = min(found[0], _search(relations, found[4]), key=lambda s: s[0]), found[4]
+
+    result: list[Placing] = []
+    there: set[str] = set()
+    for unit, grouped in best[1]:
+        reached = sorted({way for role in unit for other, way in ways[role].items() if other in there} if grouped else
+                         {way for other, way in ways[unit[0]].items() if other in there})
+        result += [Placing(role, stages[role], reached[0] if len(reached) == 1 else None, len(reached) > 1,
+                           tuple(unit) if grouped else ()) for role in unit]
+        there |= set(unit)
+    return result
+
+
+@dataclass(frozen=True)
+class _Relations:
+    """What the search knows of the boards."""
+    boards: dict[str, Any]
+    stages: dict[str, str]
+    order: list[str]
+    ranked: list[str]                       # the boards in the usual order
+    ways: dict[str, dict[str, Way]]         # board -> {board it is pushed onto: direction}
+    touching: dict[str, set[str]]
+    needs: dict[str, set[str]]              # board -> the boards that have to be there before
+    lying: tuple[str, ...]
+    standing: tuple[str, ...]
+    together: tuple[str, ...]
+
+
+def _chains(of: _Relations) -> list[tuple[str, ...]]:
+    """The groups that can be put together aside: boards pushed together along one axis, each chain from one board to
+    the next with everything between them; never a board that lies on the floor. In order along the axis."""
+    found: list[tuple[str, ...]] = []
+    for axis in range(3):
+        links: set[frozenset[str]] = set()
+        for role in of.ranked:
+            low = [o for o, way in of.ways[role].items() if way == (axis, -1)]
+            high = [o for o, way in of.ways[role].items() if way == (axis, 1)]
+            for first in low:
+                for last in high:
+                    links.add(frozenset({first, last} | {r for r in of.ranked if
+                                                         of.ways[r].get(first) == (axis, -1) and
+                                                         of.ways[r].get(last) == (axis, 1)}))
+        links = {link for link in links if not any(of.stages[r] in of.lying for r in link)}
+        known = sorted(links, key=lambda link: (len(link), sorted(link)))
+        chains = list(known)
+        for chain in chains:                # joined end to end: longer ones (the list grows while it is read)
+            for link in known:
+                longer = chain | link
+                if chain & link and longer not in chains and len(chains) < CHAINS:
+                    chains.append(longer)
+        for chain in chains:
+            if all(way[0] == axis for r in chain for o, way in of.ways[r].items() if o in chain):
+                found.append(tuple(sorted(chain, key=lambda r: (round(of.boards[r].position[axis], 1),
+                                                                of.boards[r].position[2], r))))
+    return found
+
+
+def _search(of: _Relations, groups: list[tuple[str, ...]],
+            width: int = WIDTH) -> tuple[tuple[int, ...], list[tuple[list[str], bool]]]:
+    """((cost, steps, boards ahead of an earlier stage's), [(boards, put together aside)]) of the best order found with
+    those groups."""
+    stages, ways = of.stages, of.ways
+    grouped = {role: group for group in groups for role in group}
     # Boards of the ``together`` stages with the same neighbours (the fixed shelves of a bay): one unit of the search.
-    alike: dict[tuple, list[str]] = {}
-    for role in ranked:
-        alike.setdefault((stages[role], "" if stages[role] in together else role, frozenset(ways[role].items()),
-                          frozenset(touching[role]), frozenset(needs[role]),
-                          frozenset(r for r in ranked if role in needs[r])), []).append(role)
-    units = list(alike.values())
+    alike: dict[Any, list[str]] = {}
+    for role in of.ranked:
+        key = grouped.get(role) or (stages[role], "" if stages[role] in of.together else role,
+                                    frozenset(ways[role].items()), frozenset(of.touching[role]),
+                                    frozenset(of.needs[role]), frozenset(r for r in of.ranked if role in of.needs[r]))
+        alike.setdefault(key, []).append(role)
+    units = [list(grouped.get(unit[0], unit)) for unit in alike.values()]
     count = len(units)
     unit_of = {role: i for i, unit in enumerate(units) for role in unit}
+    aside = [unit[0] in grouped for unit in units]
+    rank = [min(of.order.index(stages[role]) for role in unit) for unit in units]
+    stage_of = [f"group {i}" if aside[i] else stages[unit[0]] for i, unit in enumerate(units)]
 
-    def mask(found: Iterable[str]) -> int:
-        return sum(1 << i for i in {unit_of[role] for role in found})
+    def mask(i: int, found: dict[str, Any]) -> int:
+        return sum(1 << j for j in {unit_of[other] for role in units[i] for other in found[role]} if j != i)
 
-    stage_of = [stages[unit[0]] for unit in units]
-    unit_ways = [{unit_of[other]: way for other, way in ways[unit[0]].items()} for unit in units]
-    unit_touching = [mask(touching[unit[0]]) for unit in units]
-    unit_needs = [mask(needs[unit[0]]) for unit in units]
-    floor = sum(1 << i for i in range(count) if stage_of[i] in lying)
-    earlier = [[j for j in range(count) if order.index(stage_of[j]) < order.index(stage_of[i])] for i in range(count)]
+    unit_ways: list[dict[int, set[Way]]] = []
+    for i, unit in enumerate(units):
+        unit_ways.append({})
+        for role in unit if aside[i] else unit[:1]:
+            for other, way in ways[role].items():
+                if unit_of[other] != i:
+                    unit_ways[i].setdefault(unit_of[other], set()).add(way)
+    unit_touching = [mask(i, of.touching) for i in range(count)]
+    unit_needs = [mask(i, of.needs) for i in range(count)]
+    lying = sum(1 << i for i in range(count) if stage_of[i] in of.lying)
+    start = sum(1 << i for i in range(count) if stage_of[i] in of.standing and unit_touching[i] & lying)
+    # Lying side by side on the floor, joined to nothing yet: only the boards that are not joined to a side.
+    floor = sum(1 << i for i in range(count) if lying >> i & 1 and not unit_touching[i] & start)
+    start = start or lying
+    earlier = [[j for j in range(count) if rank[j] < rank[i]] for i in range(count)]
 
     def bent(i: int, there: int) -> int:
         """How many directions too many the unit's boards would have to move in, with those boards there."""
-        return max(len({way for j, way in unit_ways[i].items() if there >> j & 1}) - 1, 0) * len(units[i])
+        reached = set().union(*(found for j, found in unit_ways[i].items() if there >> j & 1))
+        return max(len(reached) - 1, 0) * (1 if aside[i] else len(units[i]))
 
     # (cost, steps, boards ahead of an earlier stage's, the units in order, the units there)
     beam: list[tuple[int, int, int, tuple[int, ...], int]] = [(0, 0, 0, (), 0)]
@@ -140,8 +242,10 @@ def mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[s
                 worse = cost
                 if there and unit_touching[i] and not unit_touching[i] & there and now & ~floor:
                     worse += UNSUPPORTED
-                if not there and len(units[i]) > 1:         # boards apart from each other: nothing to start with
+                if not there and len(units[i]) > 1 and not aside[i]:    # boards apart: nothing to start with
                     worse += UNSUPPORTED
+                if not there and start and not now & start:
+                    worse += OTHER_START
                 if unit_needs[i] & ~there:
                     worse += TOO_EARLY
                 # A board not there yet that this one makes impossible to push straight in: counted at once.
@@ -154,14 +258,9 @@ def mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[s
         # Compared by the fewest steps they can still end with: every stage left takes one.
         beam = sorted(best.values(), key=lambda s: (s[0], s[1] + len({stage_of[i] for i in range(count)
                                                                       if not s[4] >> i & 1} - {stage_of[s[3][-1]]}),
-                                                    s[2:]))[:WIDTH]
-    result, there = [], set()
-    for i in min(beam)[3]:
-        reached = sorted({way for other, way in ways[units[i][0]].items() if other in there})
-        result += [Placing(role, stage_of[i], reached[0] if len(reached) == 1 else None, len(reached) > 1)
-                   for role in units[i]]
-        there |= set(units[i])
-    return result
+                                                    s[2:]))[:width]
+    top = min(beam)
+    return top[:3], [(units[i], aside[i]) for i in top[3]]
 
 
 __all__ = ["Placing", "joint_boards", "mounting_order", "towards"]

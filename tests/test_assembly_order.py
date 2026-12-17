@@ -36,8 +36,14 @@ def test_every_board_is_supported_and_goes_in_with_one_straight_move(key):
                 neighbours.setdefault(b, {})[a] = (way[0], -way[1])
     there: list[str] = []
     for step in found.steps:
+        if step.stage == "aside":               # put together beside the cabinet: pushed together along one axis
+            assert len({way[0] for a in step.new for b, way in neighbours[a].items() if b in step.new}) == 1
+            continue
+        if step.stage == "group":               # fitted as one: one straight move for all its boards
+            assert len({way for a in step.group for b, way in neighbours[a].items() if b in there}) == 1
+            there += step.group
         for role in step.new:
-            if step.stage in CARCASS_STAGES:
+            if step.stage in (*CARCASS_STAGES, "start"):
                 ways = {way for other, way in neighbours.get(role, {}).items() if other in there}
                 assert len(ways) <= 1, (role, there)
                 floor = all(boards[r].group == "plinth" for r in [*there, role])
@@ -55,8 +61,9 @@ def test_an_upright_between_shelves_goes_in_after_the_shelf_it_stands_on():
 
 def test_a_board_between_the_sides_goes_in_before_the_second_side():
     steps = _guide("kitchen_combo_base").steps
-    assert [s.stage for s in steps][:6] == ["base", "bottom", "sides", "fixed", "sides", "top"]
-    assert dict(steps[3].ways)["divider"] == (0, -1)            # pushed onto the left side
+    assert [s.stage for s in steps][:4] == ["start", "fixed", "sides", "top"]
+    assert steps[0].new[0] == "left" and set(steps[0].new) == {"left", "plinth", "bottom"}
+    assert dict(steps[1].ways)["divider"] == (0, -1)            # pushed onto the left side
 
 
 def test_a_back_in_grooves_before_the_board_that_closes_them():
@@ -71,13 +78,13 @@ def test_a_back_in_grooves_before_the_board_that_closes_them():
                                              ("pocket", "pocket_screw"), ("confirmat", "confirmat_7"),
                                              ("dowel", "dowel")])
 def test_the_connectors_are_at_the_steps_that_make_the_joints(connector, word):
-    assert _steps_with(_guide("wardrobe_partition", connector=connector), word) == ["sides", "partitions", "top"]
+    assert _steps_with(_guide("wardrobe_partition", connector=connector), word) == ["start", "sides", "partitions", "top"]
 
 
 def test_the_workshops_own_connector_is_at_the_steps_that_make_the_joints():
     from tests.test_own_connectors import CAM
     found = _guide("wardrobe_partition", connector="own", own_connector=CAM)
-    assert _steps_with(found, "own_") == ["sides", "partitions", "top"]
+    assert _steps_with(found, "own_") == ["start", "sides", "partitions", "top"]
 
 
 def test_the_fittings_are_at_their_steps():
@@ -86,17 +93,17 @@ def test_the_fittings_are_at_their_steps():
     assert _steps_with(_guide("sliding_wardrobe"), "rail_oval") == ["inside"]
     assert _steps_with(_guide("sliding_wardrobe"), "sliding_track_top") == ["doors"]
     assert _steps_with(_guide("handleless_wall"), "push_latch") == ["doors"]
-    assert _steps_with(_guide("inset_sideboard"), "insert_m8") == ["bottom"]
+    assert _steps_with(_guide("inset_sideboard"), "insert_m8") == ["start"]
     assert _steps_with(_guide("corner_base"), "cleat_screw") == ["back"]
     assert _steps_with(_guide("dining_table"), "leg_") == ["top"]            # no bottom: the legs are the top's
     clipped = _guide("kitchen_base", base_type="plinth_legs")
-    assert _steps_with(clipped, "plinth_clip") == ["clip"] and clipped.steps[0].stage == "bottom"
+    assert _steps_with(clipped, "plinth_clip") == ["clip"] and clipped.steps[0].stage == "start"
 
 
 def test_tables_beds_and_l_corners_have_their_own_steps():
     assert not any("bottom" in s.title for s in _guide("desk").steps)
     bed = _guide("bed_double").steps
-    assert [s.stage for s in bed] == ["bottom", "fixed", "sides", "head", "finish"]
+    assert [s.stage for s in bed] == ["start", "fixed", "sides", "head", "finish"]
     corner = _guide("corner_base").steps
     assert [s.stage for s in corner if "corner_end" in s.new] == ["sides"]
     assert [s.stage for s in corner if "shelf_01_cleat" in s.new] == ["back"]
@@ -166,3 +173,18 @@ def test_notes_on_the_turkish_drawer_steps_and_the_warning_on_the_page():
         assert check_page(page) == page
     with pytest.raises(ValueError):
         check_page("XX1")
+
+
+def test_boards_that_cannot_go_in_later_are_put_together_aside():
+    """An upright dowelled between two fixed shelves: the three go in as one, after the side with plinth and bottom."""
+    cabinet = PRESETS_BY_KEY["bookcase"].cabinet(
+        connector="dowel", shelf_count=3, fixed_shelves=("shelf_01", "shelf_02", "shelf_03"), splits=("B1G2 x = =",))
+    steps = guide(cabinet, "x").steps
+    assert [s.stage for s in steps][:3] == ["start", "aside", "group"]
+    assert steps[1].new == steps[2].group == ("shelf_01", "upright_b1g2_1", "shelf_02")
+    assert steps[0].new[0] == "left" and steps[1].glue and "glue" in steps[1].tools
+
+
+def test_glue_only_where_dowels_alone_hold():
+    assert not any(s.glue for s in _guide("wardrobe_partition", connector="confirmat").steps)
+    assert not any(s.glue for s in _guide("wardrobe").steps)
