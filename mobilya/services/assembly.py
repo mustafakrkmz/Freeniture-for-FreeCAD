@@ -412,7 +412,7 @@ def _first_step(found: list[_Segment], boards: dict[str, Any]) -> list[_Segment]
     joined: list[_Segment] = []
     ways: dict[str, Any] = {}
     for segment in found[1:]:
-        more = {role: towards(boards[role], first) for role in segment.roles}
+        more = {role: dict(segment.ways).get(role) or towards(boards[role], first) for role in segment.roles}
         if segment.stage not in ("base", "bottom") or segment.tight or None in more.values() \
                 or len({*ways.values(), *more.values()}) != 1:
             break
