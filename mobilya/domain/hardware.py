@@ -5,7 +5,7 @@ list, the drawings and the CNC files always agree. Each item has a language-inde
 (prices are stored by key) and a translated ``name``.
 """
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 import math
 
 from mobilya.i18n import tr
@@ -214,6 +214,9 @@ class HardwareItem:
     unit: str = ""
     note: str = ""
     price: float = 0.0          # a unit price the item comes with (an own connector's part); the catalogue's wins
+    # December 2026: where the assembly guide puts an item its key does not tell (an article number): "doors",
+    # "runner" (a drawer's slides), "drawer", "inside"; "" = by its key
+    use: str = field(default="", compare=False)
 
 
 def minifix_line(size: str) -> tuple[str, str, str]:
@@ -240,6 +243,14 @@ def hardware(cabinet: Cabinet, plan: DrillingPlan | None = None) -> list[Hardwar
     def add(key: str, name: str, quantity: int, unit: str = "", note: str = "", price: float = 0.0) -> None:
         if quantity:
             items.append(HardwareItem(key, name, int(quantity), unit or pieces, note, price))
+
+    def used(use: str):
+        """``add`` for items the assembly guide uses there."""
+        def put(*args, **values) -> None:
+            before = len(items)
+            add(*args, **values)
+            items[before:] = [replace(item, use=use) for item in items[before:]]
+        return put
 
     key, name, note = minifix_line(cabinet.minifix_size)
     add(key, name, counts["minifix"], note=note)
@@ -291,7 +302,7 @@ def hardware(cabinet: Cabinet, plan: DrillingPlan | None = None) -> list[Hardwar
             add(hinge_key(cabinet, arm), hinge_name, count,
                 note=tr("cup {edge} mm from the door edge", edge=f"{hinge_edge(cabinet.hinge_angle):g}"))
     else:
-        _system_hinges(cabinet, counts["hinge"] - sum(own_hinges(cabinet, plan).values()), add)
+        _system_hinges(cabinet, counts["hinge"] - sum(own_hinges(cabinet, plan).values()), used("doors"))
     for (arm, angle, system), count in own_hinges(cabinet, plan).items():       # doors with their own hinge
         own = _own_hinge_cabinet(cabinet, angle, system)
         if own.hinge_system is None:
@@ -299,7 +310,7 @@ def hardware(cabinet: Cabinet, plan: DrillingPlan | None = None) -> list[Hardwar
             add(hinge_key(own, arm), hinge_name + (" · " + tr("without spring, for push to open") if push else ""),
                 count, note=tr("cup {edge} mm from the door edge", edge=f"{hinge_edge(angle):g}"))
         else:
-            _system_hinges(own, count, add)
+            _system_hinges(own, count, used("doors"))
     add("hinge_bifold", tr("Bi-fold hinge Ø35 cup, joins two doors at 90°"), counts["bifold_hinge"],
         note=tr("cup {edge} mm from the corner edge of door 2", edge=f"{BIFOLD_EDGE:g}"))
     # The cup is screwed into its Ø2.5 pilots with chipboard screws (a press-in cup sits on its dowels); the mounting
@@ -325,7 +336,7 @@ def hardware(cabinet: Cabinet, plan: DrillingPlan | None = None) -> list[Hardwar
         else:
             merged[key] = [key, name, quantity, unit, note]
     for key, name, quantity, unit, note in merged.values():
-        add(key, name, quantity, unit, note)
+        used("doors" if key.startswith("lift_strut") else "inside")(key, name, quantity, unit, note)
     _handles(add, counts)
     long_screws = counts["handle_screw_long"]
     add("handle_screw_m4", tr("Handle screw M4"), counts["handle_bar"] * 2 + counts["handle_knob"] - long_screws)
@@ -350,7 +361,7 @@ def hardware(cabinet: Cabinet, plan: DrillingPlan | None = None) -> list[Hardwar
         # One line per slide length: the drawer block's and the shorter ones behind doors (drawers between shelves).
         slides = cabinet.drawer_slides()
         if cabinet.metal_box:           # November 2026: the maker's packages, back holders and gallery rails
-            _metal_boxes(cabinet, counts, add)
+            _metal_boxes(cabinet, counts, used("drawer"))
         elif cabinet.runner_system is None:
             for slide, count in slides.items():
                 add(f"slide_{slide:g}", tr("Ball-bearing drawer slide {length} mm", length=f"{slide:g}"), count,
@@ -358,9 +369,9 @@ def hardware(cabinet: Cabinet, plan: DrillingPlan | None = None) -> list[Hardwar
             add("slide_screw_3.5x16", tr("Slide screw 3.5×16"), counts["slide_screw"])
         else:
             for slide, count in slides.items():
-                _system_runners(cabinet, slide, count, add)
+                _system_runners(cabinet, slide, count, used("runner"))
             runner = cabinet.runner_system
-            add(f"{runner.key}_screw", tr("Runner screw for {runner}", runner=runner.title), counts["slide_screw"],
+            used("runner")(f"{runner.key}_screw", tr("Runner screw for {runner}", runner=runner.title), counts["slide_screw"],
                 note=tr("as the runner's catalogue gives them"))
         if not cabinet.metal_box:
             add("box_screw_4x35", tr("Drawer box screw 4×35"), counts["box_screw"])

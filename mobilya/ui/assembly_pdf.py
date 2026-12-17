@@ -44,7 +44,8 @@ ZOOM = 3.5                               # the close-up's magnification
 NOTE_INK, NOTE_PAPER, NOTE_EDGE = QColor("#3d3a1e"), QColor("#fff7d6"), QColor("#e2cf86")   # the user's own notes
 LIFTS = {"sides": ("x", 0.32), "panels": ("x", 0.32), "partitions": ("z", 0.3), "top": ("z", 0.28),
          "back": ("y", 0.6), "fixed": ("y", -0.6), "shelves": ("y", -0.6), "drawers": ("y", -0.6),
-         "doors": ("y", -0.55), "bottom": ("z", 0.25)}
+         "doors": ("y", -0.55), "bottom": ("z", 0.25), "head": ("y", 0.3), "clip": ("y", -0.4)}
+WAY_LIFTS = (0.32, 0.5, 0.28)            # a board pushed in along X, Y, Z: this share of the width, depth, height away
 
 
 def _mm(value: float) -> float:
@@ -66,6 +67,12 @@ def _lift(guide: Guide, step: Step, role: str) -> tuple[float, float, float]:
     cabinet = guide.cabinet
     axis, share = LIFTS[step.stage]
     width, depth, height = (float(cabinet.width), float(cabinet.depth), float(cabinet.height))
+    way = dict(step.ways).get(role)
+    if way is not None:                     # December 2026: drawn where its joints let it come from
+        index, sign = way
+        offset = [0.0, 0.0, 0.0]
+        offset[index] = -sign * WAY_LIFTS[index] * (width, depth, height)[index]
+        return tuple(offset)
     if step.stage == "back" and cabinet.back_type == "groove":
         axis, share = "z", 0.45
     if axis == "x":
@@ -790,6 +797,9 @@ def paint_step(painter: QPainter, rect: QRectF, guide: Guide, step: Step) -> dic
         if step.reason:
             line += _text(painter, QRectF(head.left(), line + _mm(0.5), inner.right() - head.left(), _mm(8)),
                           "⚠ " + step.reason, 9, colour=QColor("#8a5300")) + _mm(0.5)
+    if step.care:                       # December 2026: boards that do not go in with one straight move
+        line += _text(painter, QRectF(head.left(), line + _mm(0.5), head.width(), _mm(8)),
+                      "⚠ " + step.care, 9, colour=QColor("#8a5300")) + _mm(0.5)
     note = guide.note(step.mark)
     if note:                            # November 2026: the user's own note on this step
         line = max(line, centre.y() + radius) + _mm(1.5)

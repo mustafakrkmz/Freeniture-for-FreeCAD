@@ -22,10 +22,10 @@ def test_the_saved_choices_of_the_packing_tab_become_its_options():
     options = assembly_packing.options_from(saved, [["M1:door_1", "M1:door_2"]])
     assert options == PackingOptions(2000.0, 900.0, 200.0, 25.0, 5.0, False, True, False, box_count=3,
                                      together=(("M1:door_1", "M1:door_2"),))
-    assert assembly_packing.options_from({}) == PackingOptions()
+    assert assembly_packing.options_from({}) == PackingOptions(single_box=True)      # as the packing tab
     assert assembly_packing.options_from({"method": "single"}).single_box
     assert assembly_packing.options_from({"method": "weight", "box_weight": 20}).box_weight == 20.0
-    assert assembly_packing.options_from({"max_length": "x", "padding": -1}) == PackingOptions()
+    assert assembly_packing.options_from({"method": "limits", "max_length": "x", "padding": -1}) == PackingOptions()
 
 
 def test_every_board_has_its_package_layer_and_place():

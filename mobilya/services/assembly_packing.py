@@ -46,7 +46,7 @@ def options_from(saved: dict | None, together: Iterable[Iterable[str]] = ()) -> 
     for key in FLAG_KEYS:
         if isinstance(saved.get(key), bool):
             values[key] = saved[key]
-    method = saved.get("method", "limits")
+    method = saved.get("method") or ("single" if saved.get("single_box", True) else "limits")     # as the tab
     values["single_box"] = method == "single"
     count, weight = saved.get("box_count", 0), saved.get("box_weight", 0.0)
     values["box_count"] = int(count) if method == "count" and isinstance(count, (int, float)) and count >= 1 else 0

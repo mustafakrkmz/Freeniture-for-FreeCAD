@@ -4,6 +4,7 @@ A note belongs to one cabinet (its FreeCAD name) and one page of its guide: the 
 ("parts") or a step (its mark: "1", "2", "D1" …). They are kept in the document's metadata as JSON
 (``{"Cabinet": {"cover": "…", "3": "…"}}``), saved with the project file; the PDF prints each note on its page."""
 import json
+import re
 from typing import Any
 
 from mobilya.i18n import tr
@@ -36,7 +37,7 @@ def text(notes: dict[str, dict[str, str]]) -> str:
 
 def check_page(page: str) -> str:
     page = str(page or "").strip()
-    if not page or len(page) > 12 or not (page in PAGES or page.replace("D", "", 1).isdigit()):
+    if not page or len(page) > 12 or not (page in PAGES or re.fullmatch(r"[^\W\d_]?\d+", page)):
         raise ValueError(tr("A note goes on the cover (cover), the parts list (parts) or a step (its mark: 1, 2, D1 "
                             "…)."))
     return page

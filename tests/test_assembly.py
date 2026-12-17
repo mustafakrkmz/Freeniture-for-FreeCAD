@@ -6,7 +6,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "windows" if os.name == "nt" else "offs
 import pytest
 
 from mobilya.domain.presets import PRESETS_BY_KEY
-from mobilya.services.assembly import STAGES, guide, glyph_of
+from mobilya.services.assembly import CARCASS_STAGES, STAGES, guide, glyph_of
 
 
 def _guide(key, **overrides):
@@ -21,8 +21,8 @@ def test_every_part_once_bottom_up_and_the_hardware_adds_up(key):
     mounted = [role for step in found.steps for role in step.new]
     assert sorted(mounted) == sorted(boards)                     # every part once in the carcass steps
     stages = [step.stage for step in found.steps]
-    assert stages == sorted(stages, key=lambda s: (STAGES.index(s) if s != "back" or found.cabinet.back_type !=
-                                                   "groove" else STAGES.index("top") - 0.5))
+    later = [s for s in stages if s not in CARCASS_STAGES]      # the carcass by its joints (test_assembly_order)
+    assert stages[len(stages) - len(later):] == later == sorted(later, key=STAGES.index)
     for index, step in enumerate(found.steps):                   # nothing is mounted on what is not there yet
         assert set(step.done) == {r for s in found.steps[:index] for r in s.new}
     drawers = sum(len(kind.drawers) for kind in found.drawer_kinds)
