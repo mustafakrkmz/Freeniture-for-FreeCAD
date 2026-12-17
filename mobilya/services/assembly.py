@@ -595,15 +595,19 @@ def guide(cabinet: Cabinet, label: str = "", code: str = "", elevation: float = 
                 reason = tr("Together they are {length} mm and about {weight} kg: lift them in together",
                             length=f"{span:.0f}", weight=f"{mass:.0f}")
         if name in HANDLED:
-            placed = [r for r in done + new if r in weight and stage.get(r) not in ("doors", "drawers", "shelves")]
+            whole = name == "finish"                # December 2026: the doors and the drawers are in it by then
+            placed = [r for r in done + new if r in weight and
+                      (whole or stage.get(r) not in ("doors", "drawers", "shelves"))]
             if len(placed) > 1:                     # one board alone: its own limits above
                 mass = sum(weight[r] for r in placed)
                 span = _span(boards, placed)
                 count = _people(span, mass, CARCASS_LIMITS)
                 if count > people:
                     people = count
-                    reason = tr("The carcass is {length} mm and about {weight} kg: turn it and stand it up together",
-                                length=f"{span:.0f}", weight=f"{mass:.0f}")
+                    values = {"length": f"{span:.0f}", "weight": f"{mass:.0f}"}
+                    reason = tr("The cabinet is {length} mm and about {weight} kg: carry it and stand it up together",
+                                **values) if whole else \
+                        tr("The carcass is {length} mm and about {weight} kg: turn it and stand it up together", **values)
         joints = tuple(sorted(j for j, s in joint_step.items() if s == index))
         zoom = next((j for j in joints if joint_kind.get(j)), "") or \
             next((j for j in joints if "hinge" in j or (name == "handles" and "handle" in j)), "")

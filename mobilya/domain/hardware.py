@@ -70,7 +70,12 @@ def _legs(cabinet: Cabinet, count: int, add) -> None:
 
 
 def _back_perimeter(cabinet: Cabinet) -> float:
-    """Length of carcass edge a screwed-on back is fixed along (both backs of an L corner)."""
+    """Length of the edges a nailed back is fixed along (both backs of an L corner); December 2026: a back in a rabbet
+    too, round its own edges (nothing else holds it there)."""
+    if cabinet.back_type == "rabbet" and not cabinet.is_gap:
+        backs = [p for p in cabinet.parts() if p.group == "back"]
+        return sum(2 * (max(p.position[i] + p.size[i] for p in backs) - min(p.position[i] for p in backs))
+                   for i in (0, 2)) if backs else 0.0
     if cabinet.back_type != "surface" or cabinet.is_gap:
         return 0.0
     if cabinet.has_niche:           # the backs below and above the appliance niches
@@ -282,7 +287,7 @@ def hardware(cabinet: Cabinet, plan: DrillingPlan | None = None) -> list[Hardwar
     for length, count in sorted(joints.items()):
         add(f"back_joint_profile_{length:g}", tr("Back joining profile {length} mm", length=f"{length:g}"), count,
             note=tr("joins the pieces of the split back where no partition is behind the cut"))
-    # November 2026: the overlay back is nailed on (nails or staples), the workshop's standard.
+    # November 2026: the overlay back (and one in a rabbet) is nailed on (nails or staples), the workshop's standard.
     add("back_nail", tr("Back panel nail or staple"), math.ceil(_back_perimeter(cabinet) / BACK_NAIL_SPACING),
         note=tr("about every {spacing} mm", spacing=BACK_NAIL_SPACING))
     add(f"shelf_pin_{SHELF_PIN:g}", tr("Shelf pin Ø{diameter}", diameter=f"{SHELF_PIN:g}"), counts["shelf_pin"],

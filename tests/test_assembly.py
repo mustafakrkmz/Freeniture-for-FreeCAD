@@ -52,10 +52,10 @@ def test_the_drawers_are_put_together_on_their_own_before_they_are_slid_in():
 
 
 def test_people_tools_and_the_close_up():
-    small = _guide("kitchen_combo_base")
+    small = _guide("nightstand")
     assert small.people == 1 and not small.reason
     tall = _guide("wardrobe")
-    assert tall.people == 2 and "mm" in tall.reason
+    assert tall.people == 3 and "77 kg" in tall.reason
     assert {"screwdriver", "mallet", "level"} <= set(tall.tools)
     sides = next(s for s in tall.steps if s.stage == "sides")
     assert sides.zoom and sides.joints and sides.people == 2

@@ -201,3 +201,14 @@ def test_a_board_has_room_to_slide_onto_its_dowels(key):
             assert not any(towards(boards[role], boards[other]) == (axis, -sign) for other in there), role
         assert not step.care
         there += step.new
+
+
+def test_a_back_in_a_rabbet_is_nailed_at_its_step():
+    assert _steps_with(_guide("kitchen_wall", back_type="rabbet"), "back_nail") == ["back"]
+    assert not _steps_with(_guide("kitchen_wall", back_type="groove"), "back_nail")
+
+
+def test_the_last_step_weighs_the_doors_and_the_drawers_too():
+    """The whole cabinet is moved to its place: every board counts, not the carcass alone."""
+    found = _guide("wardrobe")
+    assert found.steps[-1].stage == "finish" and f"{found.weight:.0f} kg" in found.steps[-1].reason
