@@ -34,7 +34,7 @@ WIDTH = 200                     # part-built carcasses kept at every step
 TOUCH = 0.6                     # mm: faces this near touch
 UNSUPPORTED, TOO_EARLY, TIGHT, OTHER_START = 1000, 1000, 10, 1      # what breaking rules 1, 3, 2 and 4 costs
 CHAINS = 20                     # groups tried along one axis
-TRIAL_WIDTH = 8                 # part-built carcasses kept while the groups are tried
+TRIAL_WIDTHS = (8, 40, WIDTH)   # part-built carcasses kept while the groups are tried; wider when none of them helps
 PUSHED = ("cam_bolt", "dowel_", "own_connector")        # holes whose connector stands out of the board
 
 Way = tuple[int, int]           # (axis 0 … 2, +1 or -1): the direction a board moves in to its place
@@ -118,23 +118,34 @@ def mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[s
     groups: list[tuple[str, ...]] = []
     best = _search(relations, groups)
     chains = _chains(relations)
-    while best[0][0]:               # a rule is broken: try with one group more (or one longer) put together aside
+    trial = 0                       # version 5: a group is given up only when the full width does not find its use
+    while best[0][0] and trial < len(TRIAL_WIDTHS):     # a rule is broken: one group more (or one longer) put aside
         tried = []
+        eased = {placing.role for placing in _placings(relations, best[1]) if placing.tight}
         for chain in chains:
+            if trial and not eased & set(chain):        # the wide trials take long: only for the boards in trouble
+                continue
             joined = [g for g in groups if set(g) & set(chain)]
             if any(set(chain) <= set(g) for g in joined) or any(not set(g) <= set(chain) for g in joined):
                 continue
             now = [g for g in groups if g not in joined] + [chain]
-            tried.append((_search(relations, now, TRIAL_WIDTH), len(now), len(chain), chain, now))
+            tried.append((_search(relations, now, TRIAL_WIDTHS[trial]), len(now), len(chain), chain, now))
         found = min(tried, key=lambda c: (c[0][0][0], c[1], c[0][0][1:], c[2], c[3]), default=None)
         if found is None or found[0][0][0] >= best[0][0]:
-            break
+            trial += 1
+            continue
         best, groups = min(found[0], _search(relations, found[4]), key=lambda s: s[0]), found[4]
 
+    return _placings(relations, best[1])
+
+
+def _placings(of: "_Relations", units: list[tuple[list[str], bool]]) -> list[Placing]:
+    """The order found by the search, board by board."""
+    ways, stages = of.ways, of.stages
     result: list[Placing] = []
     there: set[str] = set()
-    for unit, grouped in best[1]:
-        shut = _shut(relations, unit if grouped else unit[:1], there)
+    for unit, grouped in units:
+        shut = _shut(of, unit if grouped else unit[:1], there)
         reached = sorted({way for role in unit for other, way in ways[role].items() if other in there} if grouped else
                          {way for other, way in ways[unit[0]].items() if other in there})
         result += [Placing(role, stages[role], reached[0] if len(reached) == 1 else None, len(reached) > 1 or shut,

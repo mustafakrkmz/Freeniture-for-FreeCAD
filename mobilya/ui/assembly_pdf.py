@@ -18,7 +18,7 @@ from mobilya.domain.material_names import shown as material_label
 from mobilya import units
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
-from mobilya.services.assembly import TOOL_NAMES, Guide, Step
+from mobilya.services.assembly import TOOL_NAMES, Guide, Step, _closing
 from mobilya.services.exploded import exploded_holes, explode_drawer
 from mobilya.services.pictorial import CABINET_COLORS, FITTING_COLORS, Camera, _hex, box, cabinet_direction, \
     cylinder, picture
@@ -45,6 +45,10 @@ NOTE_INK, NOTE_PAPER, NOTE_EDGE = QColor("#3d3a1e"), QColor("#fff7d6"), QColor("
 LIFTS = {"sides": ("x", 0.32), "panels": ("x", 0.32), "partitions": ("z", 0.3), "top": ("z", 0.28),
          "back": ("y", 0.6), "fixed": ("y", -0.6), "shelves": ("y", -0.6), "drawers": ("y", -0.6),
          "doors": ("y", -0.55), "bottom": ("z", 0.25), "head": ("y", 0.3), "clip": ("y", -0.4)}
+# Version 5: a step is drawn as the cabinet lies in it: where the picture's right, back and up are in the cabinet.
+LIES = {"front": ((1, 0, 0), (0, 0, -1), (0, 1, 0)), "back": ((1, 0, 0), (0, 0, 1), (0, -1, 0)),
+        "left": ((0, 0, -1), (0, 1, 0), (1, 0, 0)), "right": ((0, 0, 1), (0, 1, 0), (-1, 0, 0)),
+        "head": ((-1, 0, 0), (0, 1, 0), (0, 0, -1))}
 WAY_LIFTS = (0.32, 0.5, 0.28)            # a board pushed in along X, Y, Z: this share of the width, depth, height away
 
 
@@ -74,7 +78,8 @@ def _lift(guide: Guide, step: Step, role: str) -> tuple[float, float, float]:
         offset[index] = -sign * WAY_LIFTS[index] * (width, depth, height)[index]
         return tuple(offset)
     if step.stage == "back" and cabinet.back_type == "groove":
-        axis, share = "z", 0.45
+        boards = {p.role: p for p in cabinet.parts()}
+        axis, share = ("z", 0.45) if "top" in _closing(cabinet, boards) else ("x", 0.6)
     if axis == "x":
         part = next(p for p in cabinet.parts() if p.role == role)
         middle = part.position[0] + part.size[0] / 2
@@ -165,7 +170,7 @@ def step_solids(guide: Guide, step: Step | None) -> tuple[list, dict[str, tuple]
                 solids.append(box(origin, tuple(o + s for o, s in zip(origin, solid.size)), color, key=key))
             else:
                 solids.append(cylinder(origin, solid.direction, solid.size[0], solid.size[1], color, key))
-    return solids, offsets, Camera(cabinet_direction(cabinet))
+    return solids, offsets, Camera(cabinet_direction(cabinet), LIES.get(step.posture) if step is not None else None)
 
 
 def paint_step_picture(painter: QPainter, rect: QRectF, guide: Guide, step: Step | None,
@@ -179,7 +184,7 @@ def paint_step_picture(painter: QPainter, rect: QRectF, guide: Guide, step: Step
         holes = [h for h in exploded_holes(guide.cabinet, placed, guide.elevation) if h.joint in wanted]
     span = max(float(guide.cabinet.width), float(guide.cabinet.height), float(guide.cabinet.depth)) * 1.5
     least = 1.4 * span / max(min(rect.width(), rect.height()) / PX_PER_MM, 1.0)
-    image = picture(solids + hole_solids(holes, camera, least), camera.view)
+    image = picture(solids + hole_solids(holes, camera, least), camera=camera)
     drawn = paint_pictorial(painter, rect, image)
     point = _mapper(camera, image.bounds, drawn)
     arrows = 0
@@ -831,6 +836,9 @@ def paint_step(painter: QPainter, rect: QRectF, guide: Guide, step: Step) -> dic
     notes = " · ".join(text for text in (subtitle, step.text) if text)
     if notes:
         line += _text(painter, QRectF(head.left(), line, head.width(), _mm(6)), notes, 9.5, colour=MUTED)
+    if step.lies:                       # version 5: how the cabinet lies in this step; bold when it is turned now
+        line += _text(painter, QRectF(head.left(), line, head.width(), _mm(8)), step.lies, 9.5, step.turned,
+                      colour=ACCENT)
     if step.people > 1:
         _people(painter, QRectF(inner.right() - people_w, inner.top() + _mm(0.5), people_w, _mm(7)), step.people)
         line = max(line, inner.top() + _mm(8.5))
@@ -840,6 +848,9 @@ def paint_step(painter: QPainter, rect: QRectF, guide: Guide, step: Step) -> dic
     if step.glue:
         line += _text(painter, QRectF(head.left(), line + _mm(0.5), head.width(), _mm(8)), step.glue, 9,
                       colour=QColor("#8a5300")) + _mm(0.5)
+    if step.prop:
+        line += _text(painter, QRectF(head.left(), line + _mm(0.5), head.width(), _mm(8)),
+                      "⚠ " + step.prop, 9, colour=QColor("#8a5300")) + _mm(0.5)
     if step.care:                       # December 2026: boards that do not go in with one straight move
         line += _text(painter, QRectF(head.left(), line + _mm(0.5), head.width(), _mm(8)),
                       "⚠ " + step.care, 9, colour=QColor("#8a5300")) + _mm(0.5)

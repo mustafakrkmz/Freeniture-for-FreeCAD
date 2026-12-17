@@ -206,7 +206,11 @@ class Picture:
 
 
 class Camera:
-    def __init__(self, direction: Vector = DIRECTIONS["isometric"]):
+    """``axes``: where the picture's right, back and up are in the model (a cabinet drawn lying on its front, version 5
+    of the assembly rules); ``direction`` is then told in the picture's own axes."""
+
+    def __init__(self, direction: Vector = DIRECTIONS["isometric"],
+                 axes: tuple[Vector, Vector, Vector] | None = None):
         self.view = _unit(direction)
         up = (0.0, 0.0, 1.0)
         self.right = _unit(_cross(up, self.view))
@@ -214,6 +218,11 @@ class Camera:
         # The light comes from the viewer's side (left or right of the front), always from above.
         self.light = _unit((math.copysign(LIGHT[0], self.view[0] or 1.0), math.copysign(LIGHT[1], self.view[1] or -1.0),
                             LIGHT[2]))
+        self.top = self.light[2]            # how much light a face turned up gets
+        if axes is not None:
+            self.view, self.right, self.up, self.light = (
+                tuple(sum(v[i] * axes[i][k] for i in range(3)) for k in range(3))
+                for v in (self.view, self.right, self.up, self.light))
 
     def project(self, point: Vector) -> tuple[float, float]:
         return _dot(point, self.right), _dot(point, self.up)
@@ -223,9 +232,9 @@ class Camera:
         return _dot(point, self.view)
 
 
-def shade(color: RGB, normal: Vector, light: Vector = _unit(LIGHT)) -> RGB:
+def shade(color: RGB, normal: Vector, light: Vector = _unit(LIGHT), top: float | None = None) -> RGB:
     """Flat shading: a face turned up keeps its colour, one turned away from the light gets AMBIENT of it."""
-    factor = min(1.0, AMBIENT + (1.0 - AMBIENT) * max(0.0, _dot(normal, light)) / light[2])
+    factor = min(1.0, AMBIENT + (1.0 - AMBIENT) * max(0.0, _dot(normal, light)) / (top or light[2]))
     return tuple(min(1.0, c * factor) for c in color)
 
 
@@ -393,9 +402,10 @@ def _edge_key(a: Vector, b: Vector) -> tuple:
     return (pa, pb) if pa <= pb else (pb, pa)
 
 
-def picture(solids: Iterable[Solid3], direction: Vector = DIRECTIONS["isometric"]) -> Picture:
+def picture(solids: Iterable[Solid3], direction: Vector = DIRECTIONS["isometric"],
+            camera: Camera | None = None) -> Picture:
     """The solids painted far to near as shaded 2D polygons with their visible edges."""
-    camera = Camera(direction)
+    camera = camera or Camera(direction)
     result = Picture()
     smooth = math.cos(math.radians(SMOOTH_ANGLE))
     for solid in _order([s for s in solids if s.faces], camera):
@@ -413,7 +423,8 @@ def picture(solids: Iterable[Solid3], direction: Vector = DIRECTIONS["isometric"
                 soft = any(face.round and other.round and _dot(face.normal, other.normal) > smooth for other in others)
                 edges.append(not soft)
             result.polygons.append(Polygon(tuple(camera.project(p) for p in face.points),
-                                           shade(face.color, face.normal, camera.light), tuple(edges)))
+                                           shade(face.color, face.normal, camera.light, camera.top),
+                                           tuple(edges)))
     return result
 
 

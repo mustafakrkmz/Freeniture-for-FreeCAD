@@ -12,6 +12,9 @@ go in between others later are put together aside first and fitted as one. Then 
 fillers and decor end panels, the fittings inside, the loose shelves, the drawers, the doors, the handles, a plinth
 clipped on the legs; last the cabinet is levelled and, when tall or hung, fixed to the wall.
 
+How it lies meanwhile (version 5 of the rules, ``services.assembly_posture``): every step says whether the cabinet
+stands or lies on its front, back or a side, and which boards have to be propped until the next one holds them.
+
 Hardware of the joints (minifix, dowels, confirmat, Cabineo, own connectors) goes to the step that makes the joint:
 the later of the two parts it joins (``drilling_plan`` holes with their joint). The hardware list's quantity of an
 item is shared out to those steps by their joints, so the steps add up to the list.
@@ -28,6 +31,7 @@ from typing import Any
 from mobilya.domain.cabinet import Cabinet
 from mobilya.i18n import tr
 from mobilya.services.assembly_order import joint_boards, mounting_order, towards
+from mobilya.services.assembly_posture import Work, outward, postures
 from mobilya.services.exploded import Drawer, ExplodedPart, _ranges, explode
 
 STAGES = ("base", "bottom", "sides", "partitions", "fixed", "top", "head", "back", "panels", "inside", "shelves",
@@ -56,6 +60,7 @@ TOOL_NAMES = {"screwdriver": "Screwdriver (PZ2)", "drill": "Cordless screwdriver
 # One person lifts and holds alone up to these; past them two people, past the second three.
 BOARD_LIMITS = ((1800.0, 20.0), (2600.0, 45.0))      # mm, kg
 CARCASS_LIMITS = ((1500.0, 25.0), (2200.0, 60.0))
+BOTTOM_UP = ("panels", "inside", "shelves", "drawers", "doors", "handles", "clip", "finish")       # standing upright
 HANDLED = ("sides", "partitions", "top", "head", "back", "finish")      # steps where the carcass is turned or stood up
 
 STEP_TEXTS = {
@@ -64,25 +69,25 @@ STEP_TEXTS = {
     "legs_top": "Put the top on and fix the legs under it",
     "legs_top_first": "Lay the top face down on a soft, clean surface and fix the legs to it",
     "clip": "Clip the plinth onto the legs",
-    "bottom": "Lay the bottom panel on a soft, clean surface, its front edge towards you",
-    "bottom_on_base": "Lay the bottom panel on the base, its front edge towards you",
+    "bottom": "Start with the bottom panel on a soft, clean surface, its front edge towards you",
+    "bottom_on_base": "Fix the bottom panel to the base, its front edge towards you",
     "sides": "Fix the left and the right side to the bottom panel",
     "start": "Start with this board: {first}. Fix to it: {parts}",
     "aside": "Put these together first, beside the cabinet: {parts}",
     "group": "Fix the boards put together in the last step to the cabinet, as one",
     "first": "Start with this board: {parts}",
     "join": "Fix to the boards already there: {parts}",
-    "uprights": "Stand the uprights in their places and fix them",
+    "uprights": "Put the uprights in their places and fix them",
     "boards": "Fix the rails and boards, from the bottom up",
     "head": "Fix the headboard to the sides",
     "inside": "Fix the rails, profiles and fittings inside the carcass",
-    "partitions": "Stand the partitions on the bottom panel and fix them",
+    "partitions": "Fix the partitions to the bottom panel",
     "fixed": "Fix the fixed shelves, from the bottom up",
-    "top": "Put the top on the sides and fix it",
+    "top": "Fix the top to the ends of the sides",
     "top_between": "Put the top between the sides and fix it",
     "back_groove_side": "Slide the back into its grooves before the last side closes them",
-    "back": "Lay the cabinet on its front, check it is square (both diagonals the same) and fix the back",
-    "back_groove": "Slide the back into its grooves from above, before the top",
+    "back": "Check that the cabinet is square (both diagonals the same) and fix the back: {parts}",
+    "back_groove": "Slide the back into its grooves before the top closes them",
     "panels": "Fix the fillers and the decor end panels",
     "shelves": "Push the shelf pins in and lay the shelves on them, from the bottom up",
     "drawers": "Slide the drawers in, from the bottom up",
@@ -94,6 +99,26 @@ STEP_TEXTS = {
     "drawer_box": "Put the drawer box together: sides, front, back and bottom",
     "drawer_slides": "Fix the slides to the box and to the carcass",
     "drawer_front": "Fix the front to the drawer box",
+}
+
+
+# Version 5: how the cabinet lies in a step; the first text when it is put so (or turned) in this step, the second when
+# it stays as it was.
+POSTURES = {
+    "upright": ("Stand the cabinet upright", "The cabinet stands upright"),
+    "front": ("Lay the cabinet on its front, its back edges up", "The cabinet lies on its front, its back edges up"),
+    "back": ("Lay the cabinet on its back, its front edges up", "The cabinet lies on its back, its front edges up"),
+    "left": ("Lay the cabinet on its left side", "The cabinet lies on its left side"),
+    "right": ("Lay the cabinet on its right side", "The cabinet lies on its right side"),
+    "head": ("Turn the cabinet upside down", "The cabinet is upside down"),
+}
+POSTURES_AT_FIRST = {               # nothing is put together yet: how the first boards are held
+    "upright": "Put the first boards together standing upright, as they will stand",
+    "front": "Put the first boards together lying on their front edges, the back edges up",
+    "back": "Put the first boards together lying on their back edges, the front edges up",
+    "left": "Put the first boards together with the left side of the cabinet down",
+    "right": "Put the first boards together with the right side of the cabinet down",
+    "head": "Put the first boards together upside down",
 }
 
 
@@ -128,6 +153,20 @@ class Step:
     ways: tuple[tuple[str, tuple[int, int]], ...] = ()      # (role, (axis, sign)): the way its joints push it in
     group: tuple[str, ...] = ()     # stage "group": the boards put together in the step before, fitted as one
     glue: str = ""                  # joints held by dowels only: glue and clamps
+    posture: str = ""               # version 5: how the cabinet lies in the step (``POSTURES``); "": a drawer's step
+    turned: bool = False            # it is put so in this step
+    propped: tuple[str, ...] = ()   # the boards nothing carries yet
+    prop: str = ""                  # what to do with them
+    poor: tuple[str, ...] = ()      # what no posture cures ("hangs", "screws", …; ``assembly_posture``)
+
+    @property
+    def lies(self) -> str:
+        """How the cabinet lies in the step, in words."""
+        if not self.posture:
+            return ""
+        first = self.stage == "aside" or len(self.done) < 2 and not self.group
+        return tr(POSTURES_AT_FIRST[self.posture] if first and self.stage != "finish" else
+                  POSTURES[self.posture][0 if self.turned else 1])
 
     @property
     def text(self) -> str:
@@ -399,9 +438,28 @@ def _segments(cabinet: Cabinet, boards: dict[str, Any], stage: dict[str, str], h
     for name in STAGES:
         if name in CARCASS_STAGES or (name == "back" and "back" in there):
             continue
-        found.append(_Segment(name, tuple(sorted((role for role, s in stage.items() if s == name), key=lambda r: (
-            boards[r].position[2], boards[r].position[0], r)))))
+        roles = tuple(sorted((role for role, s in stage.items() if s == name), key=lambda r: (
+            boards[r].position[2], boards[r].position[0], r)))
+        found += [_Segment(name, face) for face in _faces(boards, roles)] if name == "back" else [_Segment(name, roles)]
     return found
+
+
+def _faces(boards: dict[str, Any], roles: tuple[str, ...]) -> list[tuple[str, ...]]:
+    """The backs by the way they look (an L corner has two), each nailed with its own face up; a cleat with the back it
+    is screwed through. The largest first."""
+    backs = [role for role in roles if not role.endswith("_cleat")]
+    faces: dict[tuple[int, int], list[str]] = {}
+    for role in backs:
+        faces.setdefault(outward(boards, role), []).append(role)
+    if len(faces) < 2:
+        return [roles]
+    for role in roles:
+        if role not in backs:
+            host = next((back for back in backs if outward(boards, back)[0] ==
+                         min(range(3), key=lambda k: boards[role].size[k])), backs[0])
+            faces[outward(boards, host)].append(role)
+    return [tuple(face) for face in sorted(faces.values(), key=lambda face: -sum(
+        math.prod(sorted(boards[r].size)[1:]) for r in face if r in backs))]
 
 
 def _first_step(found: list[_Segment], boards: dict[str, Any]) -> list[_Segment]:
@@ -476,6 +534,27 @@ def _title(cabinet: Cabinet, segment: _Segment, done: list[str], boards: dict[st
     return tr(STEP_TEXTS[key], parts=", ".join(boards[role].display_name or role for role in roles))
 
 
+def _postures(cabinet: Cabinet, boards: dict[str, Any], segments: list[_Segment], numbers: list[int],
+              joint_step: dict[str, int], joint_roles: dict[str, set[str]], holes: list, weight: dict[str, float],
+              standing: list, legs: set[str]) -> list:
+    """How the cabinet lies in every step (``services.assembly_posture``)."""
+    works, done = [], False
+    for index, segment in zip(numbers, segments):
+        name, roles = segment.stage, segment.roles
+        groove = name == "back" and cabinet.back_type == "groove"
+        ways = segment.ways
+        if groove and roles:            # it is slid towards the board opposite the one that closes its grooves
+            ways = tuple((role, (2, -1) if "top" in _closing(cabinet, boards) else (0, -1)) for role in roles)
+        works.append(Work(
+            roles, segment.group, ways, frozenset(j for j, s in joint_step.items() if s == index),
+            tuple({outward(boards, r) for r in roles if not r.endswith("_cleat")}) if name == "back" and not groove
+            else (), roles[0] if groove and roles else "",
+            tuple(r for r in roles if r in legs) if name == "top" and done else (), name in BOTTOM_UP, name == "aside"))
+        done = done or bool(roles or segment.group) and name != "aside"
+    return postures(boards, works, holes, {frozenset(r) for r in joint_roles.values() if len(r) == 2}, weight, standing,
+                    [role for segment in segments if segment.stage == "back" for role in segment.roles])
+
+
 # --- the guide ------------------------------------------------------------------------------------------------------
 
 def guide(cabinet: Cabinet, label: str = "", code: str = "", elevation: float = 0.0) -> Guide:
@@ -496,7 +575,8 @@ def guide(cabinet: Cabinet, label: str = "", code: str = "", elevation: float = 
     stage = {role: stage_of(cabinet, part, drawer_roles, lowest, highest) for role, part in boards.items()}
     weight = {role: board_weight(*part.cut_dimensions, part.material or "") for role, part in boards.items()
               if not part.bought}
-    legs = {f.host for f in fittings(cabinet, elevation) if f.kind in LEGS}
+    standing_on = [(f.host, f.bounds()) for f in fittings(cabinet, elevation) if f.kind in LEGS]
+    legs = {host for host, _ in standing_on}
     plan = drilling_plan(cabinet, elevation)
     segments = _segments(cabinet, boards, stage, plan.holes)
 
@@ -529,6 +609,7 @@ def guide(cabinet: Cabinet, label: str = "", code: str = "", elevation: float = 
         shares[joint_step[joint]] = shares.get(joint_step[joint], 0) + 1
 
     # The hardware list shared out to the steps (and the drawers).
+    backs = [index for index, segment in enumerate(segments) if segment.stage == "back" and segment.roles]
     items = list(hardware(cabinet, plan))
     doors = any(s == "doors" for s in stage.values())
     per_step: dict[int, list[Item]] = {}
@@ -551,12 +632,23 @@ def guide(cabinet: Cabinet, label: str = "", code: str = "", elevation: float = 
             if where == "doors" and not doors:      # no doors: the bumpers, the profiles … are the drawer fronts'
                 where = "drawers" if drawer_roles else "finish"
             index = place[where]
+            if where == "back" and len(backs) > 1:      # an L corner: each back its own nails, the cleats theirs
+                cleats = item.key.startswith("cleat")
+                for share_at, share in _share(quantity, {i: sum(
+                        1 if cleats else round(sum(sorted(boards[r].size)[1:])) for r in segments[i].roles
+                        if r.endswith("_cleat") == cleats) for i in backs}).items():
+                    per_step.setdefault(share_at, []).append(replace(entry, quantity=share))
+                continue
             if where == "base" and legs:            # the legs and what fixes them: with the board they stand under
                 index = next((at[host] for host in sorted(legs) if host in at), index)
                 if entry.glyph == "clip":
                     index = place["clip"]
             per_step.setdefault(index, []).append(entry)
 
+    shown = [index for index, segment in enumerate(segments)
+             if segment.roles or segment.group or per_step.get(index) or segment.stage == "finish"]
+    lies = dict(zip(shown, _postures(cabinet, boards, [segments[i] for i in shown], shown, joint_step, joint_roles,
+                                     plan.holes, weight, standing_on, legs)))
     steps: list[Step] = []
     done: list[str] = []
     for index, segment in enumerate(segments):
@@ -594,7 +686,8 @@ def guide(cabinet: Cabinet, label: str = "", code: str = "", elevation: float = 
             if people > 1:
                 reason = tr("Together they are {length} mm and about {weight} kg: lift them in together",
                             length=f"{span:.0f}", weight=f"{mass:.0f}")
-        if name in HANDLED:
+        lie = lies[index]
+        if name in HANDLED or (lie.turned and done and name != "aside"):       # version 5: every turn
             whole = name == "finish"                # December 2026: the doors and the drawers are in it by then
             placed = [r for r in done + new if r in weight and
                       (whole or stage.get(r) not in ("doors", "drawers", "shelves"))]
@@ -611,13 +704,18 @@ def guide(cabinet: Cabinet, label: str = "", code: str = "", elevation: float = 
         joints = tuple(sorted(j for j, s in joint_step.items() if s == index))
         zoom = next((j for j in joints if joint_kind.get(j)), "") or \
             next((j for j in joints if "hinge" in j or (name == "handles" and "handle" in j)), "")
+        low = tr("Some screws are turned from below: raise the cabinet on blocks so that a screwdriver fits under it") \
+            if "screws" in lie.wrong else ""
         care = tr("Leave the connectors of {parts} loose until every joint has gone in, then tighten them",
                   parts=", ".join(boards[r].display_name or r for r in segment.tight)) if segment.tight else ""
         steps.append(Step(str(len(steps) + 1), name, title, tuple(new), tuple(done),
                           tuple(numbers[r] for r in new or group if r in numbers), stage_items, tuple(tools), people,
                           reason, joints, zoom, fitting_kinds, "",
                           name not in ("base", "finish") and (bool(done) or name == "start"), care, segment.ways,
-                          segment.group, tr(STEP_TEXTS["glue"]) if index in glued else ""))
+                          segment.group, tr(STEP_TEXTS["glue"]) if index in glued else "", lie.name, lie.turned, lie.propped,
+                          tr("It does not stand safely like this on its own: somebody holds it") if "steady" in lie.wrong else
+                          tr("Hold {parts} or put something under them until the next board carries them", parts=", ".join(
+                              boards[r].display_name or r for r in lie.propped)) if lie.propped else low, lie.wrong))
         done += new
 
     # The drawers: each kind put together on its own (D1, D2 …), the hardware of one drawer.

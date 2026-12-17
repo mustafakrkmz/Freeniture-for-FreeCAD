@@ -65,6 +65,7 @@ def table_keys() -> set[str]:
     keys |= set(packing_tab.METHOD_TEXTS.values()) | set(packing_tab.OPENING_TIPS.values())
     from mobilya.services import assembly                       # November 2026: the assembly guide
     keys |= set(assembly.STEP_TEXTS.values()) | set(assembly.TOOL_NAMES.values())
+    keys |= {text for pair in assembly.POSTURES.values() for text in pair} | set(assembly.POSTURES_AT_FIRST.values())
     from mobilya.domain import carton                           # November 2026: the box blanks (FEFCO)
     keys |= set(carton.STYLE_NAMES.values())
     from mobilya.services import cutlist                        # November 2026: the cut list's own columns
