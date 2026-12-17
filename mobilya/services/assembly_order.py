@@ -9,6 +9,7 @@ two sides whose bolts and dowels already stood out towards it. Now the order fol
 2. **One way in**: a joint with parts standing out of a board (a Minifix bolt, a dowel, an own connector) is pushed
    together along its axis, so a board with such joints to boards already there must be able to reach all of them in one
    straight move. A shelf between two sides goes onto one side before the other closes it.
+   It needs room to move, too (version 4): no board may stand right behind it, however that one is joined.
 3. **Before** pairs given by the caller (a back in grooves before the board that closes the grooves).
 4. **From a side**: the work starts with a side the plinth or the bottom is fixed to, and those go on it next (the
    owner's rule, as printed guides do it); without such a side it starts with the plinth or the bottom.
@@ -133,9 +134,10 @@ def mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[s
     result: list[Placing] = []
     there: set[str] = set()
     for unit, grouped in best[1]:
+        shut = _shut(relations, unit if grouped else unit[:1], there)
         reached = sorted({way for role in unit for other, way in ways[role].items() if other in there} if grouped else
                          {way for other, way in ways[unit[0]].items() if other in there})
-        result += [Placing(role, stages[role], reached[0] if len(reached) == 1 else None, len(reached) > 1,
+        result += [Placing(role, stages[role], reached[0] if len(reached) == 1 else None, len(reached) > 1 or shut,
                            tuple(unit) if grouped else ()) for role in unit]
         there |= set(unit)
     return result
@@ -154,6 +156,14 @@ class _Relations:
     lying: tuple[str, ...]
     standing: tuple[str, ...]
     together: tuple[str, ...]
+
+
+def _shut(of: _Relations, unit: list[str], there: set[str]) -> bool:
+    """Whether a board already there stands right behind the unit, against the way its joints let it move in (version 4
+    of the rules): a shelf dowelled to the partition has no room to slide on once the side it is screwed to is there."""
+    ways = {way for role in unit for other, way in of.ways[role].items() if other in there}
+    return any(towards(of.boards[role], of.boards[other]) == (axis, -sign) for axis, sign in ways
+               for role in unit for other in of.touching[role] if other in there and other not in of.ways[role])
 
 
 def _chains(of: _Relations) -> list[tuple[str, ...]]:
@@ -215,6 +225,15 @@ def _search(of: _Relations, groups: list[tuple[str, ...]],
             for other, way in ways[role].items():
                 if unit_of[other] != i:
                     unit_ways[i].setdefault(unit_of[other], set()).add(way)
+    walls: list[dict[int, set[Way]]] = []       # the boards it touches without being pushed onto them, and where
+    for i, unit in enumerate(units):
+        walls.append({})
+        for role in unit if aside[i] else unit[:1]:
+            for other in of.touching[role]:
+                way = towards(of.boards[role], of.boards[other])
+                if unit_of[other] != i and other not in ways[role] and way is not None:
+                    walls[i].setdefault(unit_of[other], set()).add(way)
+    beside = [sorted({*unit_ways[i], *walls[i]}) for i in range(count)]
     unit_touching = [mask(i, of.touching) for i in range(count)]
     unit_needs = [mask(i, of.needs) for i in range(count)]
     lying = sum(1 << i for i in range(count) if stage_of[i] in of.lying)
@@ -225,9 +244,11 @@ def _search(of: _Relations, groups: list[tuple[str, ...]],
     earlier = [[j for j in range(count) if rank[j] < rank[i]] for i in range(count)]
 
     def bent(i: int, there: int) -> int:
-        """How many directions too many the unit's boards would have to move in, with those boards there."""
+        """How many directions too many the unit's boards would have to move in, with those boards there; one more when
+        a board right behind them leaves no room to move."""
         reached = set().union(*(found for j, found in unit_ways[i].items() if there >> j & 1))
-        return max(len(reached) - 1, 0) * (1 if aside[i] else len(units[i]))
+        shut = any((axis, -sign) in found for axis, sign in reached for j, found in walls[i].items() if there >> j & 1)
+        return (max(len(reached) - 1, 0) + shut) * (1 if aside[i] else len(units[i]))
 
     # (cost, steps, boards ahead of an earlier stage's, the units in order, the units there)
     beam: list[tuple[int, int, int, tuple[int, ...], int]] = [(0, 0, 0, (), 0)]
@@ -249,7 +270,7 @@ def _search(of: _Relations, groups: list[tuple[str, ...]],
                 if unit_needs[i] & ~there:
                     worse += TOO_EARLY
                 # A board not there yet that this one makes impossible to push straight in: counted at once.
-                worse += TIGHT * sum(bent(j, now) - bent(j, there) for j in unit_ways[i] if not there >> j & 1)
+                worse += TIGHT * sum(bent(j, now) - bent(j, there) for j in beside[i] if not there >> j & 1)
                 ahead = sum(len(units[j]) for j in earlier[i] if not now >> j & 1) * len(units[i])
                 found = (worse, steps + (stage_of[i] != last), astray + ahead, (*done, i), now)
                 key = (now, stage_of[i])

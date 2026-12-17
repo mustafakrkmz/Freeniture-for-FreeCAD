@@ -188,3 +188,16 @@ def test_boards_that_cannot_go_in_later_are_put_together_aside():
 def test_glue_only_where_dowels_alone_hold():
     assert not any(s.glue for s in _guide("wardrobe_partition", connector="confirmat").steps)
     assert not any(s.glue for s in _guide("wardrobe").steps)
+
+
+@pytest.mark.parametrize("key", ["wardrobe_partition", "sliding_wardrobe", "open_bookcase", "corner_base"])
+def test_a_board_has_room_to_slide_onto_its_dowels(key):
+    """Version 4: shelves dowelled to a partition and screwed to a side go in before the side stands behind them."""
+    found = _guide(key, connector="confirmat", shelf_support="fixed")
+    boards = {p.role: p for p in found.cabinet.parts()}
+    there: list[str] = []
+    for step in found.steps:
+        for role, (axis, sign) in step.ways if step.stage in (*CARCASS_STAGES, "start") else ():
+            assert not any(towards(boards[role], boards[other]) == (axis, -sign) for other in there), role
+        assert not step.care
+        there += step.new
