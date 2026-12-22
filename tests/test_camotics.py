@@ -55,7 +55,7 @@ def test_camotics_simulates_the_programs_as_planned(tmp_path):
         for case in chosen:
             cam.check(case, Path(tmp_path), FOLDER, 1.0, False)
             assert not case.problems, (case.title, case.problems[:3])
-            if case.family != "horizontal":
+            if case.family != "horizontal" and "no numpy" not in case.notes.get("simulated", ""):
                 assert case.notes["probes"] > 0
     finally:
         i18n.set_language("tr")

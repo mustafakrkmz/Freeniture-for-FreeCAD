@@ -212,3 +212,25 @@ def test_the_last_step_weighs_the_doors_and_the_drawers_too():
     """The whole cabinet is moved to its place: every board counts, not the carcass alone."""
     found = _guide("wardrobe")
     assert found.steps[-1].stage == "finish" and f"{found.weight:.0f} kg" in found.steps[-1].reason
+
+
+def test_the_same_carcass_is_searched_once(monkeypatch):
+    from mobilya.domain.presets import PRESETS
+    from mobilya.services import assembly_order
+    from mobilya.services.assembly import guide
+    cabinet = next(p for p in PRESETS if p.key == "open_bookcase").cabinet()
+    first = guide(cabinet)
+    monkeypatch.setattr(assembly_order, "_search", lambda *_: pytest.fail("searched again"))
+    again = guide(cabinet)
+    assert [s.title for s in again.sequence()] == [s.title for s in first.sequence()]
+    assert len(assembly_order._orders) <= assembly_order.REMEMBERED
+
+
+def test_a_bed_has_no_filler_up_to_the_ceiling():
+    from dataclasses import replace
+    from mobilya.domain.hardware import hardware
+    from mobilya.domain.presets import PRESETS
+    from mobilya.services.assembly import guide
+    bed = replace(next(p for p in PRESETS if p.key == "bed_double").cabinet(), filler_top=40)
+    assert bed.filler_top == 0 and not any(p.role.startswith("filler") for p in bed.parts())
+    assert hardware(bed) and guide(bed).sequence()

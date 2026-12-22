@@ -1403,8 +1403,18 @@ class CabinetForm(QWidget):
             section.body.layout().addRow(button)
             self._next_buttons.append(button)
         self._next_buttons[self.sections.index(self._order[-1])].hide()
-        self._order[-1].body.layout().addRow(hint_label(tr("Done: add or update the cabinet with the button "
-                                                           "below.")))
+        self._done_hint = hint_label(tr("Done: add or update the cabinet with the button below."))
+        self._done_in = self._order[-1]
+        self._done_in.body.layout().addRow(self._done_hint)
+
+    def _place_done_hint(self) -> None:
+        """December 2026: the closing hint stands in the last step shown, whatever the steps' order now is."""
+        last = next((s for s in reversed(self._order) if not s.isHidden()), None)
+        if last is None or last is self._done_in:
+            return
+        self._done_in.body.layout().takeRow(self._done_hint)
+        last.body.layout().addRow(self._done_hint)
+        self._done_in = last
 
     def _open_after(self, index: int) -> None:
         """Open the next step that is shown (an appliance slot skips the carcass steps)."""
@@ -3534,6 +3544,7 @@ class CabinetForm(QWidget):
             button.setVisible(following is not None)
             if following is not None:
                 button.setText(tr("Next step: {title}", title=following.title) + "  ▸")
+        self._place_done_hint()
 
     # ------------------------------------------------------------------ the steps' order (November 2026)
     def _hidden_by_user(self, section: Section) -> bool:

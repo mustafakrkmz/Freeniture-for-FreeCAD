@@ -122,7 +122,7 @@ def test_an_assistant_drives_the_open_panel_through_the_bridge(window):
     assert _call("freeniture_command", {"command": "export_cutlist_csv", "args": {"path": "x.csv"}}, data)[0][
         "code"] == "permission"                                                     # exports were not allowed
     bad = agent_bridge.current().answer(json.dumps({"token": "wrong", "command": "panel_state"}).encode())
-    assert bad["code"] == "permission"
+    assert bad["code"] == "wrong_key"
     answer = mcp.respond({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, mcp.Bridge(data))
     names = {tool["name"] for tool in answer["result"]["tools"]}
     assert {"panel_state", "door_place", "cabinet_options", "freeniture_command"} <= names
@@ -238,3 +238,86 @@ def test_the_process_that_wrote_a_bridge_file_is_checked():
     from mobilya.api import mcp
     assert mcp._alive(os.getpid()) is True
     assert mcp._alive(None) is None and mcp._alive(True) is None
+
+
+# ------------------------------------------------------------------------------------- December 2026: the release check
+def _raw(port, data):
+    """What the bridge sends back to these bytes until it closes the connection (None: still open after 2 s)."""
+    import socket
+    import threading
+    from mobilya.ui.qt import QApplication
+    found = {"answer": None}
+
+    def talk():
+        with socket.create_connection(("127.0.0.1", port), timeout=2) as client:
+            client.sendall(data)
+            got = b""
+            try:
+                while chunk := client.recv(65536):
+                    got += chunk
+                found["answer"] = got
+            except ConnectionResetError:
+                found["answer"] = got
+            except TimeoutError:
+                pass
+    thread = threading.Thread(target=talk)
+    thread.start()
+    while thread.is_alive():
+        QApplication.processEvents()
+        thread.join(0.01)
+    return found["answer"]
+
+
+def test_the_bridge_closes_on_anything_but_its_own_requests(window):
+    from mobilya.ui import agent_bridge
+    assert window.set_agent_bridge(True, True, False)
+    bridge = agent_bridge.current()
+    page = b"POST / HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://example.com\r\n\r\n{\"command\": \"panel_state\"}\n"
+    assert _raw(bridge.port, page).count(b"\n") == 1                                  # one refusal, then closed
+    wrong = json.dumps({"token": "yanlış anahtar", "command": "panel_state"}, ensure_ascii=False).encode() + b"\n"
+    assert json.loads(_raw(bridge.port, wrong))["code"] == "wrong_key"
+    assert not bridge.clients
+    right = json.dumps({"token": bridge.token, "command": "no_such_command"}).encode() + b"\n"
+    assert _raw(bridge.port, right) is None                                           # a mistake keeps it open
+
+
+def test_the_key_file_is_the_users_alone(tmp_path):
+    import os
+    from mobilya.ui.agent_bridge import _write_private
+    target = tmp_path / "agent_bridge.json"
+    target.write_text("old", encoding="utf-8")
+    _write_private(target, "new")
+    assert target.read_text(encoding="utf-8") == "new"
+    if os.name != "nt":
+        assert target.stat().st_mode & 0o077 == 0
+
+
+def test_a_command_the_user_refused_is_not_tried_in_another_freecad(tmp_path, monkeypatch):
+    from mobilya.api import mcp
+    asked = []
+    answers = {"new": {"ok": False, "code": "permission", "error": "no"}, "old": {"ok": True, "result": {}},
+               "left": {"ok": False, "code": "wrong_key", "error": "key"}}
+
+    class Connection:
+        def __init__(self, address, timeout):
+            self.port = address[1]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def sendall(self, data):
+            self.token = json.loads(data)["token"]
+            asked.append(self.token)
+
+        def recv(self, _size):
+            return json.dumps(answers[self.token]).encode() + b"\n"
+    monkeypatch.setattr(mcp.socket, "create_connection", lambda address, timeout: Connection(address, timeout))
+    bridge = mcp.Bridge(tmp_path)
+    monkeypatch.setattr(bridge, "targets", lambda: [(1, "new"), (2, "old")])
+    answer, error = mcp.call(bridge, "cabinet_create", {})
+    assert error and answer["code"] == "permission" and asked == ["new"]
+    monkeypatch.setattr(bridge, "targets", lambda: [(1, "left"), (2, "old")])         # an old key: the next one is asked
+    assert mcp.call(bridge, "cabinet_create", {}) == ({}, False)

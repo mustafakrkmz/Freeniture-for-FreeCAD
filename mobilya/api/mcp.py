@@ -307,7 +307,7 @@ class Bridge:
                 answer = json.loads(data.decode("utf-8"))
             except ValueError:
                 return {"ok": False, "code": "failed", "error": "Freeniture gave no answer."}
-            if answer.get("code") == "permission" and not answer.get("ok"):
+            if answer.get("code") == "wrong_key" and not answer.get("ok"):  # not "permission": that is the user's no
                 refused = answer                                # an old key: nothing was run, try the next file
                 continue
             return answer

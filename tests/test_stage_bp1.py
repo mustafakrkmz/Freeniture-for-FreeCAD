@@ -266,9 +266,9 @@ def test_panel_models_from_the_catalogue_and_the_workshop(tmp_path):
     catalog = load_catalog(ROOT_CATALOG)
     models = service.library(catalog, tmp_path)
     keys = {m.key for m in models}
-    assert {"suntalam_18", "mdf_18", "suntalam_ahsap_desen_18"} <= keys
+    assert {"suntalam_18", "mdf_18", "kontrplak_18"} <= keys
     assert not any("tezgah" in key for key in keys)                    # worktops are the kitchen's
-    assert panel_models.find(models, "suntalam_ahsap_desen_18").grain == "length"
+    assert panel_models.find(models, "kontrplak_18").grain == "length"
     assert panel_models.find(models, "mdf_8").edges == (False, False, False, False)
     own = panel_models.PanelModel("mese_18", "Meşe 18", "MDF Lam", 18, 2.0, (True, True, False, False))
     assert service.save_model(tmp_path, own) == "added"

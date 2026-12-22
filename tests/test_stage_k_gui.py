@@ -383,7 +383,8 @@ def test_editing_an_opening_keeps_the_fields_it_does_not_show(window):
 
 def test_the_form_has_one_done_hint_and_modes_never_show_two_pages(window):
     from mobilya.ui.qt import QLabel
-    hints = lambda: [l for l in window.form.sections[-1].body.findChildren(QLabel) if "Bitti" in l.text()]
+    shown = lambda: [s for s in window.form._order if not s.isHidden()]
+    hints = lambda: [l for l in shown()[-1].body.findChildren(QLabel) if "Bitti" in l.text()]
     assert len(hints()) == 1
     for button in window.form._next_buttons[:3]:
         button.click()

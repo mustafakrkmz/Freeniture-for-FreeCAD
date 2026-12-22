@@ -22,7 +22,7 @@ def items(cabinet):
 def test_hardware_for_wardrobe_doors_and_shelves():
     cabinet = Cabinet(width=800, height=2200, depth=600, plinth_height=80, door_count=2, shelf_count=1)
     found = items(cabinet)
-    assert found["Menteşe Ø35 kap, Tam bindirme, düz kol, 110° (montaj tabanı dahil)"] == 2 * 5
+    assert found["Menteşe Ø35 kap, Tam bindirme, düz, 110° (montaj tabanı dahil)"] == 2 * 5
     assert found["Kulp, delik aralığı 128 mm"] == 2
     assert found["Raf pimi Ø5"] == 4
     # Bottom and top: 2 per joint × 4 joints; the 80 mm plinth: 1 per joint × 2.

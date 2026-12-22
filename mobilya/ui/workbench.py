@@ -22,7 +22,7 @@ FREECAD_DOCKS = ("Model", "Tasks", "Combo View", "Tree view", "Property view", "
 KEEP_TOOLBARS = ("Freeniture", "Workbench", "Edit")
 
 _state: dict[str, Any] = {"app": None, "dock": None, "cabinets": None, "subwindow": None, "observers": None,
-                          "hidden": None, "muted": False}
+                          "hidden": None, "closing": False, "muted": False}
 
 
 def _main_window():
@@ -420,10 +420,33 @@ def set_simple_mode(enabled: bool) -> None:
                 bar.hide()
                 hidden.append(bar)
         _state["hidden"] = hidden
+        _show_before_closing(window)
     else:
-        for widget in _state["hidden"] or []:
+        show_hidden()
+
+
+def show_hidden() -> None:
+    """FreeCAD's panels and toolbars that simple mode hid are shown again."""
+    hidden, _state["hidden"] = _state["hidden"], None
+    for widget in hidden or []:
+        try:
             widget.show()
-        _state["hidden"] = None
+        except RuntimeError:            # FreeCAD deleted it meanwhile (a toolbar of a removed add-on)
+            LOG.info("A hidden FreeCAD panel is gone")
+
+
+def _show_before_closing(window: Any) -> None:
+    """December 2026: FreeCAD remembers what is visible when it closes. Closed with Freeniture in front, it kept its
+    Model tree, tasks and File toolbar as hidden for every workbench; they are shown just before it writes that down
+    (``mainWindowClosed`` comes first)."""
+    if _state["closing"]:
+        return
+    try:
+        window.mainWindowClosed.connect(show_hidden)
+    except (AttributeError, RuntimeError, TypeError):
+        LOG.warning("FreeCAD's closing signal was not found: its panels may stay hidden", exc_info=True)
+        return
+    _state["closing"] = True
 
 
 # --- language ---------------------------------------------------------------------------------
@@ -477,10 +500,7 @@ def activated() -> None:
 
 
 def deactivated() -> None:
-    if _state["hidden"] is not None:
-        for widget in _state["hidden"]:
-            widget.show()
-        _state["hidden"] = None
+    show_hidden()
     if _state["dock"] is not None:
         _state["dock"].hide()
     if _state["cabinets"] is not None:

@@ -172,7 +172,7 @@ def test_hinge_type_follows_the_fit_and_keeps_the_old_price_key():
     assert hinge_key(Cabinet(door_count=1, door_overlay="half", hinge_angle=165)) == "hinge_35_half_overlay_165"
     assert hinge_key(Cabinet(door_count=1, door_overlay="inset", handle_type="push")) == "hinge_35_inset_push"
     names = {i.key: i.name for i in hardware(Cabinet(door_count=1, door_overlay="inset", hinge_angle=95))}
-    assert names["hinge_35_inset_95"] == "Menteşe Ø35 kap, Gömme, tam kıvrık kol (gömme), 95° (montaj tabanı dahil)"
+    assert names["hinge_35_inset_95"] == "Menteşe Ø35 kap, Gömme, süper deve (tam deve), 95° (montaj tabanı dahil)"
 
 
 # --- handles -------------------------------------------------------------------------------------

@@ -282,11 +282,7 @@ def deactivated() -> None:
     from mobilya.ui import workbench as freeniture
     from formniture.ui import view3d
     view3d.clear()
-    hidden = freeniture._state["hidden"]
-    if hidden is not None:                        # as Freeniture leaves it: the next workbench shows them again
-        for widget in hidden:
-            widget.show()
-        freeniture._state["hidden"] = None
+    freeniture.show_hidden()                      # as Freeniture leaves it: the next workbench shows them again
     if _state["dock"] is not None:
         _state["dock"].hide()
 

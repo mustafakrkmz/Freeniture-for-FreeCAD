@@ -2635,7 +2635,7 @@ class Cabinet:
                 set_(self, "plinth_height", 0)
                 set_(self, "base_type", "plinth")
         else:
-            for name, value in (("shelf_count", 0), ("bay_shelves", ()), ("top_back_overhang", 0),
+            for name, value in (("shelf_count", 0), ("bay_shelves", ()), ("filler_top", 0), ("top_back_overhang", 0),
                                 ("top_front_overhang", 0), ("top_left_overhang", 0), ("top_right_overhang", 0)):
                 set_(self, name, value)
 

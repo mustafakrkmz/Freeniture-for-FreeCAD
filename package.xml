@@ -3,12 +3,12 @@
   <name>Freeniture</name>
   <description>Parametric board furniture design: cabinets and kitchens with shelves, doors, drawers, connectors and holes, and their cut lists, sheet plans, hardware, costs, technical drawings, drilling plans and CNC files. English and Turkish.</description>
   <version>0.6.0</version>
-  <date>2026-12-05</date>
+  <date>2026-12-22</date>
   <maintainer email="odundoktoru@gmail.com">Mustafa Korkmaz</maintainer>
   <license file="LICENSE">GPL-3.0-or-later</license>
   <url type="repository" branch="main">https://github.com/mustafakrkmz/Freeniture-for-FreeCAD</url>
   <url type="bugtracker">https://github.com/mustafakrkmz/Freeniture-for-FreeCAD/issues</url>
-  <url type="readme">https://github.com/mustafakrkmz/Freeniture-for-FreeCAD/blob/main/README.md</url>
+  <url type="readme">https://github.com/mustafakrkmz/Freeniture-for-FreeCAD/raw/main/README.md</url>
   <url type="documentation">https://github.com/mustafakrkmz/Freeniture-for-FreeCAD/blob/main/docs/GUIDE.md</url>
   <icon>resources/icons/mobilya.svg</icon>
   <tag>furniture</tag>
@@ -16,8 +16,9 @@
   <tag>cabinet</tag>
   <tag>kitchen</tag>
   <tag>cut list</tag>
-  <tag>CNC</tag>
+  <tag>cnc</tag>
   <tag>mobilya</tag>
+  <pythonmin>3.11</pythonmin>
   <content>
     <workbench>
       <name>Freeniture</name>

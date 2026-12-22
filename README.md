@@ -41,6 +41,18 @@ V grooves, glass openings), comes with it as a second workbench.
 
 ### Install
 
+**From inside FreeCAD (recommended):**
+
+1. Open **Tools → Addon manager**. If **Freeniture** is in the list, choose it, press **Install**, restart FreeCAD and
+   go to step 4.
+2. If it is not in the list, add this repository once: in the Addon Manager's settings (the gear, or **Edit →
+   Preferences → Addon Manager**), under **Custom repositories** press **+** and enter
+   `https://github.com/mustafakrkmz/Freeniture-for-FreeCAD` with the branch `main`.
+3. Open the Addon Manager again, choose **Freeniture**, press **Install** and restart FreeCAD.
+4. Pick **Freeniture** in the workbench list. Updates come through the Addon Manager too.
+
+**By hand** (without the Addon Manager, or to work on the code) — not together with the way above:
+
 1. Install [FreeCAD](https://www.freecad.org), start it once and close it.
 2. Download Freeniture: on this page **Code → Download ZIP**, then unzip it into a folder you keep (for example
    `Documents\Freeniture`). FreeCAD runs Freeniture from that folder, so do not delete or move it afterwards.
@@ -61,6 +73,9 @@ To remove, run the same command with `--uninstall`: it removes only the link; th
 3. Change sizes, shelves, doors and drawers in the numbered steps (− / +, or type and press Enter).
 4. Press **＋ Add cabinet**. The next cabinet lines up next to it.
 5. Open **Drawings and lists** for the drawing, cut list, sheet plan, holes, hardware and cost.
+
+While Freeniture is open it hides FreeCAD's own panels and toolbars to keep the screen simple; they come back with any
+other workbench. **Simple interface** (Freeniture menu › Settings) turns this off.
 
 The illustrated **[start guide](docs/GUIDE.md)** goes through it with pictures; inside FreeCAD, **Guide** on the
 Freeniture toolbar opens it, and **Lessons…** teaches it step by step.
@@ -151,6 +166,18 @@ V hat, cam yeri) ikinci bir tezgâh olarak birlikte gelir.
 
 ### Kurulum
 
+**FreeCAD'in içinden (önerilen):**
+
+1. **Araçlar → Eklenti yöneticisi**'ni açın. **Freeniture** listedeyse seçip **Kur**'a basın, FreeCAD'i yeniden
+   başlatın ve 4. adıma geçin.
+2. Listede yoksa bu depoyu bir kez ekleyin: Eklenti yöneticisinin ayarlarında (dişli, ya da **Düzen → Tercihler →
+   Eklenti yöneticisi**) **Özel depolar** bölümünde **+**'ya basıp
+   `https://github.com/mustafakrkmz/Freeniture-for-FreeCAD` adresini ve dal olarak `main` yazın.
+3. Eklenti yöneticisini yeniden açın, **Freeniture**'ı seçin, **Kur**'a basın ve FreeCAD'i yeniden başlatın.
+4. Tezgâh listesinden **Freeniture**'ı seçin. Güncellemeler de Eklenti yöneticisinden gelir.
+
+**Elle** (Eklenti yöneticisi olmadan ya da kod üzerinde çalışmak için) — yukarıdaki yolla birlikte kullanmayın:
+
 1. [FreeCAD](https://www.freecad.org)'i kurun, bir kez açıp kapatın.
 2. Freeniture'ı indirin: bu sayfada **Code → Download ZIP**, sonra ZIP'i saklayacağınız bir klasöre açın (örneğin
    `Belgeler\Freeniture`). FreeCAD Freeniture'ı o klasörden çalıştırır; sonradan silmeyin, taşımayın.
@@ -170,6 +197,9 @@ Kaldırmak için aynı komutu `--uninstall` ile çalıştırın: yalnız bağlan
 3. Ölçüleri, rafları, kapakları ve çekmeceleri numaralı adımlarda değiştirin (− / + ya da yazıp Enter).
 4. **＋ Dolabı ekle**'ye basın. Sonraki dolap yanına dizilir.
 5. Çizim, kesim listesi, levha planı, delikler, aksesuar ve maliyet için **Çizimler ve listeler**'i açın.
+
+Freeniture açıkken ekran sade kalsın diye FreeCAD'in kendi panellerini ve araç çubuklarını gizler; başka bir tezgâha
+geçince geri gelirler. **Sade arayüz** (Freeniture menüsü › Ayarlar) bunu kapatır.
 
 Resimli **[başlangıç kılavuzu](docs/KILAVUZ.md)** bunu adım adım gösterir; FreeCAD içinde Freeniture araç
 çubuğundaki **Kılavuz** onu açar, **Dersler…** de adım adım öğretir.

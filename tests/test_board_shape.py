@@ -111,7 +111,8 @@ def test_sections_and_views_draw_the_shape():
     face = next(f for f in along.faces if f.role == "left")
     assert max(p[1] for p in face.outline) - min(p[1] for p in face.outline) == pytest.approx(552 - 60)
     assert len(face.voids) == len(next(f for f in plain.faces if f.role == "left").voids)
-    assert set(S.view_shapes(cabinet, "side")) == {"left"} and not S.view_shapes(cabinet, "front")
+    boards = lambda view: {role for role in S.view_shapes(cabinet, view) if not role.startswith("fitting:")}
+    assert boards("side") == {"left"} and not boards("front")          # the door's handle is drawn too
 
 
 def test_the_part_page_offers_the_shape_in_the_cabinets_words():

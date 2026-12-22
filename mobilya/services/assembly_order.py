@@ -35,6 +35,7 @@ TOUCH = 0.6                     # mm: faces this near touch
 UNSUPPORTED, TOO_EARLY, TIGHT, OTHER_START = 1000, 1000, 10, 1      # what breaking rules 1, 3, 2 and 4 costs
 CHAINS = 20                     # groups tried along one axis
 TRIAL_WIDTHS = (8, 40, WIDTH)   # part-built carcasses kept while the groups are tried; wider when none of them helps
+REMEMBERED = 64                 # orders kept: a guide shown again, its notes and its PDF do not search again
 PUSHED = ("cam_bolt", "dowel_", "own_connector")        # holes whose connector stands out of the board
 
 Way = tuple[int, int]           # (axis 0 … 2, +1 or -1): the direction a board moves in to its place
@@ -88,8 +89,26 @@ def mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[s
                    together: tuple[str, ...] = ("fixed",)) -> list[Placing]:
     """The boards of ``stages`` (role -> stage) in the order they are mounted. ``order``: the stages' usual order;
     ``before``: (first, then) pairs; ``lying``: the stages whose boards lie side by side on the floor
-    before anything else is there."""
-    holes = list(holes)
+    before anything else is there. The last orders are remembered: a wide open bookcase takes seconds to search."""
+    holes, before = list(holes), list(before)
+    key = (tuple((role, tuple(boards[role].position), tuple(boards[role].size)) for role in boards),
+           tuple(stages.items()), tuple(order), tuple((h.joint, h.role, h.purpose) for h in holes), tuple(before),
+           lying, standing, together)
+    found = _orders.pop(key, None)
+    if found is None:
+        found = tuple(_mounting_order(boards, stages, order, holes, before, lying, standing, together))
+        while len(_orders) >= REMEMBERED:
+            _orders.pop(next(iter(_orders)))
+    _orders[key] = found                                # the newest last
+    return list(found)
+
+
+_orders: dict[tuple, tuple[Placing, ...]] = {}
+
+
+def _mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[str], holes: list[Any],
+                    before: list[tuple[str, str]], lying: tuple[str, ...], standing: tuple[str, ...],
+                    together: tuple[str, ...]) -> list[Placing]:
     ranked = sorted(stages, key=lambda r: (order.index(stages[r]), boards[r].position[2], boards[r].position[0], r))
     ways: dict[str, dict[str, Way]] = {role: {} for role in ranked}     # board -> {board it is pushed onto: direction}
     touching: dict[str, set[str]] = {role: set() for role in ranked}
@@ -254,12 +273,55 @@ def _search(of: _Relations, groups: list[tuple[str, ...]],
     start = start or lying
     earlier = [[j for j in range(count) if rank[j] < rank[i]] for i in range(count)]
 
+    near = [sum(1 << j for j in beside[i]) for i in range(count)]
+    known_bent: dict[tuple[int, int], int] = {}         # only the units beside it count: the same few cases come again
+
     def bent(i: int, there: int) -> int:
         """How many directions too many the unit's boards would have to move in, with those boards there; one more when
         a board right behind them leaves no room to move."""
+        key = (i, there & near[i])
+        found = known_bent.get(key)
+        if found is None:
+            found = known_bent[key] = _bent(i, there)
+        return found
+
+    def _bent(i: int, there: int) -> int:
         reached = set().union(*(found for j, found in unit_ways[i].items() if there >> j & 1))
         shut = any((axis, -sign) in found for axis, sign in reached for j, found in walls[i].items() if there >> j & 1)
         return (max(len(reached) - 1, 0) + shut) * (1 if aside[i] else len(units[i]))
+
+    around = [near[i] | sum(1 << j for j in range(count) if any(near[k] >> j & 1 for k in beside[i]))
+              for i in range(count)]
+    known_blocks: list[dict[int, int]] = [{} for _ in range(count)]
+
+    def blocks(i: int, there: int) -> int:
+        """What unit i costs by making boards not there yet impossible to push straight in."""
+        key = there & around[i]
+        found = known_blocks[i].get(key)
+        if found is None:
+            now = there | 1 << i
+            found = known_blocks[i][key] = TIGHT * sum(bent(j, now) - bent(j, there) for j in beside[i]
+                                                       if not there >> j & 1)
+        return found
+
+    earlier_of = [sum(1 << j for j in earlier[i]) for i in range(count)]
+    known_ahead: dict[tuple[int, int], int] = {}
+
+    def ahead_of(i: int, now: int) -> int:
+        """The boards of earlier stages not there yet when unit i goes in, for each of its boards."""
+        left = earlier_of[i] & ~now
+        found = known_ahead.get((i, left))
+        if found is None:
+            found = known_ahead[i, left] = sum(len(units[j]) for j in earlier[i] if left >> j & 1) * len(units[i])
+        return found
+
+    known_stages: dict[int, frozenset[str]] = {}
+
+    def stages_left(there: int) -> frozenset[str]:
+        found = known_stages.get(there)
+        if found is None:
+            found = known_stages[there] = frozenset(stage_of[i] for i in range(count) if not there >> i & 1)
+        return found
 
     # (cost, steps, boards ahead of an earlier stage's, the units in order, the units there)
     beam: list[tuple[int, int, int, tuple[int, ...], int]] = [(0, 0, 0, (), 0)]
@@ -281,15 +343,13 @@ def _search(of: _Relations, groups: list[tuple[str, ...]],
                 if unit_needs[i] & ~there:
                     worse += TOO_EARLY
                 # A board not there yet that this one makes impossible to push straight in: counted at once.
-                worse += TIGHT * sum(bent(j, now) - bent(j, there) for j in beside[i] if not there >> j & 1)
-                ahead = sum(len(units[j]) for j in earlier[i] if not now >> j & 1) * len(units[i])
-                found = (worse, steps + (stage_of[i] != last), astray + ahead, (*done, i), now)
+                worse += blocks(i, there)
+                found = (worse, steps + (stage_of[i] != last), astray + ahead_of(i, now), (*done, i), now)
                 key = (now, stage_of[i])
                 if key not in best or found < best[key]:
                     best[key] = found
         # Compared by the fewest steps they can still end with: every stage left takes one.
-        beam = sorted(best.values(), key=lambda s: (s[0], s[1] + len({stage_of[i] for i in range(count)
-                                                                      if not s[4] >> i & 1} - {stage_of[s[3][-1]]}),
+        beam = sorted(best.values(), key=lambda s: (s[0], s[1] + len(stages_left(s[4]) - {stage_of[s[3][-1]]}),
                                                     s[2:]))[:width]
     top = min(beam)
     return top[:3], [(units[i], aside[i]) for i in top[3]]

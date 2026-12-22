@@ -27,6 +27,7 @@ LOG = logging.getLogger("mobilya")
 FILE_NAME = "agent_bridge.json"
 PREFERENCE = "agent_bridge"            # {"enabled": bool, "model": bool, "export": bool}
 MAX_REQUEST = 1024 * 1024
+SEND_TIMEOUT = 5.0                     # seconds: a client that does not read its answer never holds FreeCAD up
 _bridge: "AgentBridge | None" = None
 
 
@@ -34,6 +35,17 @@ def settings(prefs: Any) -> dict[str, bool]:
     stored = prefs.get(PREFERENCE, {})
     return {key: bool(stored.get(key, default)) for key, default in (("enabled", False), ("model", True),
                                                                       ("export", False))}
+
+
+def _write_private(path: Path, text: str) -> None:
+    """The key's file, readable by this user only. On Windows the user's own data folder already is; elsewhere a file
+    left there is removed first, as it would keep its old permissions."""
+    if os.name == "nt":
+        path.write_text(text, encoding="utf-8")
+        return
+    path.unlink(missing_ok=True)
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as stream:
+        stream.write(text)
 
 
 class AgentBridge(QObject):
@@ -51,8 +63,7 @@ class AgentBridge(QObject):
         self.clients: list[tuple[socket.socket, bytearray]] = []
         self.path = Path(app.settings.data_dir) / FILE_NAME
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"port": self.port, "token": self.token, "pid": os.getpid()}),
-                             encoding="utf-8")
+        _write_private(self.path, json.dumps({"port": self.port, "token": self.token, "pid": os.getpid()}))
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(50)
@@ -95,30 +106,45 @@ class AgentBridge(QObject):
             while b"\n" in buffer:
                 line, _, rest = bytes(buffer).partition(b"\n")
                 buffer[:] = rest
-                if line.strip():
-                    self._send(client, self.answer(line))
+                if not line.strip():
+                    continue
+                request, refusal = self._read(line)
+                sent = self._send(client, refusal or self._answer(request))
+                if refusal or not sent:         # not our protocol (a web page's request) or not our key: no more
+                    self._drop(client)
+                    break
 
     def _drop(self, client: socket.socket) -> None:
         client.close()
         self.clients = [(c, b) for c, b in self.clients if c is not client]
 
-    def _send(self, client: socket.socket, answer: dict[str, Any]) -> None:
-        client.setblocking(True)
+    def _send(self, client: socket.socket, answer: dict[str, Any]) -> bool:
         try:
+            client.settimeout(SEND_TIMEOUT)
             client.sendall((json.dumps(answer, ensure_ascii=False, default=str) + "\n").encode("utf-8"))
+            client.setblocking(False)
         except OSError:
-            self._drop(client)
-            return
-        client.setblocking(False)
+            return False
+        return True
 
     # ------------------------------------------------------------------ requests
     def answer(self, line: bytes) -> dict[str, Any]:
+        request, refusal = self._read(line)
+        return refusal or self._answer(request)
+
+    def _read(self, line: bytes) -> tuple[dict[str, Any], dict[str, Any] | None]:
+        """(the request, None), or ({}, the refusal) when it is not JSON or does not carry the key."""
         try:
             request = json.loads(line.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            return {"ok": False, "code": "invalid_request", "error": tr("This is not a JSON file.")}
-        if not isinstance(request, dict) or not hmac.compare_digest(str(request.get("token", "")), self.token):
-            return {"ok": False, "code": "permission", "error": tr("The assistant's key is wrong.")}
+        except (UnicodeDecodeError, ValueError, RecursionError):
+            return {}, {"ok": False, "code": "invalid_request", "error": tr("This is not a JSON file.")}
+        # as bytes: compare_digest refuses a text with letters outside ASCII
+        if not isinstance(request, dict) or not hmac.compare_digest(
+                str(request.get("token", "")).encode("utf-8", "replace"), self.token.encode("utf-8")):
+            return {}, {"ok": False, "code": "wrong_key", "error": tr("The assistant's key is wrong.")}
+        return request, None
+
+    def _answer(self, request: dict[str, Any]) -> dict[str, Any]:
         ident = {"id": request["id"]} if "id" in request else {}
         if request.get("command") == "panel_state":
             return {**ident, "ok": True, "result": self.state()}
