@@ -777,6 +777,8 @@ class BoundController(QObject):
         cabinet = next((o.name for o in scene.owners.values() if o.kind == "cabinet"), None)
         if cabinet is None:
             return
+        for end in (self.span_a.first, self.span_a.second, self.span_b.first, self.span_b.second):
+            end.gap.setValue(0.0)           # December 2026: not the gaps of the part shown before
         roles = {box.role for box in scene.parts(cabinet)}
         if {"bottom", "left", "right"} <= roles:
             self.start.set_face(FaceRef(cabinet, "bottom", "+z"), emit=False)

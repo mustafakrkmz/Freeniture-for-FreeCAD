@@ -140,6 +140,7 @@ def _mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[
     trial = 0                       # version 5: a group is given up only when the full width does not find its use
     while best[0][0] and trial < len(TRIAL_WIDTHS):     # a rule is broken: one group more (or one longer) put aside
         tried = []
+        enough = best[0][0]         # a trial has to do better than this, or at least as well as the best trial so far
         eased = {placing.role for placing in _placings(relations, best[1]) if placing.tight}
         for chain in chains:
             if trial and not eased & set(chain):        # the wide trials take long: only for the boards in trouble
@@ -148,12 +149,17 @@ def _mounting_order(boards: dict[str, Any], stages: dict[str, str], order: list[
             if any(set(chain) <= set(g) for g in joined) or any(not set(g) <= set(chain) for g in joined):
                 continue
             now = [g for g in groups if g not in joined] + [chain]
-            tried.append((_search(relations, now, TRIAL_WIDTHS[trial]), len(now), len(chain), chain, now))
+            search = _search(relations, now, TRIAL_WIDTHS[trial], enough)
+            if search is None:
+                continue
+            enough = min(enough, search[0][0] + 1)
+            tried.append((search, len(now), len(chain), chain, now))
         found = min(tried, key=lambda c: (c[0][0][0], c[1], c[0][0][1:], c[2], c[3]), default=None)
         if found is None or found[0][0][0] >= best[0][0]:
             trial += 1
             continue
-        best, groups = min(found[0], _search(relations, found[4]), key=lambda s: s[0]), found[4]
+        full = found[0] if TRIAL_WIDTHS[trial] == WIDTH else _search(relations, found[4], WIDTH, found[0][0][0] + 1)
+        best, groups = min(found[0], full or found[0], key=lambda s: s[0]), found[4]
 
     return _placings(relations, best[1])
 
@@ -226,9 +232,10 @@ def _chains(of: _Relations) -> list[tuple[str, ...]]:
 
 
 def _search(of: _Relations, groups: list[tuple[str, ...]],
-            width: int = WIDTH) -> tuple[tuple[int, ...], list[tuple[list[str], bool]]]:
+            width: int = WIDTH, below: int | None = None) -> Any:
     """((cost, steps, boards ahead of an earlier stage's), [(boards, put together aside)]) of the best order found with
-    those groups."""
+    those groups. ``below``: only an order that costs less is wanted (None when there is none). An order's cost only
+    grows, and the beam keeps the cheapest first, so leaving the others out early changes no order that is found."""
     stages, ways = of.stages, of.ways
     grouped = {role: group for group in groups for role in group}
     # Boards of the ``together`` stages with the same neighbours (the fixed shelves of a bay): one unit of the search.
@@ -344,10 +351,14 @@ def _search(of: _Relations, groups: list[tuple[str, ...]],
                     worse += TOO_EARLY
                 # A board not there yet that this one makes impossible to push straight in: counted at once.
                 worse += blocks(i, there)
+                if below is not None and worse >= below:
+                    continue
                 found = (worse, steps + (stage_of[i] != last), astray + ahead_of(i, now), (*done, i), now)
                 key = (now, stage_of[i])
                 if key not in best or found < best[key]:
                     best[key] = found
+        if not best:
+            return None
         # Compared by the fewest steps they can still end with: every stage left takes one.
         beam = sorted(best.values(), key=lambda s: (s[0], s[1] + len(stages_left(s[4]) - {stage_of[s[3][-1]]}),
                                                     s[2:]))[:width]

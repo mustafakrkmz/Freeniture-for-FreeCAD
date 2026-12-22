@@ -97,7 +97,7 @@ kopyala, sil, kavisli kenarlar; malzeme yönetimi, kenar bantları, levha stoku;
 bağlantılar**, **Görünüş** (3B görünüm, X-Ray, Arkadan Seç, Aç / kapat, ölçme), **Çıktılar** (**Çizimler ve
 listeler**, **Üretime gönder…**, **CNC programları…**, **Paketleme**), **Ayarlar** ve **Yardım**. Araç çubukları da
 aynı sıradadır: Freeniture (proje ve pencereler), Tasarım, Görünüş, Çıktılar (yalnız **Çizimler ve listeler** ve
-**Üretime gönder…**) ve Yardım (**Komut bul…**, **⚙ Ayarlar ve yönetim…**, **Sade arayüz**, **Dersler**,
+**Üretime gönder…**) ve Yardım (**Komut bul…**, **⚙ Ayarlar ve yönetim…**, **Dersler**,
 **Kılavuz**).
 
 **Komut bul…** (**Ctrl+Shift+P**) bir arama penceresi açar: "Ne yapmak istiyorsunuz? Etiket, CNC, kapak boşluğu,
@@ -215,11 +215,10 @@ değiştirmez; yalnız görünüşü ve seçimi etkiler.
 
 Kısayolları **Araçlar ▸ Özelleştir ▸ Klavye**'den değiştirebilirsiniz.
 
-### Sade arayüz
+### FreeCAD'in kendi panelleri
 
-Freeniture açılınca FreeCAD'in uzmanlara yönelik panelleri ve araç çubukları gizlenir. Ekran sade kalır.
-Hepsini geri getirmek için araç çubuğunda **Sade arayüz**'e basın. Bir daha basınca yine gizlenir.
-FreeCAD'in **Geri al** düğmesi her zaman görünür kalır.
+FreeCAD'in **Model** ağacı ve araç çubukları sizde nasılsa öyle kalır. Freeniture paneli **Model** ağacıyla aynı yerde
+bir sekmedir. Birinden öbürüne geçmek için panelin kenarındaki sekmeye tıklayın.
 
 ### Dersler
 
@@ -249,13 +248,12 @@ yapılınca yanar (ders modelin kendisine bakar).
 ### Resimli ipuçları
 
 Fareyi **Kapak boşluğu**, **Kapak bindirmesi**, baza, arkalık, raf delikleri, birleştirme ya da tezgâh taşması
-gibi bir alanın üstünde biraz tutun: küçük bir çizim onu tek cümleyle anlatır.
+gibi bir alanın üstünde biraz tutun: küçük bir çizim onu tek cümleyle anlatır,
+altında ustalar için ölçüleri verir (standart, hesap).
 
 ![Kapak boşluğunun ipucu](guide/35_tip_gap.png)
 
-Sade arayüz kapalıyken ipucu ustalar için ölçüleri de verir (standart, hesap):
-
-![Minifix ipucu, ölçüleriyle](guide/36_tip_cam_lock.png)
+![Minifix ipucu](guide/36_tip_cam_lock.png)
 
 Klavyeyle: imleç alandayken **Ctrl+F1**'e basın. Yardım resimleri FreeCAD'in koyu temasında da açık zeminde, koyu
 çizgiyle görünür.
@@ -2621,7 +2619,7 @@ adımları**, **Ajan bağlantısı**, **Dosyalar ve yedekler** ve **Gizli menül
     ebatlama ve levha planı: **Testere payı**, **Kenar tıraşı**, **Plan hedefi**, levha stoku.
   - **Çizimler ve etiketler**: çizim PDF'i, parça etiketleri ve kesim listesi dosyasının içerdikleri.
   - **Render**: Blender'ın yolu, varsayılan ışık, kamera ve kalite, her malzemenin görünümü, teklifin resmi.
-  - **Arayüz**: **Arayüz dili**, **Birimler** (mm ya da inç), **Yazı boyu**, **Sade arayüz**, **Yeni panel**
+  - **Arayüz**: **Arayüz dili**, **Birimler** (mm ya da inç), **Yazı boyu**, **Yeni panel**
     (yukarıda "Yeni panel (deneme)") ve **İstisna işaretleri** (kuraldan farklı parçalar 3B'de çerçeveli).
   - **Dolap formu adımları**, **Ajan bağlantısı**, **Dosyalar ve yedekler**, **Gizli menüler**: aşağıda.
 - Malzemeler, stok, kenar bantları, üretim kuralları, makine profili, Bıçak Yöneticisi, şablonlar ve teklif geçmişi
@@ -2761,7 +2759,7 @@ ya da bir hazır mutfak seçin.
 - Panelin sağ kenarından tutup genişletin. Panel 370 piksele kadar daraltılabilir; dar panelde resimli düğmeler ve
   düğme satırları bir alt satıra akar.
 - Panelin başlığına çift tıklayın. Panel ayrı bir pencere olur; büyütebilirsiniz.
-- FreeCAD'in öbür panelleri açıksa **Sade arayüz**'e basın.
+- FreeCAD'in **Model** ağacı panelin üstünü kapladıysa panelin kenarındaki **Freeniture** sekmesine tıklayın.
 - **Çizimler ve listeler**'deki alt yazı kutusunu ayıraçtan tutup aşağı çekin.
 
 ### "… zaten var. Yerine yenisi yazılsın mı?"

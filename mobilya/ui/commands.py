@@ -173,10 +173,6 @@ def _select_through() -> None:
         fields.tell(workbench._main_window(), tr("Select Through"), tr("Open a 3D view first."))
 
 
-def _toggle_simple() -> None:
-    workbench.set_simple_mode(not workbench.simple_mode_enabled())
-
-
 def language_choices() -> list[tuple[str, str]]:
     """(code, text) of every language whose catalogue is present (stage G); an incomplete one shows how much of
     Freeniture it covers, so a translator's work in progress can be tried at once."""
@@ -387,8 +383,6 @@ COMMANDS = [
              "background (light, camera and quality in the Render tab of the outputs)", "render", _render),
     _Command("Mobilya_RenderSettings", "Render settings…", "Blender's path, the render's defaults, the look of each "
              "material and the quote's picture", "render", _render_settings, None),
-    _Command("Mobilya_SimpleMode", "Simple interface", "Hide or show FreeCAD's expert panels and toolbars",
-             "simple", _toggle_simple, None),
     _Command("Mobilya_Language", "Language…", "Choose the interface language", "language", _language_settings, None),
     # November 2026: the settings and management centre on the toolbar (it left the panel's top row).
     _Command("Mobilya_Settings", "Settings and management…", "Settings and management: company, defaults of new "
@@ -459,7 +453,7 @@ MENUS = [
                  "Mobilya_OpenClose", "Separator", "Mobilya_CabinetSize", "Mobilya_Tape"]),
     (("Outputs",), ["Mobilya_Outputs", "Mobilya_SendToProduction", "Separator", "Mobilya_CNC", "Mobilya_Packing"]),
     (("Settings",), ["Mobilya_Settings", "Separator", "Mobilya_Catalogues", "Mobilya_RenderSettings", "Separator",
-                     "Mobilya_Language", "Mobilya_TextSize", "Mobilya_SimpleMode"]),
+                     "Mobilya_Language", "Mobilya_TextSize"]),
     (("Help",), ["Mobilya_Lessons", "Mobilya_Guide", "Mobilya_ReportProblem", "Separator", "Mobilya_About"]),
 ]
 # The toolbars, the same order: the project and the windows, the design, the view, the outputs (only the window of the
@@ -473,7 +467,7 @@ TOOLBARS = [
     ("View", ["Mobilya_3DView", "Mobilya_XRay", "Mobilya_SmartXRay", "Mobilya_SelectThrough", "Mobilya_OpenClose",
               "Separator", "Mobilya_CabinetSize", "Mobilya_Tape"]),
     ("Outputs", ["Mobilya_Outputs", "Mobilya_SendToProduction"]),
-    ("Help", ["Mobilya_FindCommand", "Mobilya_Settings", "Separator", "Mobilya_SimpleMode", "Mobilya_Lessons",
+    ("Help", ["Mobilya_FindCommand", "Mobilya_Settings", "Separator", "Mobilya_Lessons",
               "Mobilya_Guide"]),
 ]
 MENU = [name for _, names in MENUS for name in names if name != "Separator"]
@@ -520,7 +514,7 @@ def shown_toolbars() -> list:
 
 
 def toolbar_name(title: str) -> str:
-    """A toolbar's name (its object name too): ``Freeniture`` and ``Freeniture · <kind>``, kept in the simple interface."""
+    """A toolbar's name (its object name too): ``Freeniture`` and ``Freeniture · <kind>``."""
     return "Freeniture" if title == "Freeniture" else f"Freeniture · {tr(title)}"
 
 

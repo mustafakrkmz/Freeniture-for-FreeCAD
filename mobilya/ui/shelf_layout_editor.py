@@ -253,6 +253,7 @@ class ShelfLayoutEditor(QWidget):
         remove.setObjectName("link")
         remove.setFixedWidth(32)
         remove.setToolTip(tr("Take this gap out (one shelf fewer)"))
+        remove.setAccessibleName(tr("Take this gap out (one shelf fewer)"))     # made after the panel named its buttons
         remove.clicked.connect(lambda *_, k=k: self._remove(k))
         for widget in (label, size, parts, remove):     # inside the editor from the start: never a window of its own
             widget.setParent(self)

@@ -121,7 +121,7 @@ delete, bent edges, materials, edge bands, board stock, templates), **Holes and 
 X-Ray, open / close, measuring), **Outputs** (**Drawings and lists**, **Send to production…**, **CNC programs…**,
 **Packing**), **Settings** and **Help**. The toolbars are **Freeniture** (the project and the windows), **Design**,
 **View**, **Outputs** (only **Drawings and lists** and **Send to production…**) and **Help** (**Find a command…**,
-**⚙**, the simple interface, the lessons and the guide).
+**⚙**, the lessons and the guide).
 
 **Find a command…** (**Ctrl+Shift+P**, first in the menu and on the Help toolbar) opens a search box: type a word or
 two in English or Turkish, with or without the Turkish letters ("labels", "cnc", "kapak boslugu", "x-ray"). It finds
@@ -193,10 +193,10 @@ needed. Neither of them changes the model.
 
 The shortcuts can be changed in **Tools ▸ Customize ▸ Keyboard**.
 
-### Simple interface
+### FreeCAD's own panels
 
-Freeniture hides FreeCAD's expert panels and toolbars. **Simple interface** on the toolbar shows them again
-(and hides them on the next press). FreeCAD's **Undo** always stays visible.
+FreeCAD's **Model** tree and its toolbars stay as you have them. The Freeniture panel is a tab in the same place as the
+**Model** tree: click a tab at the edge of the panel to switch.
 
 ### Lessons
 
@@ -227,13 +227,12 @@ example "Choose Kitchen ▸ 'Kitchen base cabinet' in the Template menu".
 ### Tips with a picture
 
 Hold the mouse still over a field such as **Door gap**, **Front fit**, the plinth, the back, the shelf holes,
-the joints or the worktop overhang: a small drawing explains it in one sentence.
+the joints or the worktop overhang: a small drawing explains it in one sentence, with the
+expert's numbers (standard, formula) under it.
 
 ![The tip of the door gap](guide/en/35_tip_gap.png)
 
-With the simple interface off, the tip also gives the expert's numbers (standard, formula):
-
-![The tip of the cam lock with its numbers](guide/en/36_tip_cam_lock.png)
+![The tip of the cam lock](guide/en/36_tip_cam_lock.png)
 
 With the keyboard: put the cursor in the field and press **Ctrl+F1**. In FreeCAD's dark theme the help pictures
 keep a light background with dark lines, so they stay readable.
@@ -273,7 +272,7 @@ cutters, templates and quote history open their own windows from here.
 - **Render**: Blender's path, the light, camera and quality a render starts with, the look of each material and the
   quote's picture (see "Render" in chapter 5).
 - **Interface**: **Interface language** (English, Türkçe…; the panel and windows change at once, the menu and
-  toolbar texts when FreeCAD is restarted), **Units**, **Text size**, **Simple interface**, **New panel (trial)** and
+  toolbar texts when FreeCAD is restarted), **Units**, **Text size**, **New panel (trial)** and
   **Exception marks**.
 - **Cabinet form steps**: drag the steps of the cabinet form into the order you work in (or use **Up** / **Down**);
   untick a step to hide it (its values stay; a search opens it for a while). The first step cannot be hidden. **Back to
@@ -2516,7 +2515,7 @@ a DXF) and drills.
   "Shelves and uprights" in chapter 3), or move the shelf or change the door's number of hinges on **This part**.
 - **"Create the room first (step 2)."** Press **Create the room** in **2. Room and walls**, or use a ready kitchen.
 - **The panel does not fit the screen.** Steps open one at a time; scroll inside the panel (the mouse wheel never
-  changes a value); drag the panel's edge wider; double-click its title to float it; press **Simple interface**;
+  changes a value); drag the panel's edge wider; double-click its title to float it;
   hide steps you do not use (**⚙ ▸ Cabinet form steps**); drag the message box of **Drawings and lists** down.
   The cabinet list and the product tree are a window of their own on the right; close it with **Cabinets and parts**
   on the toolbar. The panel itself can be made as narrow as 370 pixels: the tiles flow onto the next line.

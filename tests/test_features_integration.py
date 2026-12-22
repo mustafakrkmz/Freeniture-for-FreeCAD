@@ -248,20 +248,20 @@ def test_drilling_options_round_trip_through_freecad(cad, tmp_path):
     assert restored["holes"]["modelled"] and not restored["holes"]["stale"]
 
 
-def test_every_preset_and_connector_drills_cleanly_in_3d(cad):
+@pytest.mark.parametrize("preset", PRESETS, ids=lambda preset: preset.key)      # a document each: quicker by far
+def test_every_preset_and_connector_drills_cleanly_in_3d(cad, preset):
     """Strict check on create: each drilled panel stays ONE valid solid and loses material."""
     from mobilya.domain.drilling import CONNECTORS, drilling_plan
     doc = cad.new_project()
-    for row, preset in enumerate(PRESETS):          # a row each: one long row would pass the ±100 m of a position
-        x = 0.0
-        for connector in CONNECTORS:
-            spec = preset.cabinet(connector=connector, model_holes=True)
-            name = cad.create_cabinet(doc, spec, f"{preset.key}-{connector}",
-                                      {"x": x, "y": 1500.0 * row, "z": preset.elevation, "rotation": 0})["name"]
-            x += spec.width + 50
-            status = cad.inspect_cabinet(doc, name)["holes"]
-            assert status["modelled"] and not status["stale"], (preset.key, connector)
-            assert status["drilled_parts"] == len(drilling_plan(spec, preset.elevation).roles())
+    x = 0.0
+    for connector in CONNECTORS:
+        spec = preset.cabinet(connector=connector, model_holes=True)
+        name = cad.create_cabinet(doc, spec, f"{preset.key}-{connector}",
+                                  {"x": x, "y": 0.0, "z": preset.elevation, "rotation": 0})["name"]
+        x += spec.width + 50
+        status = cad.inspect_cabinet(doc, name)["holes"]
+        assert status["modelled"] and not status["stale"], (preset.key, connector)
+        assert status["drilled_parts"] == len(drilling_plan(spec, preset.elevation).roles())
 
 
 def test_undo_names_are_shown_in_the_interface_language(cad):

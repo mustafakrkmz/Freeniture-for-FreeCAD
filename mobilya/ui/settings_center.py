@@ -1267,14 +1267,6 @@ class SettingsCenter(QDialog):
         self._setting(page, tr("Text size"), self.text_size, tr(
             "The size of Freeniture's text: the panel, the outputs and this window. Default: 100 %."),
             "yazı boyu büyük font text size")
-        self.simple = QCheckBox(tr("Hide FreeCAD's expert panels"))
-        simple_on = self._simple_mode()
-        self.simple.setChecked(bool(simple_on))
-        self.simple.setEnabled(simple_on is not None)
-        self.simple.toggled.connect(self.set_simple)
-        self._setting(page, tr("Simple interface"), self.simple, tr(
-            "Only Freeniture's toolbars and panels; turned off, everything of FreeCAD comes back. Default: on.") +
-            ("" if simple_on is not None else " " + tr("Only inside FreeCAD.")), "sade basit simple uzman expert")
         self.modern = self._check(tr("New panel (trial)"), self.app.prefs.get(PREFERENCE, False),
                                   self.app.set_modern_panel)
         self._setting(page, tr("New panel"), self.modern, tr(
@@ -1288,25 +1280,8 @@ class SettingsCenter(QDialog):
             "A part made differently from the rule gets an outline in the 3D view. Default: on."),
             "x-ray seçim işaret istisna")
         page.reset = self._reset_interface
-        page.reset_text = tr("Text size 100 %, the simple interface on, the old panel and the exception marks on? The "
-                             "language and the unit stay.")
-
-    @staticmethod
-    def _simple_mode() -> bool | None:
-        """FreeCAD's simple interface on or off; None outside FreeCAD."""
-        try:
-            from mobilya.ui import workbench
-            return workbench.simple_mode_enabled()
-        except Exception:  # noqa: BLE001 - no FreeCAD (tests, tools): the box is shown but cannot be used
-            return None
-
-    @staticmethod
-    def set_simple(on: bool) -> None:
-        try:
-            from mobilya.ui import workbench
-            workbench.set_simple_mode(bool(on))
-        except Exception:  # noqa: BLE001 - outside FreeCAD there is nothing to hide
-            return
+        page.reset_text = tr("Text size 100 %, the old panel and the exception marks on? The language and the unit "
+                             "stay.")
 
     def set_text_size(self, scale: float) -> None:
         from mobilya.ui import access
@@ -1332,8 +1307,6 @@ class SettingsCenter(QDialog):
 
     def _reset_interface(self) -> None:
         self.text_size.setCurrentIndex(0)
-        if self.simple.isEnabled():
-            self.simple.setChecked(True)
         self.modern.setChecked(False)
         self.marks.setChecked(True)
 

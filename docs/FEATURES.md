@@ -133,8 +133,7 @@ and standard file formats.
   larger than a sheet, tipping risk, a tall open cabinet that may rack, a worktop on a tall cabinet.
 - **For everyone**: big − / + buttons with workshop steps, the mouse wheel never changes a value,
   fields appear only when they matter, a help box explains the field you are in, and impossible
-  combinations are prevented rather than reported. A **simple interface** mode hides FreeCAD's
-  expert panels; one click brings them back.
+  combinations are prevented rather than reported.
 - **Kitchens**: the room's walls, windows, doors and columns, runs that follow the walls, appliances
   in slots or in appliance cabinets, kitchen checks with the fix (see *Kitchen: room and appliances*).
 - **Languages**: English and Turkish. Freeniture follows FreeCAD's language and can be switched from
@@ -553,7 +552,7 @@ The lesson **Your own template** (Lessons…, shown with the experimental featur
 - **Tips with a picture**: on the door gap, front fit, plinth and its setback, grooved back, shelf pin row,
   minifix and confirmat (pilot hole), hinge, runners, handle holes, framed door, worktop overhang and cut-out, and in
   *This part* on edge bands and grain, the tooltip is a small drawing made by the program (light and dark themes),
-  one plain sentence and — with the simple interface off — the expert's numbers, taken from Freeniture's own rules.
+  one plain sentence and the expert's numbers, taken from Freeniture's own rules.
   **Ctrl+F1** shows it from the keyboard.
 - **Keyboard and reading**: **Ctrl+Enter** presses Add or Apply, **Alt+1…9** opens a step of the form, **Tab** goes
   through a step from top to bottom; buttons that show only a sign (−, +, ▲, 110°) carry a name for screen readers;

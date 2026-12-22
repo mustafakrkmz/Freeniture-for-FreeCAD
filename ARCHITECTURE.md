@@ -7,7 +7,7 @@ there is no server, no second program and no other workbench to install.
 InitGui.py ── MobilyaWorkbench (toolbar, menu, Activated/Deactivated)
                 │
 mobilya/ui      workbench.py   dock "MobilyaPanel" (left), MDI tab "drawings and lists",
-                │              document + selection observers, simple mode, language switch
+                │              document + selection observers, language switch
                 ├ commands.py  FreeCAD commands → MobilyaApp methods (IsActive → app.can())
                 └ app.py       MobilyaApp: panel (guided CabinetForm) + outputs (tabs, exports)
                     │ run_task (tasks.py, synchronous)
@@ -179,9 +179,9 @@ Model operations go through `run_task` synchronously under a wait cursor; after 
 project is read back from FreeCAD and the analyses are recomputed locally. Drawings and PDFs are
 painted from the domain with QPainter, so they also work for a cabinet not yet in the model.
 
-Simple mode hides FreeCAD's expert docks and toolbars (keeping Freeniture, workbench switching and
-Edit/Undo) and restores exactly what it hid. Settings live in
-`User parameter:BaseApp/Preferences/Mod/Mobilya` (`SimpleMode`, `Language`).
+FreeCAD's own docks and toolbars are left alone; the panel is a tab beside the Model tree. (The "simple interface"
+that hid them was removed in December 2026; `_show_what_was_hidden` brings them back once where it was on.) Settings
+live in `User parameter:BaseApp/Preferences/Mod/Mobilya` (`Language`).
 
 ## Removed features (November 2026)
 
@@ -805,7 +805,7 @@ Boards whose size and place come from the faces around them ("bağlı parça").
 - `ui/tips.py`: `Tip` (drawing, plain sentence, expert detail with values from the domain), `FIELD_TIPS` (help keys
   of the cabinet form → tip; `connector:minifix`/`connector:confirmat` per button), `PART_TIPS` ("This part":
   bands, grain, shelf height); `attach` sets a dynamic property and one event filter that replaces the text tooltip
-  by `TipPopup` (a `Qt.ToolTip` window: drawing, sentence, expert line hidden in simple mode). Tips are attached
+  by `TipPopup` (a `Qt.ToolTip` window: drawing, sentence, expert line). Tips are attached
   through the forms' existing `_help_of` maps and `PartPageView.built`, so no form line changed.
 - `ui/access.py`: shortcuts on the panel (`WidgetWithChildrenShortcut`: Ctrl+Enter the main button, Alt+1…9 a step,
   Ctrl+F1 the tip; none taken from FreeCAD, checked in FreeCAD), `tab_order` (header, fields, "Next step" of each
@@ -982,7 +982,7 @@ workshop's own template and made again at other sizes.
 Formniture is a second workbench in the same add-on folder (``formniture/`` beside ``mobilya/``, registered by the same
 ``InitGui.py``). It designs the machining of a door; Freeniture keeps the cabinets, the cut list, the drilling and
 the outputs. It shares Freeniture's translations (``mobilya/translations``, ``keys.py`` scans both packages), its
-units, its panel style (``STYLE``, ``fields.Section``/``NumberField``/``Segmented``), its simple mode and its command
+units, its panel style (``STYLE``, ``fields.Section``/``NumberField``/``Segmented``), its command
 layer, so the two read and behave as one program.
 
 ```text

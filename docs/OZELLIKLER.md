@@ -132,8 +132,7 @@ uzman kullanıcı yine her ölçüye, gerçek FreeCAD modeline ve standart dosya
   sığmayan parça, devrilme riski, yamulabilecek yüksek arkalıksız dolap, yüksek dolapta tezgâh.
 - **Herkes için**: büyük − / + düğmeleri (atölye adımlarıyla), fare tekerleği hiçbir değeri
   değiştirmez, alanlar yalnız gerektiğinde görünür, sarı kutu bulunduğunuz alanı açıklar, hataya
-  düşüren seçimler baştan engellenir. **Sade arayüz** FreeCAD'in uzman panellerini gizler; tek
-  tıkla geri gelir.
+  düşüren seçimler baştan engellenir.
 - **Mutfaklar**: odanın duvarları, pencereleri, kapıları ve kolonları, duvarı izleyen dolap sıraları, boşlukta
   ya da cihaz dolabında cihazlar, düzeltmesini söyleyen mutfak kontrolleri (bkz. *Mutfak: oda ve cihazlar*).
 - **Diller**: Türkçe ve İngilizce. Freeniture FreeCAD'in dilini izler; araç çubuğundan değiştirilebilir.
@@ -540,7 +539,7 @@ dersi adım adım gösterir.
 - **Resimli ipuçları**: kapak boşluğu, kapak bindirmesi, baza ve geri çekmesi, kanallı arkalık, raf pimi delikleri,
   minifix ve konfirmat (kılavuz delik), menteşe, raylar, kulp delikleri, çerçeveli kapak, tezgâh taşması ve tezgâh
   deliği ile *Bu parça*'da kenar bandı ve desen yönünde ipucu, programın çizdiği küçük bir resimdir (açık ve koyu
-  temada), sade bir cümle ve — sade arayüz kapalıyken — Freeniture'ın kendi kurallarından gelen ustalık ölçüleri.
+  temada), sade bir cümle ve Freeniture'ın kendi kurallarından gelen ustalık ölçüleri.
   Klavyeden **Ctrl+F1**.
 - **Klavye ve okuma**: **Ctrl+Enter** Ekle ya da Uygula'ya basar, **Alt+1…9** formun bir adımını açar, **Tab** bir
   adımı yukarıdan aşağı gezer; yalnızca işaret gösteren düğmelerin (−, +, ▲, 110°) ekran okuyucu için adı vardır;

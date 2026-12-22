@@ -62,6 +62,11 @@ def click(button) -> None:
 def choose(segmented, data) -> None:
     for row, value in getattr(segmented, "shown_as", lambda d: [(segmented, d)])(data):   # the types: two rows
         click(row.buttons()[row.findData(value)])
+    if data == "bound":
+        # Since 2026-11-29 a click inside a cabinet offers the cabinet's own parts first (ui/space_card.py, its own
+        # tests); these tests are about bound parts in a cabinet, so "Bound part" is chosen as a user would once.
+        from mobilya.ui import workbench
+        workbench.app().bound.clicks.inside.set_into("bound")
 
 
 def state(doc) -> tuple:
@@ -75,14 +80,14 @@ def new_cabinet(app):
     app.form.set_spec(CABINET)
     app.label_input.setText("Dolap BP2")
     app.auto_position.setChecked(False)
-    for key, value in WHERE.items():
-        app.position_inputs[key].setValue(value)
+    for key, value in WHERE.items():            # the panel's Y is the back corner (``from_back_corner``)
+        app.position_inputs[key].setValue(value + (CABINET.depth if key == "y" else 0.0))
     app.create_cabinet()
     settle()
     app.auto_position.setChecked(True)           # the next tests place their cabinets as a user would
     doc = FreeCAD.getDocument(app.document)
     root = doc.getObject(app.selected)
-    assert root.Placement.Base.x == pytest.approx(WHERE["x"])
+    assert tuple(root.Placement.Base) == pytest.approx(tuple(WHERE.values()))
     return doc, root
 
 
@@ -218,6 +223,7 @@ def test_flip_alignment_pick_esc_and_editing_by_clicking_a_board(gui, documents)
     click_in_view(doc, root, shown(root, "back"), world(400, 552, 600))
     before = state(doc)
     assert clicks.kind == "shelf"                                   # a new project starts with the shelf
+    bound.advanced.setChecked(True)                                 # ⇅, placing, gap: 'Advanced' (closed again below)
     click(box.flip_button)                                          # a partition
     assert clicks.kind == "partition" and "552 × 216 × 18 mm" in bound.preview.text()
     click(box.flip_button)                                          # a divider: into the space (November 2026)
@@ -282,6 +288,7 @@ def test_flip_alignment_pick_esc_and_editing_by_clicking_a_board(gui, documents)
     settle(0.4)
     assert len(boards(doc, name)) == 2 and boards(doc, name)["bound_1_01"].Height.Value == pytest.approx(18)
     bound.expert.setChecked(False)
+    bound.advanced.setChecked(False)
 
 
 def test_the_bound_part_lesson_in_freecad(gui, documents):
@@ -309,7 +316,8 @@ def test_the_bound_part_lesson_in_freecad(gui, documents):
         doc = FreeCAD.getDocument(app.document)
         root = room_model.container(doc)
         wall = next(o for o in root.Group if getattr(o, "FurnitureRole", "") == "wall_2")
-        click_in_view(doc, root, wall, (600.0, -500.0, 1000.0))         # the back of the niche
+        box = wall.Shape.BoundBox           # the panel keeps the last room's wall thickness: the face is where it is
+        click_in_view(doc, root, wall, (box.XMin, box.Center.y, 1000.0))        # the back of the niche
     lesson.do("click", click_wall)
     lesson.do("pieces", lambda: click(app.bound.clicks.box.pieces.buttons()[2]))
     lesson.do("shelf", lambda: click(app.bound.clicks.box.create_button))

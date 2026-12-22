@@ -74,8 +74,7 @@ To remove, run the same command with `--uninstall`: it removes only the link; th
 4. Press **＋ Add cabinet**. The next cabinet lines up next to it.
 5. Open **Drawings and lists** for the drawing, cut list, sheet plan, holes, hardware and cost.
 
-While Freeniture is open it hides FreeCAD's own panels and toolbars to keep the screen simple; they come back with any
-other workbench. **Simple interface** (Freeniture menu › Settings) turns this off.
+Freeniture leaves FreeCAD's own panels and toolbars as you have them; its panel is a tab beside the **Model** tree.
 
 The illustrated **[start guide](docs/GUIDE.md)** goes through it with pictures; inside FreeCAD, **Guide** on the
 Freeniture toolbar opens it, and **Lessons…** teaches it step by step.
@@ -198,8 +197,7 @@ Kaldırmak için aynı komutu `--uninstall` ile çalıştırın: yalnız bağlan
 4. **＋ Dolabı ekle**'ye basın. Sonraki dolap yanına dizilir.
 5. Çizim, kesim listesi, levha planı, delikler, aksesuar ve maliyet için **Çizimler ve listeler**'i açın.
 
-Freeniture açıkken ekran sade kalsın diye FreeCAD'in kendi panellerini ve araç çubuklarını gizler; başka bir tezgâha
-geçince geri gelirler. **Sade arayüz** (Freeniture menüsü › Ayarlar) bunu kapatır.
+Freeniture, FreeCAD'in kendi panellerine ve araç çubuklarına dokunmaz; paneli **Model** ağacının yanında bir sekmedir.
 
 Resimli **[başlangıç kılavuzu](docs/KILAVUZ.md)** bunu adım adım gösterir; FreeCAD içinde Freeniture araç
 çubuğundaki **Kılavuz** onu açar, **Dersler…** de adım adım öğretir.

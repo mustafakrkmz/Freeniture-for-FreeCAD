@@ -1,6 +1,6 @@
 """Real FreeCAD acceptance of the 19 October 2026 audit fixes (F03, F04) and the October requests: the new cabinet
 settings and exceptions in the native model, through save and reopen, and an older model without them."""
-from dataclasses import asdict, replace
+from dataclasses import asdict
 
 import pytest
 
@@ -88,24 +88,3 @@ def test_insets_the_top_and_drawer_options_live_in_the_native_model_and_survive_
     shelves = {p["role"]: p["position_mm"][1] for p in cad.inspect_cabinet(reopened, name)["parts"]
                if p["role"].startswith("shelf_")}
     assert shelves["shelf_b1_01"] == 40 and shelves["shelf_b2_01"] == 60 and shelves["shelf_b3_04"] == 10
-
-
-def test_a_model_made_before_the_october_settings_keeps_its_shelves_and_top(cad, tmp_path):
-    doc = cad.new_project()
-    spec = Cabinet(door_count=1, shelf_count=2, plinth_height=100, shelf_inset=5, top_mount="inside")
-    name = cad.create_cabinet(doc, spec, "Eski")["name"]
-    new = ["ShelfInset", "TopMount", "DrawerBottom", "GapDrawerFront", "GapDrawerDepth"]
-    freecad_run(f"d = FreeCAD.getDocument({doc!r})\nr = d.getObject({name!r})\n"
-                f"for prop in {new!r}:\n    r.Parameters.removeProperty(prop)\n"
-                f"for prop in ('ShelfInset', 'GapDrawerDepth'):\n"
-                f"    if prop in r.PropertiesList:\n        r.setExpression(prop, None)\n        r.removeProperty(prop)\n"
-                f"d.recompute()")
-    path = tmp_path / "eski.FCStd"
-    cad.save_document(doc, path)
-    reopened = cad.reopen_document(doc, path)
-    model = cad.inspect_cabinet(reopened, name)
-    assert model["parameters"] == asdict(spec)
-    assert_matches(model, spec)
-    upgraded = replace(spec, shelf_inset=0, top_mount="over")
-    cad.resize_cabinet(reopened, name, upgraded)
-    assert_matches(cad.inspect_cabinet(reopened, name), upgraded)

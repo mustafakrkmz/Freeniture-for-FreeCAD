@@ -1,4 +1,4 @@
-"""The workbench inside a real FreeCAD GUI: panel, outputs tab, observers, simple mode, languages."""
+"""The workbench inside a real FreeCAD GUI: panel, outputs tab, observers, FreeCAD's own panels, languages."""
 import csv
 import json
 from pathlib import Path
@@ -59,21 +59,27 @@ def test_workbench_installs_panel_outputs_and_commands(gui):
     assert workbench._state["observers"] is not None
 
 
-def test_simple_mode_hides_expert_panels_and_restores_them(gui):
+def test_freecads_own_panels_stay_and_the_panel_is_a_tab_beside_the_tree(gui):
     FreeCADGui, workbench = gui
     from mobilya.ui.qt import QDockWidget, QToolBar
     window = FreeCADGui.getMainWindow()
-    workbench.set_simple_mode(False)
     tree = next(d for d in window.findChildren(QDockWidget) if d.objectName() in ("Model", "Combo View"))
+    files = next(b for b in window.findChildren(QToolBar) if b.objectName() == "File")
+    panel = window.findChild(QDockWidget, workbench.PANEL_DOCK)
     tree.show()
-    workbench.set_simple_mode(True)
-    assert not tree.isVisible()
-    assert window.findChild(QDockWidget, workbench.PANEL_DOCK).isVisible()
-    edit_bar = next(b for b in window.findChildren(QToolBar) if b.objectName() == "Edit")
-    assert edit_bar.isVisible(), "FreeCAD's Undo must stay reachable"
-    workbench.set_simple_mode(False)
-    assert tree.isVisible()
-    workbench.set_simple_mode(True)
+    files.show()
+    assert panel in window.tabifiedDockWidgets(tree)
+    workbench.activated()
+    assert not tree.isHidden() and files.isVisible(), "Freeniture hides nothing of FreeCAD's"
+    # Until December 2026 they were hidden, and FreeCAD kept them so: they come back once, then the choice is the user's.
+    tree.hide()
+    files.hide()
+    workbench.activated()
+    assert tree.isHidden() and not files.isVisible()
+    workbench._params().SetBool("SimpleMode", True)
+    workbench.activated()
+    assert not tree.isHidden() and files.isVisible()
+    assert "SimpleMode" not in (workbench._params().GetBools() or [])
 
 
 def test_kitchen_project_end_to_end(gui, tmp_path):
@@ -193,6 +199,40 @@ def test_kitchen_project_end_to_end(gui, tmp_path):
     FreeCAD.closeDocument(controller.document)
     settle()
     assert controller.document is None
+
+
+def test_the_3d_view_brought_forward_is_the_panels_own_project(gui):
+    """December 2026: the window was looked for by the project's name in its title, so "Mutfak" could bring "Mutfak 2"
+    forward (and the panel followed it), and a window without its title yet was not found at all."""
+    import FreeCAD
+    FreeCADGui, workbench = gui
+    controller = workbench.app()
+    names = []
+    try:
+        for label in ("Mutfak 2", "Mutfak"):
+            controller.new_project()
+            settle()
+            names.append(controller.document)
+            FreeCAD.getDocument(controller.document).Label = label
+            settle()
+        other, mine = names
+        assert controller.document == mine
+        workbench.show_3d_view()
+        settle()
+        assert (FreeCAD.ActiveDocument.Name, controller.document) == (mine, mine)
+        # Another project's window came forward while the panel worked: the panel's own comes back.
+        controller._busy = True
+        FreeCADGui.getMainWindow().setActiveWindow(FreeCADGui.getDocument(other).ActiveView)
+        controller._busy = False
+        assert FreeCAD.ActiveDocument.Name == other
+        workbench.show_3d_view()
+        settle()
+        assert (FreeCAD.ActiveDocument.Name, controller.document) == (mine, mine)
+    finally:
+        controller._busy = False
+        for name in names:
+            FreeCAD.closeDocument(name)
+        settle()
 
 
 def test_language_switch_rebuilds_the_panel_around_the_same_project(gui):

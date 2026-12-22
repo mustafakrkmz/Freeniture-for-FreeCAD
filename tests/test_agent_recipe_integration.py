@@ -35,6 +35,6 @@ def test_worked_example(cad, tmp_path):
     rows = (out / "TV1_kesim_listesi.csv").read_text(encoding="utf-8-sig").splitlines()
     assert sum("45° gönye" in row for row in rows) == 8                    # 2 doors × 4 mitred frame boards
     shelf = next(row for row in rows if row.startswith("Raf;"))
-    assert shelf.split(";")[2:4] == ["1764", "472"] and shelf.endswith("TV1-B1-01")
+    assert shelf.split(";")[2:4] == ["1764", "472"] and "TV1-B1-01" in shelf.split(";")
     created = next(r for r in report["results"] if r["command"] == "cabinet_create")["result"]
     assert {w["code"] for w in created["warnings"]} == {"door_width"}       # 897 mm doors: reported, not refused

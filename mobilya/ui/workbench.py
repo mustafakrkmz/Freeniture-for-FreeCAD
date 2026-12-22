@@ -1,4 +1,4 @@
-"""Hosting inside FreeCAD: the panel dock, the outputs tab, observers, simple mode and language.
+"""Hosting inside FreeCAD: the panel dock, the outputs tab, observers and language.
 
 Only this module (and ``commands``) talks to FreeCAD's main window. One ``MobilyaApp`` lives for
 the session; switching language rebuilds it and keeps the open project.
@@ -14,15 +14,9 @@ LOG = logging.getLogger("mobilya")
 PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/Mobilya"
 PANEL_DOCK = "MobilyaPanel"
 CABINETS_DOCK = "MobilyaCabinets"      # November 2026: the project's cabinets and, under them, the product tree
-# FreeCAD panels hidden in simple mode: FreeCAD 1.0 "Model"/"Tasks", older "Combo View" and separate views.
-FREECAD_DOCKS = ("Model", "Tasks", "Combo View", "Tree view", "Property view", "Report view", "Python console",
-                 "Selection view", "DAG View")
-# Toolbars kept in simple mode (and every "Freeniture…" one); "Edit" holds FreeCAD's Undo/Redo, which also undo
-# Freeniture's changes.
-KEEP_TOOLBARS = ("Freeniture", "Workbench", "Edit")
 
 _state: dict[str, Any] = {"app": None, "dock": None, "cabinets": None, "subwindow": None, "observers": None,
-                          "hidden": None, "closing": False, "muted": False}
+                          "muted": False}
 
 
 def _main_window():
@@ -79,6 +73,7 @@ def show_panel() -> None:
         dock.setObjectName(PANEL_DOCK)
         dock.setWidget(controller.panel)
         window.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
+        _beside_the_tree(window, dock)
         _state["dock"] = dock
     dock.show()
     dock.raise_()
@@ -162,16 +157,15 @@ def show_3d_view() -> None:
     controller = app()
     if not controller.document:
         return
+    import FreeCAD
     import FreeCADGui
     gui_doc = FreeCADGui.getDocument(controller.document)
     views = gui_doc.mdiViewsOfType("Gui::View3DInventor") if gui_doc else []
     if views:
-        area = _main_window().findChild(QMdiArea)
-        for sub in area.subWindowList():
-            if sub.widget() is not None and sub is not _state["subwindow"] and \
-                    gui_doc.Document.Label in sub.windowTitle():
-                area.setActiveSubWindow(sub)
-                break
+        # The view itself, not a window with the project's name in its title: "Mutfak" is in "Mutfak 2" too.
+        FreeCADGui.getMainWindow().setActiveWindow(views[0])
+        if FreeCAD.ActiveDocument is None or FreeCAD.ActiveDocument.Name != controller.document:
+            FreeCAD.setActiveDocument(controller.document)
 
 
 # --- observers --------------------------------------------------------------------------
@@ -398,55 +392,35 @@ def install_observers() -> None:
     _state["observers"] = observers
 
 
-# --- simple mode ---------------------------------------------------------------------------
-def simple_mode_enabled() -> bool:
-    return _params().GetBool("SimpleMode", True)
+# --- FreeCAD's own panels ---------------------------------------------------------------------
+def _beside_the_tree(window: Any, dock: Any) -> None:
+    """December 2026: FreeCAD's Model tree stays open beside Freeniture, so the panel is a tab in the same place instead
+    of sharing the height of the screen with it."""
+    for name in ("Model", "Combo View"):
+        tree = window.findChild(QDockWidget, name)
+        if tree is not None and not tree.isFloating() \
+                and window.dockWidgetArea(tree) == Qt.DockWidgetArea.LeftDockWidgetArea:
+            window.tabifyDockWidget(tree, dock)
+            return
 
 
-def set_simple_mode(enabled: bool) -> None:
-    """Hide FreeCAD's expert panels and toolbars; everything comes back when turned off."""
+def _show_what_was_hidden() -> None:
+    """Until December 2026 a "simple interface" hid FreeCAD's panels and toolbars, and FreeCAD remembered them as hidden
+    for every workbench. Whoever had it gets them back, once."""
     from mobilya.ui.qt import QToolBar
-    _params().SetBool("SimpleMode", enabled)
+    params = _params()
+    if "SimpleMode" not in (params.GetBools() or []):
+        return
+    was_on = params.GetBool("SimpleMode", True)
+    params.RemBool("SimpleMode")
+    if not was_on:
+        return
     window = _main_window()
-    if enabled:
-        hidden = []
-        for dock in window.findChildren(QDockWidget):
-            if dock.objectName() in FREECAD_DOCKS and dock.isVisible():
-                dock.hide()
-                hidden.append(dock)
-        for bar in window.findChildren(QToolBar):
-            kept = bar.objectName() in KEEP_TOOLBARS or bar.objectName().startswith(("Freeniture", "Formniture"))
-            if not kept and bar.isVisible() and bar.parent() is window:
-                bar.hide()
-                hidden.append(bar)
-        _state["hidden"] = hidden
-        _show_before_closing(window)
-    else:
-        show_hidden()
-
-
-def show_hidden() -> None:
-    """FreeCAD's panels and toolbars that simple mode hid are shown again."""
-    hidden, _state["hidden"] = _state["hidden"], None
-    for widget in hidden or []:
-        try:
-            widget.show()
-        except RuntimeError:            # FreeCAD deleted it meanwhile (a toolbar of a removed add-on)
-            LOG.info("A hidden FreeCAD panel is gone")
-
-
-def _show_before_closing(window: Any) -> None:
-    """December 2026: FreeCAD remembers what is visible when it closes. Closed with Freeniture in front, it kept its
-    Model tree, tasks and File toolbar as hidden for every workbench; they are shown just before it writes that down
-    (``mainWindowClosed`` comes first)."""
-    if _state["closing"]:
-        return
-    try:
-        window.mainWindowClosed.connect(show_hidden)
-    except (AttributeError, RuntimeError, TypeError):
-        LOG.warning("FreeCAD's closing signal was not found: its panels may stay hidden", exc_info=True)
-        return
-    _state["closing"] = True
+    for kind, names in ((QDockWidget, ("Model", "Tasks", "Combo View")),
+                        (QToolBar, ("File", "View", "Structure", "Help"))):
+        for widget in window.findChildren(kind):
+            if widget.objectName() in names:
+                widget.show()
 
 
 # --- language ---------------------------------------------------------------------------------
@@ -486,12 +460,11 @@ def rebuild() -> None:
 # --- workbench lifecycle -------------------------------------------------------------------
 def activated() -> None:
     install_observers()
+    _show_what_was_hidden()
     show_panel()
     from mobilya.ui import xray
     xray.install_shift_pick()           # Shift+click: the solid behind the one under the cursor
     xray.restore()                      # a remembered X-Ray comes back on
-    if simple_mode_enabled() and _state["hidden"] is None:
-        set_simple_mode(True)
     import FreeCAD
     controller = app()
     active = FreeCAD.ActiveDocument.Name if FreeCAD.ActiveDocument else None
@@ -500,7 +473,6 @@ def activated() -> None:
 
 
 def deactivated() -> None:
-    show_hidden()
     if _state["dock"] is not None:
         _state["dock"].hide()
     if _state["cabinets"] is not None:

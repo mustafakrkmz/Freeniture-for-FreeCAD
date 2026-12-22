@@ -88,7 +88,7 @@ def test_xray_stays_on_through_a_rebuild_and_new_parts(cad):
     assert not xray.xray_wanted() and _part(doc, "shelf_03").ViewObject.Transparency == 0
 
 
-def test_select_through_the_door_and_the_bound_part_takes_the_face(cad):
+def test_select_through_the_door_and_the_bound_part_takes_the_face(cad, monkeypatch):
     import FreeCADGui as Gui
     from mobilya.ui import workbench, xray
     Gui.activateWorkbench("MobilyaWorkbench")
@@ -103,11 +103,19 @@ def test_select_through_the_door_and_the_bound_part_takes_the_face(cad):
     entries = xray.pick_entries(view, _shelf_point(view, shelf))
     faces = [i for i, e in enumerate(entries) if e["kind"] == "face" and "Shelf_01" in e["sub"]]
     assert faces and entries[0]["sub"].startswith("Door_")          # the door is in front, nearest first
-    assert xray.clarify_command() == ""                               # FreeCAD 1.0 has no Clarify Selection
+    # FreeCAD has its own "Clarify Selection" since 1.1.
+    import FreeCAD
+    has_it = tuple(int(n) for n in FreeCAD.Version()[:2]) >= (1, 1)
+    assert xray.clarify_command() == ("Std_ClarifySelection" if has_it else "")
     choice = app.types.type_choice
     choice.setCurrentIndex(choice.findData("bound"))                  # the bound part page waits for a click
     _settle()
+    _settle(250)
+    # The page may give the 3D view another size: the list is read again where the shelf is now.
+    entries = xray.pick_entries(view, _shelf_point(view, shelf))
+    faces = [i for i, e in enumerate(entries) if e["kind"] == "face" and e["sub"].startswith("Shelf_01.")]
     entry = xray.choose_at(view, _shelf_point(view, shelf), chosen=faces[0])
+    assert entry["sub"].startswith("Shelf_01.")
     selected = Gui.Selection.getSelectionEx("", 0)                   # FreeCAD's own selection, with its point
     assert [s.SubElementNames for s in selected] == [(entry["sub"],)]
     clicks = app.bound.clicks
@@ -127,11 +135,12 @@ def test_select_through_the_door_and_the_bound_part_takes_the_face(cad):
     assert max(door.ViewObject.Transparency, door_2.ViewObject.Transparency) == xray.SMART
     assert shelf.ViewObject.Transparency == 0
     Gui.Selection.clearSelection()
-    xray.update_smart()
+    _settle(400)                                                      # both see-through layers end by themselves
     assert door.ViewObject.Transparency == 0 and door_2.ViewObject.Transparency == 0
     xray.set_smart(False)
     # Normal selection and navigation: no callback of ours is left on the view; a plain selection still works.
-    xray.select_through()
+    monkeypatch.setattr(xray, "clarify_command", lambda: "")          # our own list, as in a FreeCAD without the command
+    assert xray.select_through() == "armed"
     assert xray._state["pick"] is not None
     xray._disarm()
     assert xray._state["pick"] is None

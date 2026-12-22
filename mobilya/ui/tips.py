@@ -3,7 +3,7 @@
 For the fields a beginner stumbles on (door gap, front fit, plinth, grooved back, shelf pin row, cam lock, pilot hole,
 edge band, grain, worktop overhang, hinge cup, runners, handle holes, framed doors, worktop cut-out) the usual text
 tooltip is replaced by a popup with a drawing of ``mobilya.ui.tip_drawings`` in the tooltip's own colours (light and
-dark themes), a plain sentence and — unless the simple interface is on — the standard or formula behind it, with the
+dark themes), a plain sentence and the standard or formula behind it, with the
 numbers taken from the domain. Tips are attached through a registry (``FIELD_TIPS``) to the widgets the forms already
 map to their help keys, so no form line changes; ``Ctrl+F1`` shows the tip of the field with the keyboard focus.
 """
@@ -159,20 +159,6 @@ def tip_keys() -> set[str]:
     return {text for tip in TIPS.values() for text in (tip.plain, tip.expert)}
 
 
-def _freecad_simple() -> bool:
-    import sys
-    if "FreeCAD" not in sys.modules:
-        return False
-    try:
-        from mobilya.ui import workbench
-        return workbench.simple_mode_enabled()
-    except Exception:  # noqa: BLE001 - outside the workbench: show everything
-        return False
-
-
-simple_mode: Callable[[], bool] = _freecad_simple     # the workbench's "Simple interface" (tests replace it)
-
-
 # ------------------------------------------------------------------------------------------------ the popup
 class Drawing(QWidget):
     """One drawing of ``tip_drawings`` in the colours of the widget's palette."""
@@ -205,7 +191,7 @@ def light_palette():
 
 
 class TipPopup(QFrame):
-    """The tooltip window: drawing, plain sentence, expert detail (not in simple mode)."""
+    """The tooltip window: drawing, plain sentence, expert detail."""
 
     def __init__(self) -> None:
         super().__init__(None, Qt.WindowType.ToolTip)
@@ -243,7 +229,6 @@ class TipPopup(QFrame):
         self.drawing.set_name(tip.drawing)
         self.plain.setText(tip.plain_text())
         self.expert.setText(tip.expert_text())
-        self.expert.setVisible(not simple_mode())
         self.adjustSize()
         screen = QApplication.screenAt(position) if hasattr(QApplication, "screenAt") else None
         area = (screen or QApplication.primaryScreen()).availableGeometry()

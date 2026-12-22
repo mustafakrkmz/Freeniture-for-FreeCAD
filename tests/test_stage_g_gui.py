@@ -310,19 +310,17 @@ def test_the_required_fields_carry_their_tip(window):
     assert attached["bands"] == "edge_band" and attached["grain"] == "grain"          # bands: the window
 
 
-def test_a_tip_shows_drawing_plain_words_and_the_expert_line(window, monkeypatch):
+def test_a_tip_shows_drawing_plain_words_and_the_expert_line(window):
     box = window.inputs["front_gap"]
     event = QHelpEvent(QEvent.Type.ToolTip, QPoint(5, 5), box.mapToGlobal(QPoint(5, 5)))
-    monkeypatch.setattr(tips, "simple_mode", lambda: False)
     QApplication.sendEvent(box, event)
     popup = tips.tip_filter().popup
     assert popup.isVisible() and popup.drawing.name == "front_gap"
     assert popup.plain.text() == tr("The gap around and between the doors, so they open without rubbing.")
     assert "3 mm" in popup.expert.text() and "1,5 mm" in popup.expert.text() and popup.expert.isVisibleTo(popup)
     popup.hide()
-    monkeypatch.setattr(tips, "simple_mode", lambda: True)          # the simple interface: no expert line
     QApplication.sendEvent(box, QHelpEvent(QEvent.Type.ToolTip, QPoint(5, 5), box.mapToGlobal(QPoint(5, 5))))
-    assert popup.isVisible() and not popup.expert.isVisibleTo(popup)
+    assert popup.isVisible()
     QApplication.sendEvent(box, QEvent(QEvent.Type.Leave))
     assert not popup.isVisible()
 

@@ -112,6 +112,28 @@ def window(qt_app, tmp_path):
         widget.deleteLater()
 
 
+@pytest.mark.parametrize("key", ["kitchen_base", "kitchen_combo_base", "wardrobe", "open_bookcase"])
+def test_a_close_up_shows_holes_never_the_blank_face_of_a_board(qt_app, key):
+    """December 2026: the board lifted off stood in front of the joint, and the close-up was a plain circle."""
+    from mobilya.ui.assembly_pdf import paint_step_picture
+    from mobilya.ui.qt import QImage, QPainter, QRectF
+    found, shown = guide(PRESETS_BY_KEY[key].cabinet(), key), 0
+    for step in found.sequence():
+        image = QImage(1400, 900, QImage.Format.Format_RGB32)
+        image.fill(0xffffffff)
+        painter = QPainter(image)
+        circle = paint_step_picture(painter, QRectF(0, 0, 1400, 900), found, step)["zoom"]
+        painter.end()
+        if circle is None:
+            continue
+        shown += 1
+        centre, reach = circle.center(), circle.width() * 0.4
+        colours = {image.pixel(int(centre.x() + i / 20 * reach), int(centre.y() + j / 20 * reach))
+                   for i in range(-20, 21) for j in range(-20, 21) if i * i + j * j <= 400}
+        assert len(colours) > 2, step.title
+    assert shown
+
+
 def test_the_assembly_tab(window, tmp_path):
     tabs = window.tabs
     assert tabs.indexOf(window.assembly.tab) == tabs.indexOf(window.exploded.tab) + 1

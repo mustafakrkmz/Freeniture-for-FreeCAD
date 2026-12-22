@@ -588,6 +588,7 @@ class BoundClicks(QObject):
                 box.back_type.setCurrentIndex(box.back_type.findData(back))
             for widget in (box.kind_row, box.placing):
                 widget.setVisible(not idle and not back and (bool(placing) or widget is box.kind_row))
+            box.flip_button.setVisible(True)            # in the kind's row; ``_simple`` hides it with "Advanced" closed
             counted = layout_mode in ("spread", "step", "step_centred")
             for widget in (box.count_label, box.count):
                 widget.setVisible(not idle and counted)

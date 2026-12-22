@@ -4001,7 +4001,7 @@ class MobilyaApp(QObject):
         status = getattr(self.host, "statusBar", None)
         if callable(status):
             status().showMessage(text, 8000)
-        # Simple mode hides FreeCAD's report view: the panel itself shows what just happened.
+        # FreeCAD's report view is usually closed: the panel itself shows what just happened.
         page = getattr(self, "part_page", None)
         if page is not None and self.part_page_open():
             page.show_status(text, success)          # "This part" shows a refusal where the button was pressed

@@ -146,7 +146,17 @@ def _fits(width: int) -> bool:
     return QGuiApplication.platformName() == "offscreen" or width <= 420
 
 
-def test_the_step_fits_the_narrow_panel_and_the_simple_mode(window):
+def test_a_new_board_does_not_take_over_the_gaps_of_the_part_shown_before(window):
+    """December 2026: a shelf 20 mm behind the front was shown; the next new shelf silently started there too."""
+    bound = _open(window)
+    bound.span_b.first.gap.setValue(20)
+    bound.create_part()
+    edit_made(window)                       # its form, with its gap
+    bound._enter_create_mode()
+    assert "764 × 552 × 18 mm" in bound.preview.text()
+
+
+def test_the_step_fits_the_narrow_panel_and_the_click_flow(window):
     bound = _open(window)
     assert _fits(bound.page.minimumSizeHint().width())
     assert bound.board_section.isHidden() and bound.span_a.first.gap.isHidden()

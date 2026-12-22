@@ -234,3 +234,20 @@ def test_a_bed_has_no_filler_up_to_the_ceiling():
     bed = replace(next(p for p in PRESETS if p.key == "bed_double").cabinet(), filler_top=40)
     assert bed.filler_top == 0 and not any(p.role.startswith("filler") for p in bed.parts())
     assert hardware(bed) and guide(bed).sequence()
+
+
+@pytest.mark.parametrize("overrides", [{"partition_count": 3}, {"partition_count": 4, "connector": "confirmat"}])
+def test_leaving_hopeless_orders_out_early_finds_the_same_order(monkeypatch, overrides):
+    """The search is told what it has to do better than; what it finds is what the whole search finds."""
+    whole, asked = assembly_order._search, []
+
+    def compared(relations, groups, width=assembly_order.WIDTH, below=None):
+        found = whole(relations, groups, width, below)
+        everything = whole(relations, groups, width)
+        asked.append(below)
+        assert found == (everything if below is None or everything[0][0] < below else None)
+        return found
+    monkeypatch.setattr(assembly_order, "_search", compared)
+    assembly_order._orders.clear()
+    _guide("open_bookcase", **overrides)
+    assert asked

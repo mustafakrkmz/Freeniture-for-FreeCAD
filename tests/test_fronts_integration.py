@@ -46,12 +46,13 @@ def assert_fittings(doc: str, name: str, spec: Cabinet, elevation: float = 0.0) 
     return found
 
 
-def test_every_fit_style_handle_and_base_builds_in_freecad(cad):
+@pytest.mark.parametrize("fit", DOOR_OVERLAYS)          # a document each: one with all of them gets slower and slower
+@pytest.mark.parametrize("door", ("slab", "framed"))
+def test_every_fit_style_handle_and_base_builds_in_freecad(cad, fit, door):
     doc = cad.new_project()
     x = 0.0
     built = 0
-    for overlay, style, handle, base in itertools.product(DOOR_OVERLAYS, ("slab", "framed"), HANDLE_TYPES,
-                                                          BASE_TYPES):
+    for overlay, style, handle, base in itertools.product((fit,), (door,), HANDLE_TYPES, BASE_TYPES):
         if handle == "gola" and overlay == "inset":
             continue                    # the Gola profile takes overlay fronts (refused otherwise)
         height = {"plinth": 100, "legs": 120, "plinth_legs": 120}[base]
@@ -70,7 +71,7 @@ def test_every_fit_style_handle_and_base_builds_in_freecad(cad):
         # The cut list reads the native model; fittings never become panels.
         assert len(from_model(model)) == len(spec.parts())
         built += 1
-    assert built == 3 * 2 * len(HANDLE_TYPES) * 3 - 2 * 3
+    assert built == len(HANDLE_TYPES) * 3 - (3 if fit == "inset" else 0)
 
 
 def test_framed_inset_door_with_push_latch_and_levellers_drilled_in_3d(cad, tmp_path):

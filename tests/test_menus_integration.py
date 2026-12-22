@@ -41,7 +41,7 @@ def test_the_bent_edges_button_and_the_cabinets_panel():
     docks = {d.objectName(): d for d in window.findChildren(QDockWidget)}
     controller = workbench.app()
     cabinets = docks[workbench.CABINETS_DOCK]
-    assert cabinets.widget() is controller.cabinets_panel and controller.product_tree.window() is cabinets.widget()
+    assert cabinets.widget() is controller.cabinets_panel and cabinets.isAncestorOf(controller.product_tree)
     controller.show_product_tree(True)
     workbench.show_cabinets()
     assert cabinets.isVisible() and controller.tree_host.isVisible()

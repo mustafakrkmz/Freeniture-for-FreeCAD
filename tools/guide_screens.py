@@ -516,16 +516,11 @@ def teaching(shots: Shots, tmp: Path) -> None:
     app.message_label.hide()
     app.lessons.tick()
     shots.widget(app.panel, "34_lesson_step")
-    for name, key, simple in (("35_tip_gap", "front_gap", True), ("36_tip_cam_lock", "connector", False)):
-        previous = tips.simple_mode
-        tips.simple_mode = (lambda: True) if simple else (lambda: False)
-        try:
-            widget = app.inputs["front_gap"] if key == "front_gap" else app.form.choices["connector"].buttons()[0]
-            popup = tips.show_for(widget) and tips.tip_filter().popup
-            shots.widget(popup, name)
-            popup.hide()
-        finally:
-            tips.simple_mode = previous
+    for name, key in (("35_tip_gap", "front_gap"), ("36_tip_cam_lock", "connector")):
+        widget = app.inputs["front_gap"] if key == "front_gap" else app.form.choices["connector"].buttons()[0]
+        popup = tips.show_for(widget) and tips.tip_filter().popup
+        shots.widget(popup, name)
+        popup.hide()
     app.lessons._stop()
     close(app)
 

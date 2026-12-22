@@ -144,14 +144,14 @@ CATALOGUES = Lesson(
              "apply", "update_button", has_cabinet(hinge_system=_blum), lasting=True),
         Step("hardware", "Open the 'Hardware' tab: the hinges are listed with Blum's article numbers.", "",
              "hinge", "tab:hardware_tab", panel_is("tab", "hardware")),
-        Step("inches", "Press 'Catalogues and units…' (Hardware tab or the Freeniture menu), choose inches and press OK.",
+        Step("inches", "Press 'Hardware and catalogues…' (Hardware tab), then 'Interface' on the left, and choose inches in 'Units'.",
              "The panel, cut list, labels and drawings change; CNC files, DXF and JSON stay in mm.",
              "inch", "catalogue_button", panel_in("unit", ("in", "in_dec"))),
         Step("type_inches", "Type 31 1/2 as the width in step 2 and press '✓ Apply changes'.",
              "31 1/2 in = 800.1 mm. A fraction is always inches; type '800 mm' for millimetres.",
              "inch", "form.fields[width]", has_cabinet(width=lambda width: abs(float(width) - 800.1) < 0.05),
              lasting=True),
-        Step("millimetres", "Back to millimetres: 'Catalogues and units…', choose millimetres, OK.", "",
+        Step("millimetres", "Back to millimetres: 'Hardware and catalogues…' ▸ 'Interface' ▸ 'Units'.", "",
              "inch", "catalogue_button", panel_is("unit", "mm")),
     ), order=60)
 

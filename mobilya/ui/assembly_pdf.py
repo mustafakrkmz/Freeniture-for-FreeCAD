@@ -207,13 +207,52 @@ def paint_step_picture(painter: QPainter, rect: QRectF, guide: Guide, step: Step
             arrows += 1
     zoomed = None
     if zoom and step is not None and step.zoom:
-        joint = [h for h in holes if h.joint == step.zoom]
-        mouths = [h.centre for h in joint if h.role in (step.new[:1] if step.stage == "start" else step.done) and h.role not in step.group] or \
-            [h.centre for h in joint if h.role == joint[0].role]
-        if mouths:
-            centre = tuple(sum(c[i] for c in mouths) / len(mouths) for i in range(3))
+        centre = _shown_joint(step, holes, image, camera, least)
+        if centre is not None:
             zoomed = _close_up(painter, rect, drawn, image, point(centre))
     return {"picture": drawn, "arrows": arrows, "holes": len(holes), "zoom": zoomed}
+
+
+def _shown_joint(step: Step, holes: list, image: Any, camera: Camera, least: float) -> tuple | None:
+    """Where the close-up looks: the holes of the step's joint that can be seen in the picture, on the boards already
+    there when possible; when a board stands in front of them, another joint of the step, one like it first. None: no
+    hole of the step can be seen, so there is nothing to show close up."""
+    joints: dict[str, list] = {}
+    for hole in holes:
+        joints.setdefault(hole.joint, []).append(hole)
+
+    def like(joint: str) -> frozenset:
+        return frozenset(h.purpose for h in joints.get(joint, ()))
+    there = step.new[:1] if step.stage == "start" else step.done
+    for joint in sorted(joints, key=lambda j: (j != step.zoom, like(j) != like(step.zoom))):
+        seen = [h for h in joints[joint] if _seen(h, image, camera, least)]
+        mouths = [h.centre for h in seen if h.role in there and h.role not in step.group] or \
+            [h.centre for h in seen if h.role == seen[0].role]
+        if mouths:
+            return tuple(sum(c[i] for c in mouths) / len(mouths) for i in range(3))
+    return None
+
+
+def _seen(hole: Any, image: Any, camera: Camera, least: float) -> bool:
+    """Whether the hole's mouth is what the picture shows at its place: the last thing painted there is as small as the
+    mouth (``hole_solids``), not a board."""
+    if sum(-d * v for d, v in zip(hole.direction, camera.view)) <= 1e-3:
+        return False                    # its face looks away
+    x, y = camera.project(hole.centre)
+    size = 1.5 * max(hole.diameter, least)
+    for polygon in reversed(image.polygons):
+        xs, ys = [p[0] for p in polygon.points], [p[1] for p in polygon.points]
+        if min(xs) <= x <= max(xs) and min(ys) <= y <= max(ys) and _inside(x, y, polygon.points):
+            return max(xs) - min(xs) <= size and max(ys) - min(ys) <= size
+    return False
+
+
+def _inside(x: float, y: float, points: Any) -> bool:
+    found = False
+    for (ax, ay), (bx, by) in zip(points, (*points[1:], points[0])):
+        if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
+            found = not found
+    return found
 
 
 def _arrow(painter: QPainter, start: QPointF, end: QPointF) -> None:

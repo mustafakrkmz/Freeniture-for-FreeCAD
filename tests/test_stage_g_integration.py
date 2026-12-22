@@ -175,7 +175,7 @@ def test_lesson_1_first_cabinet_in_freecad(gui, documents):
     lesson_document = app.document
     assert lesson_document != document and FreeCAD.ActiveDocument.Name == lesson_document
     assert FreeCAD.getDocument(lesson_document).Label == tr("Lesson: {title}", title=tr("Your first cabinet"))
-    assert lesson.controller.highlight.isVisible() and lesson.controller.highlight.target is app.preset_selector
+    assert lesson.controller.highlight.isVisible() and lesson.controller.highlight.target is app.form.preset_button
     lesson.do("template", lambda: pick(app.preset_selector, "kitchen_base"))
     lesson.controller.tick()
     assert lesson.controller.highlight.target is app.form.sections[1].header       # a closed step: its header
@@ -317,8 +317,8 @@ def test_lesson_6_hinges_and_inches_in_freecad(gui, documents):
 
     def unit(code):
         def choose_unit(dialog):
-            dialog.unit_buttons[code].setChecked(True)
-            dialog.accept()
+            dialog.unit_choice.setCurrentIndex(dialog.unit_choice.findData(code))       # Interface ▸ Units
+            dialog.unit_choice.activated.emit(dialog.unit_choice.currentIndex())        # chosen: the window closes
         current = gui.app()
         current.tabs.setCurrentWidget(current.hardware_tab)
         settle(0.2)
@@ -391,7 +391,7 @@ def test_tips_and_shortcuts_in_freecads_qt(gui):
     QApplication.sendEvent(box, QHelpEvent(QEvent.Type.ToolTip, QPoint(4, 4), box.mapToGlobal(QPoint(4, 4))))
     popup = tips.tip_filter().popup
     assert popup.isVisible() and popup.drawing.name == "front_gap"
-    assert popup.expert.isVisibleTo(popup) == (not gui.simple_mode_enabled())
+    assert popup.expert.isVisibleTo(popup)
     popup.hide()
     # Freeniture's keys never take one of FreeCAD's own.
     taken = {action.shortcut().toString() for action in gui._main_window().findChildren(QAction)

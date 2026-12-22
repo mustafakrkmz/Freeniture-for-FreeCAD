@@ -106,6 +106,18 @@ def test_a_click_into_a_space_fills_the_form_and_adds_a_shelf_in_one_step(window
     assert window.drawn[-1] is not None and not window.drawn[-1].proposal         # its faces shown while editing
 
 
+def test_the_flip_button_is_there_when_advanced_is_opened_after_the_click(window):
+    """December 2026: a click with "Advanced" closed hid ⇅, and nothing ever showed it again."""
+    bound = _bound(window)
+    box = bound.clicks.box
+    bound.clicks.view_clicked([("Cabinet", "back")], BACK_CLICK)
+    assert box.flip_button.isHidden()
+    bound.advanced.setChecked(True)
+    assert not box.flip_button.isHidden() and not box.kind_row.isHidden()
+    bound.advanced.setChecked(False)
+    assert box.flip_button.isHidden()
+
+
 def test_flip_placing_alignment_copies_gap_and_thickness_only_change_the_preview(window):
     bound = _bound(window)
     bound.advanced.setChecked(True)                                  # ⇅, placing, gap: 'Advanced'

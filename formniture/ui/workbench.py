@@ -49,6 +49,8 @@ def show_panel() -> None:
         dock.setObjectName(PANEL_DOCK)
         dock.setWidget(panel())
         window.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
+        from mobilya.ui.workbench import _beside_the_tree
+        _beside_the_tree(window, dock)
         _state["dock"] = dock
     dock.show()
     dock.raise_()
@@ -269,8 +271,7 @@ def activated() -> None:
     from mobilya import i18n
     from mobilya.ui import workbench as freeniture
     i18n.set_language(i18n.detect_language())
-    if freeniture.simple_mode_enabled() and freeniture._state["hidden"] is None:
-        freeniture.set_simple_mode(True)          # Freeniture's simple mode: FreeCAD's expert panels stay hidden
+    freeniture._show_what_was_hidden()
     show_panel()
     if _state["pending"] is not None:
         _take_pending()
@@ -279,10 +280,8 @@ def activated() -> None:
 
 
 def deactivated() -> None:
-    from mobilya.ui import workbench as freeniture
     from formniture.ui import view3d
     view3d.clear()
-    freeniture.show_hidden()                      # as Freeniture leaves it: the next workbench shows them again
     if _state["dock"] is not None:
         _state["dock"].hide()
 
