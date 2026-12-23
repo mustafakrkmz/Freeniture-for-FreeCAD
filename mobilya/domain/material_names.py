@@ -70,7 +70,7 @@ COLOURS_EN = {"Beyaz": "White", "Siyah": "Black", "Antrasit": "Anthracite", "Gri
               "Meşe": "Oak", "Bej": "Beige", "Kırmızı": "Red", "Mavi": "Blue", "Yeşil": "Green", "Sarı": "Yellow",
               "Turuncu": "Orange", "Pembe": "Pink", "Lacivert": "Navy blue", "Bordo": "Burgundy", "Vizon": "Mink",
               "Fildişi": "Ivory", "Gümüş": "Silver", "Bronz": "Bronze", "Granit": "Granite", "Abanoz": "Ebony",
-              "Akçaağaç": "Maple", "Armut": "Pear", "Bambu": "Bamboo"}      # never one a decor is named already ("Teak")
+              "Akçaağaç": "Maple", "Armut": "Pear", "Bambu": "Bamboo", "Huş": "Birch"}      # never one a decor is named already ("Teak")
 
 
 def _english() -> bool:

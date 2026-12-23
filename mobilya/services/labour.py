@@ -385,7 +385,7 @@ def item_description(spec: Any, elevation: float = 0.0, label: str = "") -> str:
     if spec.total_drawers:
         fronts.append(tr("{count} drawers", count=spec.total_drawers))
     if fronts:
-        bits.append(", ".join(fronts) + " " + tr("in {material}", material=spec.front_material))
+        bits.append(", ".join(fronts) + " " + tr("in {material}", material=material_label(spec.front_material)))
     if not spec.is_gap:
         try:
             shelves = sum(spec.bay_shelf_count(bay) for bay in range(spec.bay_count))

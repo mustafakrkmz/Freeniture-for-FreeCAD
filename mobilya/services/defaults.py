@@ -24,6 +24,7 @@ import math
 from typing import Any, Iterable
 
 from mobilya.domain.cabinet import Cabinet
+from mobilya.domain.material_names import shown as material_label
 from mobilya.i18n import tr
 
 LOG = logging.getLogger("mobilya")
@@ -174,7 +175,7 @@ def thickness_warning(catalog: Any, material: str, thickness: float) -> str:
                    if " ".join(s.material.split()).casefold() == name})
     if not have or any(abs(t - float(thickness)) < 1e-6 for t in have):
         return ""
-    return tr("{material} is not in the catalogue {thickness:g} mm thick (it has: {have}).", material=material,
+    return tr("{material} is not in the catalogue {thickness:g} mm thick (it has: {have}).", material=material_label(material),
               thickness=float(thickness), have=", ".join(f"{t:g} mm" for t in have))
 
 

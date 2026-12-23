@@ -12,7 +12,7 @@ management and its own window (from a part's page).
 from dataclasses import replace
 from typing import Any
 
-from mobilya.domain.material_names import shown as material_label
+from mobilya.domain.material_names import shown as material_label, typed as material_typed
 from mobilya import i18n
 from mobilya.domain.cabinet import Cabinet, CabinetPart
 from mobilya.errors import FurnitureError
@@ -301,7 +301,7 @@ class EdgeBandPage(QWidget):
                        self.band_default, self.remove_button):
             widget.setEnabled(band is not None)
         if band is not None:
-            self.band_name.setText(band.name)
+            self.band_name.setText(material_label(band.name))
             self.colour_button.setIcon(swatch(band.color, 16))
             self.band_thickness.setCurrentText(i18n.number(band.thickness))
             self.band_width.setCurrentText(i18n.number(band.width))
@@ -317,7 +317,7 @@ class EdgeBandPage(QWidget):
         except ValueError as exc:
             raise FurnitureError(tr("Edge band {name}: thickness 0–10 mm, width 0–100 mm and a price of zero or "
                                     "more.", name=band.name)) from exc
-        return replace(band, name=self.band_name.text().strip() or band.name, thickness=thickness, width=width,
+        return replace(band, name=material_typed(self.band_name.text().strip()) or band.name, thickness=thickness, width=width,
                        price=self.band_price.value(), default=self.band_default.isChecked()).check()
 
     def _band_edited(self) -> None:

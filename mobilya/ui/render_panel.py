@@ -14,6 +14,7 @@ from typing import Any
 
 from mobilya.domain import render as model
 from mobilya.errors import FurnitureError
+from mobilya.domain.material_names import shown as material_label
 from mobilya.i18n import tr
 from mobilya.services import render as service
 from mobilya.ui.fields import NoWheelCombo, hint_label
@@ -271,7 +272,7 @@ class MaterialLooks(QDialog):
         self.table.verticalHeader().setVisible(False)
         self.looks: dict[str, NoWheelCombo] = {}
         for row, name in enumerate(names):
-            label = QLabel(name)
+            label = QLabel(material_label(name))
             label.setContentsMargins(4, 0, 4, 0)
             self.table.setCellWidget(row, 0, label)
             box = NoWheelCombo()

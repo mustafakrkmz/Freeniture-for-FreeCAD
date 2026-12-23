@@ -2,6 +2,7 @@
 from dataclasses import dataclass, replace
 from typing import Iterable
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya import units
 from mobilya.domain.hardware import HardwareItem
@@ -71,7 +72,7 @@ def estimate(rows: list[CutlistRow], nesting: NestingResult, hardware: Iterable[
     lines = []
     for (material, thickness), count in sorted(nesting.sheet_counts().items()):
         sheet = catalog.sheet_for(material, thickness)
-        lines.append(CostLine(tr("Sheet"), f"{material} {i18n.number(thickness)} mm ({units.size(sheet.length)}×"
+        lines.append(CostLine(tr("Sheet"), f"{material_label(material)} {i18n.number(thickness)} mm ({units.size(sheet.length)}×"
                                            f"{units.size(sheet.width)})",
                               count, tr("sheets"), sheet.price or None, ("sheet", material, thickness)))
     bands: dict[tuple[float, str], float] = {}

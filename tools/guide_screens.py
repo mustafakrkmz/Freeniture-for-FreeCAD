@@ -590,6 +590,7 @@ def interior(shots: Shots) -> None:
 
 def materials(shots: Shots, tmp: Path) -> None:
     """The material management's My boards tab (a board being entered) and its Edge bands tab (changes waiting)."""
+    from mobilya.domain.material_names import shown as material_label
     from mobilya.domain.cabinet import Cabinet
     from mobilya.services import stock as st
     from mobilya.ui.material_manager import MaterialManager
@@ -603,14 +604,14 @@ def materials(shots: Shots, tmp: Path) -> None:
     dialog.resize(1100, 720)
     dialog.show()
     boards = dialog.boards
-    boards.material.setEditText("MDF Lam Antrasit")
+    boards.material.setEditText(material_label("MDF Lam Antrasit"))
     boards.set_thicknesses([8, 18])
     boards.set_size(3660, 1830)
     boards.price.setValue(2450)
     boards.rack_count.setValue(4)
     boards.save()
     boards.new_board()
-    boards.material.setEditText("Kontrplak Huş")
+    boards.material.setEditText(material_label("Kontrplak Huş"))
     boards.set_size(2440, 1220)
     boards.price.setValue(1800)
     dialog.show_tab("boards")

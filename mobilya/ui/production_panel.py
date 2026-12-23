@@ -213,7 +213,7 @@ class ProductionController(QObject):
         totals = band_summary(rows)
         self.band_totals.setText("\n".join(
             tr("{band} {material}: {metres} m on {edges} edges · prepare {order} m (+10% for trimming)",
-               band=i18n.decimals(t.band_type), material=t.material, metres=f"{t.metres:.2f}", edges=t.edges,
+               band=i18n.decimals(t.band_type), material=material_label(t.material), metres=f"{t.metres:.2f}", edges=t.edges,
                order=f"{t.to_order:.2f}") for t in totals) or tr("No part has an edge band."))
         self.controls()
 

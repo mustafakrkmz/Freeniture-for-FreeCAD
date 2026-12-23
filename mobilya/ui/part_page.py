@@ -33,6 +33,7 @@ thickness and price, instead of counting edges here.
 """
 from typing import Any
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya.i18n import tr
 from mobilya.services.part_editor import Capture, PartPage, Setting
@@ -796,14 +797,14 @@ class PartPageView(QWidget):
         top.addWidget(mark, 0, Qt.AlignmentFlag.AlignTop)
         words = QVBoxLayout()
         words.setSpacing(0)
-        name = QLabel(current or tr("Different materials"))
+        name = QLabel(material_label(current) or tr("Different materials"))
         name.setWordWrap(True)
         name.setStyleSheet("font-weight: 650; font-size: 10.5pt;")
         words.addWidget(name)
         if setting.various:
             state = tr("The selected parts have different materials.")
         elif setting.changed:
-            state = tr("Its own material; the cabinet's is {rule}", rule=setting.rule_text or str(setting.rule or ""))
+            state = tr("Its own material; the cabinet's is {rule}", rule=material_label(setting.rule_text or str(setting.rule or "")))
         else:
             state = tr("The cabinet's material")
         thickness = self.page.board[2] if self.page is not None and len(self.page.board) == 3 else None

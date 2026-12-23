@@ -275,7 +275,7 @@ def _notes(cabinet: Cabinet, elevation: float = 0.0) -> list[str]:
         notes.append(units.header(tr("Fillers (mm): {fillers}.", fillers=", ".join(fillers))))
     if cabinet.worktop_thickness:
         notes.append(tr("Worktop {thickness} mm {material}, {overhang} mm in front of the doors.",
-                        thickness=f"{cabinet.worktop_thickness:g}", material=cabinet.worktop_material,
+                        thickness=f"{cabinet.worktop_thickness:g}", material=material_label(cabinet.worktop_material),
                         overhang=units.size(cabinet.worktop_overhang)))
     ends = [name for name, on in ((tr("left"), cabinet.end_panel_left), (tr("right"), cabinet.end_panel_right),
                                   (tr("back"), cabinet.end_panel_back)) if on]

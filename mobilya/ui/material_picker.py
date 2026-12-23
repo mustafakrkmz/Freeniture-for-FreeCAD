@@ -293,7 +293,7 @@ class MaterialPicker(QWidget):
         self.search.setObjectName("search")
         self.search.setClearButtonEnabled(True)
         self.search.setPlaceholderText(tr("Search, or type a new name…"))
-        self.search.setToolTip(tr("Type a word of the name or the colour (meşe, antrasit, lake…); Enter takes the "
+        self.search.setToolTip(tr("Type a word of the name or the colour (oak, anthracite…); Enter takes the "
                                   "material selected, or the name typed as a new material"))
         self.search.textChanged.connect(lambda _: self._fill())
         self.search.returnPressed.connect(self._enter)

@@ -10,6 +10,7 @@ from typing import Any
 
 from mobilya import units
 from mobilya.domain.cabinet import Cabinet, CabinetPart
+from mobilya.domain.material_names import shown as material_label
 from mobilya.i18n import tr
 
 DRAWER = re.compile(r"(drawer(?:_b\d+)?_\d+)_")
@@ -49,7 +50,7 @@ def part_detail(part: CabinetPart) -> str:
     """The cut size, the largest first and the thickness last, and the material: "1782 × 552 × 18 mm · Suntalam"."""
     length, width, thickness = sorted(part.size, reverse=True)
     size = units.sizes((length, width, thickness))
-    return " · ".join(filter(None, (size + units.mm_suffix(), part.material)))
+    return " · ".join(filter(None, (size + units.mm_suffix(), material_label(part.material))))
 
 
 def _part(owner: str, part: CabinetPart) -> TreeNode:

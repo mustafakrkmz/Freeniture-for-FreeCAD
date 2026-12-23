@@ -417,7 +417,7 @@ class BoardsPage(QWidget):
         self._fill_sizes()
         self.fill([(material, t) for t in thicknesses])
         self._size_typed()
-        text = tr("{material}: {thicknesses} mm saved at {size}.", material=material,
+        text = tr("{material}: {thicknesses} mm saved at {size}.", material=material_label(material),
                   thicknesses=", ".join(i18n.number(t) for t in thicknesses), size=size_text(length, width))
         if added:
             text += " " + tr("{count} sheets went into the stock with their codes.", count=added)

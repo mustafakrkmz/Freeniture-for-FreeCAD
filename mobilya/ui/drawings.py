@@ -704,7 +704,7 @@ def paint_sheet(painter: QPainter, rect: QRectF, layout: SheetLayout, title: str
 def sheet_summary_text(material: str, thickness: float, found) -> str:
     """One board of the saw plan: its sheets, waste, offcuts worth keeping and the largest one (November 2026)."""
     text = tr("{material} {thickness} mm: {count} sheets · waste {waste} m² ({percent}%) · offcuts {offcuts} m² in "
-              "{pieces} pieces", material=material, thickness=f"{thickness:g}", count=found.sheets,
+              "{pieces} pieces", material=material_label(material), thickness=f"{thickness:g}", count=found.sheets,
               waste=i18n.number(round(found.waste, 2)), percent=f"{found.waste_share * 100:.0f}",
               offcuts=i18n.number(round(found.offcuts, 2)), pieces=found.offcut_count)
     if found.offcut_count:

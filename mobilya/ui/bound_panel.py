@@ -19,6 +19,7 @@ from mobilya.domain.bound.scene import Scene, scene_of, side_word
 from mobilya.domain.bound.solver import Memory, solve
 from mobilya.domain.bound.spec import EDGE_FACES, Anchor, BoundPart, FaceRef, Layout, Span
 from mobilya.errors import FurnitureError
+from mobilya.domain.material_names import shown as material_label
 from mobilya.i18n import tr
 from mobilya.services import bound as service
 from mobilya.ui.bound_click import BoundClicks
@@ -629,7 +630,7 @@ class BoundController(QObject):
         self.model_choice.blockSignals(True)
         self.model_choice.clear()
         for model in self.models:
-            self.model_choice.addItem(model.name, model.key)
+            self.model_choice.addItem(material_label(model.name), model.key)
         key = current or self.app.prefs.get("bound_panel_model", panel_models.DEFAULT_MODEL.key)
         index = self.model_choice.findData(key)
         self.model_choice.setCurrentIndex(index if index >= 0 else 0)
@@ -860,7 +861,7 @@ class BoundController(QObject):
             self.label_input.setText(model.get("label", spec.label))
             index = self.model_choice.findData(spec.panel.key)
             if index < 0:
-                self.model_choice.addItem(spec.panel.name, spec.panel.key)
+                self.model_choice.addItem(material_label(spec.panel.name), spec.panel.key)
                 self.models.append(spec.panel)
                 index = self.model_choice.count() - 1
             self.model_choice.setCurrentIndex(index)

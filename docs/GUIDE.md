@@ -1244,7 +1244,7 @@ every setting.
 4. **2. Direction a** and **3. Direction b**: a first face, then the end as a tile, **To a face** (the board follows
    both) or **Fixed size** (out of the face or into it). The placing and the position are tiles too.
 5. Choose the **Panel model** (material, thickness, edge bands, grain). The board is shown under the form, for example
-   "764 × 392 × 18 mm · 4 pieces · Suntalam 18 mm"; what cannot be built is shown in red with the reason.
+   "764 × 392 × 18 mm · 4 pieces · Melamine chipboard 18 mm"; what cannot be built is shown in red with the reason.
 6. Press **＋ Add bound part**. It is one **Undo** step.
 
 ![Four shelves spread between a bottom and a top](guide/en/37_bound_part.png)
@@ -1388,7 +1388,7 @@ With **Bound part** chosen, the 3D view finds the faces for you.
 
 1. **Point first.** While the bound part page is open, the face under the mouse in 3D gets a coloured frame and its
    name, and the board a click would make shows see-through. The line on top of the box says it in words ("Click:
-   Shelf here — 764 × 552 × 18 mm · Suntalam 18 mm"). Nothing is made yet, and there is no Undo step. Where no board
+   Shelf here — 764 × 552 × 18 mm · Melamine chipboard 18 mm"). Nothing is made yet, and there is no Undo step. Where no board
    can go, the face turns red and the line says why (⚠).
 2. Click into the space where the board goes: on the back of an open cabinet, on a side or a shelf you see there, on
    the back of a wall niche — or on a door (Freeniture looks behind it). The 3D view shows the faces that close the
@@ -1664,7 +1664,7 @@ without asking.
   Every banded part's row gives its **edge band code** (its own band, else the default band of its thickness;
   `EdgeBand` in the optimiser file); a board cut to a shape also gives its **corners** (`length/width` pairs round
   it) and the **true length of every edge**, a banded one marked `*`. Labels show the band code too. A material is
-  a type and a colour ("Suntalam" + "Oak" = "Suntalam Oak"): the cut list, the sheet plan and the price count each
+  a type and a colour ("Melamine chipboard" + "Oak" = "Melamine chipboard Oak"): the cut list, the sheet plan and the price count each
   one as a board of its own.
   - The cut size is in two cells, **Cut length** and **Cut width** (in the tab's table and in the report's cut list);
     copied into Excel, each size has its own cell.
@@ -1828,8 +1828,8 @@ letter another view of the sheet uses, or a circle that takes in nothing, is ref
   on the paper (a shelf pin at 1:10) are left out. Switched off, the front part hides the one behind as before. The
   setting is kept in the project; the PDF draws the same.
 - **Hatches** are black-and-white technical-drawing hatches and come from the material's type and name by
-  themselves: Suntalam (particleboard, DIN 919: short strokes and dots every way; a laminate line on both faces), MDF
-  Lam / MDF Lake (fine dashed lines along the board; a laminate or paint line), HDF (closer), Kontrplak (layers from
+  themselves: melamine chipboard (DIN 919: short strokes and dots every way; a laminate line on both faces), melamine
+  or lacquered MDF (fine dashed lines along the board; a laminate or paint line), HDF (closer), plywood (layers from
   the true thickness), solid wood (year rings across the grain, grain lines along it), metal (ISO 128, 45° lines:
   handles, metal legs), plastic (crossed lines: adjustable legs, clips), glass. The patterns turn with the board.
   Choose your own in the **Hatch** column of **Board stock ▸ Materials** (see "Board stock and materials" below).
@@ -2287,15 +2287,17 @@ Which edges the rule bands:
 **Freeniture ▸ Design ▸ Board stock…** (or **Board stock…** on the Design toolbar and on the **Sheet plan** tab) opens
 a window with three tabs: **Stock**, **Materials** and **Materials of the parts**.
 
-**Materials.** Every material is a type (Suntalam, MDF Lam, MDF Lake…) and a colour (Beyaz, Antrasit, Ceviz…); its
-name comes from both: "Suntalam Antrasit". Click the swatch to choose the colour the 3D model shows it in; the decor
+**Materials.** Every material is a type (Melamine chipboard, Melamine MDF, Lacquered MDF…) and a colour
+(White, Anthracite, Walnut…); its name comes from both: "Melamine chipboard Anthracite". Click the swatch to choose the colour the 3D model shows it in; the decor
 code (the maker's) and the grain are here too. **＋ New material** adds a colour or a type, **Save the materials**
-keeps them. A material without a colour ("Suntalam") keeps the model's part colours. Parts name their material by its
-name: renaming a material does not rename it on the parts.
+keeps them. A material without a colour ("Melamine chipboard") keeps the model's part colours. Parts name their material by its
+name: renaming a material does not rename it on the parts. The
+shipped types and plain colours are shown in the language of the interface; a project keeps their Turkish names
+(Suntalam, Antrasit…), so it opens the same in either language.
 
-- **The default catalogue** is plain colours: Suntalam / MDF Lam / MDF Lake in Beyaz, Krem, Kaşmir, Açık Gri, Gri,
-  Antrasit, Siyah, Kahverengi (Suntalam and MDF Lam also in a general Ceviz and Meşe colour), and plain Suntalam, MDF,
-  HDF, Kontrplak and Laminat Tezgah. "Suntalam Ahşap Desen" was removed.
+- **The default catalogue** is plain colours: melamine chipboard, melamine MDF and lacquered MDF in White, Cream,
+  Cashmere, Light grey, Grey, Anthracite, Black and Brown (the two melamine boards also in a general Walnut and Oak
+  colour), and plain melamine chipboard, MDF, HDF, plywood and laminate worktop.
 - **The makers' decors** (AGT, Kastamonu, Starwood, Yıldız; 781 of them) are in the material lists too, named by
   maker, series, code and name, such as "Kastamonu Evogloss P012 Soft Mat Mavi". The decor's colour shows in 3D at
   once. Typing in a material list keeps those with the text anywhere in the name ("ceviz", "P012", "evogloss").
@@ -2321,8 +2323,8 @@ name: renaming a material does not rename it on the parts.
 
 **Stock.** Every sheet and offcut has its own code (like ST000012), printed on its label as a barcode.
 
-- A tab per material type on top (**All**, **Suntalam (13)**, **MDF Lam (2)**…): Suntalam and MDF Lam apart. Pieces
-  of one material, colour, thickness and size are one row with their count ("Suntalam Antrasit 18 · 2800 × 2100 · 4
+- A tab per material type on top (**All**, **Melamine chipboard (13)**, **Melamine MDF (2)**…). Pieces
+  of one material, colour, thickness and size are one row with their count ("Melamine chipboard Anthracite 18 · 2800 × 2100 · 4
   sheets"). With **Each piece** every piece is a row with its code; material, thickness, size, place and note are
   corrected there.
 - **Add to the stock:** a sheet or an offcut, **Type** and **Colour** (pick one or type a new colour: one not in the

@@ -117,3 +117,28 @@ def test_the_north_american_library_has_4_by_8_sheets_without_prices():
     assert all((s.length, s.width) == (2438.4, 1219.2) and s.price == 0 and s.source for s in library.sheets)
     catalog = load_catalog(DATA / "materials.json", None, ["na"])
     assert catalog.libraries == ("na",) and catalog.sheet_for("Plywood 4×8 ft (23/32 in)", 18).known
+
+
+def test_no_turkish_board_name_is_left_in_the_lists_and_texts_of_an_english_interface():
+    """December 2026: the saw plan's summary, the cost table, a part's line and a board's texts still said "Suntalam"."""
+    from mobilya.domain.bound import panel_models
+    from mobilya.services import costing, nesting, product_tree
+    from mobilya.services.defaults import thickness_warning
+    from mobilya.ui.drawings import sheet_summary_text
+    catalog = load_catalog(DATA / "materials.json")
+    rows = [CutlistRow("Side", 1, 5000, 2600, 18, "Suntalam"), CutlistRow("Shelf", 1, 700, 500, 18, "Suntalam")]
+    with english():
+        plan = nesting.nest(rows, catalog)
+        texts = [sheet_summary_text(m, t, found) for (m, t), found in nesting.summaries(plan).items()]
+        texts += plan.oversized + [line.description for line in costing.estimate(rows, plan, [], catalog).lines]
+        texts += [product_tree.part_detail(Cabinet().parts()[0]), thickness_warning(catalog, "Suntalam", 11),
+                  names.shown(panel_models.DEFAULT_MODEL.name)]
+        assert len(plan.oversized) == 1 and all(texts)
+        assert all("Melamine chipboard" in text and "Suntalam" not in text for text in texts
+                   if "mm" in text and "band" not in text.casefold()), texts
+    assert names.shown("Kontrplak Huş") == "Kontrplak Huş"
+
+
+def test_a_band_named_in_english_keeps_its_own_name():
+    with english():
+        assert names.typed(names.shown("Antrasit")) == "Antrasit" and names.shown("Kontrplak Huş") == "Plywood Birch"

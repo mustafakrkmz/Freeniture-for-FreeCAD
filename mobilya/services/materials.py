@@ -55,15 +55,15 @@ class SheetMaterial:
         for name in SHEET_INFO:
             value = getattr(self, name)
             if not isinstance(value, str) or len(value) > 300:
-                raise FurnitureError(tr("Catalog: {material}: {field} must be a short text.", material=self.material,
+                raise FurnitureError(tr("Catalog: {material}: {field} must be a short text.", material=material_names.shown(self.material),
                                         field=name))
         for name in ("thickness", "length", "width"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
-                raise FurnitureError(tr("Catalog: {material} {field} must be positive.", material=self.material,
+                raise FurnitureError(tr("Catalog: {material} {field} must be positive.", material=material_names.shown(self.material),
                                         field=name))
         if isinstance(self.price, bool) or not isinstance(self.price, (int, float)) or not math.isfinite(self.price) or self.price < 0:
-            raise FurnitureError(tr("Catalog: the price of {material} cannot be negative.", material=self.material))
+            raise FurnitureError(tr("Catalog: the price of {material} cannot be negative.", material=material_names.shown(self.material)))
 
 
 def _key(material: str, thickness: float) -> tuple[str, float]:

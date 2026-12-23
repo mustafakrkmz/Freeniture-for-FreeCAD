@@ -106,7 +106,8 @@ def apply_group(controller: Any, group: str, material: str) -> bool:
         controller._message(str(exc), False)
         return False
     if new == spec:
-        controller._message(tr("{group}: {material} already.", group=mm.group_label(group), material=material), True)
+        controller._message(tr("{group}: {material} already.", group=mm.group_label(group),
+                               material=material_label(material)), True)
         return False
     ok = bool(apply_specs(controller, [(model, new)]))
     if ok:
@@ -337,14 +338,14 @@ class MaterialManager(QDialog):
             stock, colour, tip = self._stock_cell(line)
             cabinets = len(line.cabinets)
             used = self.words(line) + (f" · {tr('{count} cabinets', count=cabinets)}" if cabinets > 1 else "")
-            cells = [line.material, thickness_text(line.thickness), used, str(line.parts) if line.parts else "—",
+            cells = [material_label(line.material), thickness_text(line.thickness), used, str(line.parts) if line.parts else "—",
                      f"{line.area:.2f} m²" if line.area else "—", stock]
             for column, text in enumerate(cells):
                 cell = QTableWidgetItem(text)
                 if column == 0:
                     cell.setIcon(swatch_icon(entry.hex or "#e9e3d7", self._photo(entry), 20))
-                    cell.setToolTip("\n".join(b for b in (line.material, entry.type if entry.type != line.material
-                                                          else "", entry.note) if b))
+                    cell.setToolTip("\n".join(b for b in (material_label(line.material), material_label(entry.type)
+                                                          if entry.type != line.material else "", entry.note) if b))
                 if column == 2:
                     cell.setToolTip(used)
                 if column in (1, 3, 4):
@@ -392,10 +393,10 @@ class MaterialManager(QDialog):
             self.help.setText(tr("Select a board to replace it or to edit its sheet size and price."))
         elif other:
             self.help.setText(tr("{board}: parts that are not cabinet boards. Change them where they are made.",
-                                 board=f"{line.material} {thickness_text(line.thickness)}"))
+                                 board=f"{material_label(line.material)} {thickness_text(line.thickness)}"))
         else:
             self.help.setText(tr("{board} — {uses}. Replace with… changes it in {count} cabinets at once; Edit ▸ "
-                                 "Undo takes it back.", board=f"{line.material} {thickness_text(line.thickness)}",
+                                 "Undo takes it back.", board=f"{material_label(line.material)} {thickness_text(line.thickness)}",
                                  uses=self.words(line), count=len(line.cabinets)))
 
     # ------------------------------------------------------------------ actions
@@ -415,7 +416,7 @@ class MaterialManager(QDialog):
             return False
         from mobilya.ui.app import _root
         from mobilya.ui.material_picker import PickerDialog
-        board = f"{line.material} {thickness_text(line.thickness)}"
+        board = f"{material_label(line.material)} {thickness_text(line.thickness)}"
         lock = tr("Drawer boxes are cut from the carcass material: only their thickness changes here. Replace the "
                   "carcass board to change their material.") if line.only_drawers else ""
         source = self.source()
@@ -455,7 +456,7 @@ class MaterialManager(QDialog):
         self.refresh()
         if new_material:
             self.select(new_material, new_thickness or line.thickness)
-        board = f"{new_material or line.material} {thickness_text(new_thickness or line.thickness)}"
+        board = f"{material_label(new_material or line.material)} {thickness_text(new_thickness or line.thickness)}"
         self.say(" ".join([tr("{board} now, in {count} cabinets (Edit ▸ Undo takes it back).", board=board,
                               count=count)] + notes))
         return True

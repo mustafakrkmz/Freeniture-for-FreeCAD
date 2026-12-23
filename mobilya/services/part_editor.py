@@ -29,6 +29,7 @@ from typing import Any, Iterable
 from mobilya import i18n
 from mobilya.domain.cabinet import FRAME_ROLE, FRONT_ROLE, INSET_STEP, SHELF_STEP, Cabinet
 from mobilya.domain.cabinet_exceptions import part_title
+from mobilya.domain.material_names import shown as material_label
 from mobilya.domain.overrides import APPLIED, BLOCKED, ORPHAN, Adjustable
 from mobilya.i18n import tr
 from . import overrides as ov
@@ -976,7 +977,8 @@ def capture(cabinet: Cabinet, edits: Iterable[NativeEdit | dict], elevation: flo
                 changes, labels = [], []
                 if material is not None:
                     changes.append((role, "material", str(material.value).strip()))
-                    labels.append(tr("Keep {material} as its material", material=str(material.value).strip()))
+                    labels.append(tr("Keep {material} as its material",
+                                     material=material_label(str(material.value).strip())))
                 if moved:
                     shelf, reason = _shelf_move(cabinet, role, float(moved["z"].value), elevation)
                     if not shelf:

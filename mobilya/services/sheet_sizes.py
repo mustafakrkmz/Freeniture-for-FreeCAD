@@ -30,7 +30,7 @@ class SheetSize:
 
 
 STANDARD_SIZES = (
-    SheetSize(2800, 2100, "Particleboard and MDF lam, usual in Turkey (210 × 280 cm)"),
+    SheetSize(2800, 2100, "Particleboard and melamine MDF, usual in Turkey (210 × 280 cm)"),
     SheetSize(3660, 1830, "Particleboard, the long sheet (183 × 366 cm)"),
     SheetSize(2800, 2070, "Decor boards, usual in Europe (207 × 280 cm)"),
     SheetSize(2440, 1220, "MDF, plywood, HDF: 4 × 8 feet (122 × 244 cm)"),

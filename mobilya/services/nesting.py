@@ -36,6 +36,7 @@ from itertools import product
 import math
 from typing import Callable, Iterable
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya import i18n
 from mobilya.services.cutlist import CutlistRow
 from mobilya.services.materials import Catalog, _key
@@ -406,7 +407,7 @@ def _saw_plan(pieces: list[Piece], catalog: Catalog, material: str, thickness: f
                                  sheet.price, _free=[(catalog.trim, catalog.trim, *usable)])
         else:
             oversized.append(f"{piece.label} {i18n.number(piece.length)}×{i18n.number(piece.width)} "
-                             f"({material} {i18n.number(thickness)} mm)")
+                             f"({material_label(material)} {i18n.number(thickness)} mm)")
             continue
         _place(layout, piece, score, split)
         own.append(layout)
@@ -524,7 +525,7 @@ def _nest_free(rows: list, catalog: Catalog, holes_of: HolesOf) -> NestingResult
                 fitting.append(piece)
             else:
                 oversized.append(f"{piece.label} {i18n.number(piece.length)}×{i18n.number(piece.width)} "
-                                 f"({material} {i18n.number(thickness)} mm)")
+                                 f"({material_label(material)} {i18n.number(thickness)} mm)")
 
         def new_layout() -> SheetLayout:
             return SheetLayout(material, thickness, sheet.length, sheet.width, catalog.trim, catalog.kerf, sheet.price)

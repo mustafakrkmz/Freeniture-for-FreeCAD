@@ -381,7 +381,7 @@ type your hood's datasheet values there.
   Starwood: real sheet sizes 2800×2100, 3660×1830, 2800×1220, 2440×1830 and their thicknesses; MDF lam,
   particleboard, gloss, matt lacquer, foil, acrylic, compact laminate) and **Europe and international**
   (Egger 2800×2070, Pfleiderer, Finsa, a 4 × 8 ft plywood sheet). They are added to the material lists;
-  the shipped names (Suntalam, Laminat Tezgah…) stay. Prices are never shipped: they stay yours.
+  the shipped names (Melamine chipboard, Laminate worktop…) stay. Prices are never shipped: they stay yours.
 - **Units**: millimetres (default), inches as fractions (23 5/8″) or decimals (23.625″). The panel's size
   fields, the cut list, the labels, the drawings, the room drawing, the report and the quote show sizes in
   the unit; you can always type another: `600 mm`, `60 cm`, `23 5/8`, `2' 3 1/2"`. Board and edge band

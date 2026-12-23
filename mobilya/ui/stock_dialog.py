@@ -540,7 +540,7 @@ class StockDialog(QDialog):
             return
         item = self.stock.item(codes[0])
         lines = [f"{item.code} · {kind_text(item.kind)} · {state_text(item.status)}",
-                 f"{item.material} {i18n.number(item.thickness)} mm · {i18n.number(item.length)} × "
+                 f"{material_label(item.material)} {i18n.number(item.thickness)} mm · {i18n.number(item.length)} × "
                  f"{i18n.number(item.width)} mm ({item.area:.2f} m²)"]
         if item.place:
             lines.append(tr("Place: {place}", place=item.place))
@@ -1092,7 +1092,7 @@ class StockDialog(QDialog):
                 if project:
                     title = f"{model.get('label', model['name'])} · {title}"
                 entry = self.catalog.board_material(part.material)
-                item = QListWidgetItem(swatch(entry.hex or PLAIN), f"{title}  ·  {part.material} "
+                item = QListWidgetItem(swatch(entry.hex or PLAIN), f"{title}  ·  {material_label(part.material)} "
                                                                     f"{i18n.number(thickness)} mm")
                 item.setData(ROLE, key)
                 self.parts.addItem(item)
@@ -1137,7 +1137,7 @@ class StockDialog(QDialog):
             used[key][0] += 1
             used[key][1] += target["area"]
         self.usage_text.setText("\n".join(
-            tr("{material} {thickness} mm: {count} parts, {area} m²", material=material,
+            tr("{material} {thickness} mm: {count} parts, {area} m²", material=material_label(material),
                thickness=i18n.number(thickness), count=count, area=f"{area:.2f}")
             for (material, thickness), (count, area) in sorted(used.items(), key=lambda kv: kv[0][0].casefold())))
 
@@ -1151,14 +1151,15 @@ class StockDialog(QDialog):
         self.materials.clear()
         for name, colour, note, _ in material_choices(self.catalog, self.stock, self._thicknesses(),
                                                       tuple(t["material"] for t in self._targets.values())):
-            item = QListWidgetItem(swatch(colour), f"{name}  ·  {note}" if note else name)
+            item = QListWidgetItem(swatch(colour), f"{material_label(name)}  ·  {note}" if note
+                                   else material_label(name))
             item.setData(ROLE, name)
             self.materials.addItem(item)
             item.setSelected(len(current) == 1 and name in current)
         self.materials.blockSignals(False)
         if len(current) == 1:
             self.material_input.blockSignals(True)
-            self.material_input.setText(next(iter(current)))
+            self.material_input.setText(material_label(next(iter(current))))
             self.material_input.blockSignals(False)
         for button in (self.material_button, self.rule_material_button, self.same_kind_button,
                        self.same_material_button):
@@ -1168,7 +1169,7 @@ class StockDialog(QDialog):
     def _material_chosen(self) -> None:
         items = self.materials.selectedItems()
         if items:
-            self.material_input.setText(items[0].data(ROLE))
+            self.material_input.setText(material_label(items[0].data(ROLE)))
 
     def _show_need(self) -> None:
         keys = self.chosen_keys()
@@ -1176,10 +1177,11 @@ class StockDialog(QDialog):
             self.need_text.setText(tr("Choose parts on the left."))
             return
         area = sum(self._targets[key]["area"] for key in keys)
-        name = self.material_input.text().strip()
+        name = material_typed(self.material_input.text().strip())
         held = sum(st.on_rack(self.stock, name, thickness).area for thickness in self._thicknesses()) if name else 0
         self.need_text.setText(tr("{count} parts, {area} m² of board; the stock holds {held} m² of {material}.",
-                                  count=len(keys), area=f"{area:.2f}", held=f"{held:.2f}", material=name or "—"))
+                                  count=len(keys), area=f"{area:.2f}", held=f"{held:.2f}",
+                                  material=material_label(name) or "—"))
 
     def apply_material(self, name: str | None) -> bool:
         """The chosen parts in this material (``None``: back to the cabinet's own): one Undo step per cabinet."""
@@ -1187,7 +1189,7 @@ class StockDialog(QDialog):
         if not keys:
             return False
         if name is not None:
-            name = name.strip()
+            name = material_typed(name.strip())
             if not name:
                 self.say(tr("Choose or type a material first."), False)
                 return False
@@ -1210,7 +1212,7 @@ class StockDialog(QDialog):
             if callable(select):
                 select(selected)
         if done == len(by_cabinet):
-            self.say(tr("{material} put on {count} parts.", material=name, count=len(keys)) if name else
+            self.say(tr("{material} put on {count} parts.", material=material_label(name), count=len(keys)) if name else
                      tr("{count} parts back to the cabinet's material.", count=len(keys)))
         else:
             self.say(tr("The material could not be changed; the panel says why."), False)

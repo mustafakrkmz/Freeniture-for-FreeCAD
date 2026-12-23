@@ -11,6 +11,7 @@ gaps" and the number of boards (``services.bound_place``); no trip to the bound 
 """
 from typing import Any
 
+from mobilya.domain.material_names import shown as material_label
 from mobilya.i18n import tr
 from mobilya.services import bound_place
 from mobilya.ui.fields import NumberBox, ask, hint_label
@@ -250,7 +251,7 @@ class HostedBoardPage(QWidget):
         roles = {copy.get("role") for copy in model.get("copies", ())}
         bound = [m for m in (self.app.project or {}).get("bound", []) or [] if "error" not in m]
         lines = [f"{row.part_id or row.part_name} · {row.length:g} × {row.width:g} × {row.thickness:g} mm · "
-                 f"{row.material}" for row in bound_rows(bound, self.app.project_code()) if row.role in roles]
+                 f"{material_label(row.material)}" for row in bound_rows(bound, self.app.project_code()) if row.role in roles]
         joints = joints_text(model)
         if joints:
             lines.append(joints)

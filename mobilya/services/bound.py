@@ -22,7 +22,7 @@ import json
 from pathlib import Path
 from typing import Any, Iterable
 
-from mobilya.domain.material_names import current as named
+from mobilya.domain.material_names import current as named, shown
 from mobilya.domain.bound import panel_models
 from mobilya.domain.bound.board import EDGE_NAMES, Board
 from mobilya.domain.bound.panel_models import PanelModel
@@ -409,7 +409,7 @@ def summary(solution: Solution) -> str:
     bits = [shaped.text() if shaped is not None else size_text(board.length, board.width, board.thickness)]
     if len(solution.copies) > 1:
         bits.append(tr("{count} pieces", count=len(solution.copies)))
-    bits.append(solution.spec.panel.name)
+    bits.append(shown(solution.spec.panel.name))
     return " · ".join(bits)
 
 

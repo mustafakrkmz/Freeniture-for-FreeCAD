@@ -14,6 +14,7 @@ from typing import Any
 from mobilya import units
 from mobilya.domain.cabinet import Cabinet
 from mobilya.errors import FurnitureError
+from mobilya.domain.material_names import shown as material_label
 from mobilya.i18n import tr
 from mobilya.services.exploded import (
     FACTOR_RANGE, ExplodeSettings, PartMove, explode, exploded_holes, fitting_offsets,
@@ -188,7 +189,8 @@ class ExplodedController:
         for index, part in enumerate(self._parts):
             size = " × ".join(units.size(v) for v in part.size[:2]) + f" × {part.size[2]:g}"
             moves = tr("own way") if part.custom else tr("automatic")
-            for column, text in enumerate((str(part.number), part.part_id, part.name, size, part.material, moves)):
+            for column, text in enumerate((str(part.number), part.part_id, part.name, size, material_label(part.material),
+                                              moves)):
                 self.table.setItem(index, column, QTableWidgetItem(text))
         self._live()
 
