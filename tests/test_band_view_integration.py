@@ -15,6 +15,7 @@ pytestmark = pytest.mark.integration
 def test_the_banded_edges_are_drawn_on_the_model_and_go_again(cad):
     import FreeCAD
     import FreeCADGui as Gui
+    from pivy import coin  # noqa: F401 - RootNode needs it loaded
     from mobilya.services.edge_bands import banded_faces
     from mobilya.ui import band_view, open_close, workbench, xray
     Gui.activateWorkbench("MobilyaWorkbench")
