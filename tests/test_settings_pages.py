@@ -9,7 +9,8 @@ import pytest
 from mobilya.services import defaults
 from tests.test_stage_bp1_gui import qt_app  # noqa: F401 (fixture)
 
-KEYS = ["company", "defaults", "materials", "hardware", "joints", "cnc", "drawings", "render", "interface", "steps",
+KEYS = ["company", "defaults", "materials", "hardware", "joints", "cnc", "drawings", "render", "interface",
+        "shortcuts", "steps",
         "assistant", "files", "hidden"]
 
 

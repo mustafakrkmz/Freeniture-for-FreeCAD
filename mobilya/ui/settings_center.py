@@ -1339,6 +1339,7 @@ class SettingsCenter(QDialog):
                 text = QLabel(what)
                 text.setWordWrap(True)
                 line.addWidget(text, 1)
+                row.name_label, row.hint = label, text          # as every row of the settings
                 page.add(row)
                 self.add_entry(f"{what} ({key})", where, "kısayol tuş klavye fare shortcut key keyboard mouse", row, row)
 
