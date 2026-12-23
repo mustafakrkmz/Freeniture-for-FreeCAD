@@ -531,7 +531,10 @@ def _cnc_properties() -> dict[str, Any]:
                 "before production); default: the panel's choice.")},
             "names": _names_schema(),
             "machine": {"type": "string", "enum": ["saved", "standard"], "default": "saved", "description": tr(
-                "Machine profile: the one saved in the panel or the standard one.")}}
+                "Machine profile: the one saved in the panel or the standard one.")},
+            "from_stock": {"type": "boolean", "default": False, "description": tr(
+                "The sheets (sheet, sheet_dxf) are cut from the board stock first: offcuts, then whole sheets; only for "
+                "the whole project.")}}
 
 
 @command("export_cnc", "Export the CNC files",
@@ -569,9 +572,13 @@ def export_cnc(session: Any, args: dict[str, Any], dry_run: bool) -> dict[str, A
                 "cabinets": len(entries), "profile": profile.name}
     if "sheet" in formats:
         ensure_qt()
+    rack = []
+    if args.get("from_stock") and project_scope:
+        from mobilya.services import stock as board_stock
+        rack = board_stock.load(session.settings.data_dir).on_rack()
 
     def run(path: Path) -> Any:
-        result = write(entries, path, profile, formats, worktops, session.catalog, rows, code, boards)
+        result = write(entries, path, profile, formats, worktops, session.catalog, rows, code, boards, rack)
         if result.sheets:
             from mobilya.ui.sheet_pdf import write_sheet_pdf
             write_sheet_pdf(list(result.sheets), profile, path / "sheets.pdf", _project_label(session))

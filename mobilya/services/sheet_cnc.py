@@ -157,6 +157,13 @@ def router_spacing(profile: MachineProfile, kerf: float, trim: float) -> tuple[f
     return max(kerf, diameter + profile.part_gap), max(trim, diameter + profile.part_gap)
 
 
+def router_catalog(catalog: Any, profile: MachineProfile) -> Any:
+    """The catalogue with the gap and the trim the router needs (itself when the saw's are enough)."""
+    gap, trim = router_spacing(profile, catalog.kerf, catalog.trim)
+    wider = gap > catalog.kerf + EPS or trim > catalog.trim + EPS
+    return replace(catalog, kerf=gap, trim=trim) if wider else catalog
+
+
 @dataclass(frozen=True)
 class _Source:
     """One part of the project as the sheet programs need it."""
@@ -292,19 +299,21 @@ def _place_part(placement: Any, source: _Source | None, name: str) -> tuple[Shee
 
 
 def sheet_plan(rows: Iterable[Any], catalog: Any, profile: MachineProfile, sources: dict[str, _Source],
-               project_code: str = "") -> tuple[SheetPlan, list[str]]:
-    """The router sheets of ``rows`` (cut-list rows with part IDs) and the warnings."""
+               project_code: str = "", stock: Iterable[Any] = ()) -> tuple[SheetPlan, list[str]]:
+    """The router sheets of ``rows`` (cut-list rows with part IDs) and the warnings. December 2026: ``stock``: the
+    workshop's pieces cut first (``nesting``: straight cuts then, like the plan on the screen; ``router_catalog``)."""
     from mobilya.domain.production import sheet_id
     from mobilya.services.drilling_export import ascii_name
     from mobilya.services.nesting import nest
     from mobilya.services.nesting import layout_problems
     rows = [row for row in rows if row.part_id]
     gap, trim = router_spacing(profile, catalog.kerf, catalog.trim)
-    free = profile.router_nesting == "free"
+    stock = list(stock)
+    free = profile.router_nesting == "free" and not stock
     renested = free or gap > catalog.kerf + EPS or trim > catalog.trim + EPS
     router = replace(catalog, kerf=gap, trim=trim) if renested else catalog
     holes = drop_holes(sources, profile) if free else (lambda *_: [])
-    result = nest(rows, router, "free", holes) if free else nest(rows, router)
+    result = nest(rows, router, "free", holes) if free else nest(rows, router, stock=stock, offcut_trim=trim)
     problems = [problem for layout in result.layouts for problem in layout_problems(layout, router.kerf, holes)]
     if problems:            # never: the nesting keeps the gap; a program from such a plan would cut into parts
         raise GcodeError(tr("The router sheets overlap ({problem}); no sheet programs.", problem=problems[0]))
@@ -319,6 +328,8 @@ def sheet_plan(rows: Iterable[Any], catalog: Any, profile: MachineProfile, sourc
     for index, layout in enumerate(result.layouts, 1):
         ident = sheet_id(project_code, index)
         stem = f"{ident}__{ascii_name(layout.material)}_{layout.thickness:g}mm"
+        if layout.stock_code:               # the operator sees which piece of the rack to put on the machine
+            stem += f"__{layout.stock_code}"
         job = SheetJob(index, ident, stem, layout.material, layout.thickness, layout.sheet_length,
                        layout.sheet_width, layout.trim, layout.kerf)
         for placement in layout.placements:

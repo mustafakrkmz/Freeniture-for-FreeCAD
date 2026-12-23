@@ -791,6 +791,13 @@ class MobilyaApp(QObject):
         self.stock_check.setChecked(bool(self.prefs.get("sheet_plan_stock", False)))
         self.stock_check.toggled.connect(self._stock_toggled)
         sheet_row.addWidget(self.stock_check)
+        self.router_check = QCheckBox(tr("on the CNC"))
+        self.router_check.setToolTip(tr("The parts lie the cutter's width apart, exactly as in the DXF and the programs "
+                                        "of the sheets; without it, a saw blade apart"))
+        self.router_check.setChecked(bool(self.prefs.get("sheet_plan_router", False)))
+        self.router_check.setEnabled(self.stock_check.isChecked())
+        self.router_check.toggled.connect(self._router_toggled)
+        sheet_row.addWidget(self.router_check)
         self.stock_button = QPushButton(tr("Board stock…"))
         self.stock_button.clicked.connect(self.open_stock)
         sheet_row.addWidget(self.stock_button)
@@ -3058,10 +3065,21 @@ class MobilyaApp(QObject):
         project_scope = self.drill_scope.currentData() == "project"
         rows = list(self.analysis.rows) if project_scope and self.analysis else None
         boards = self.bound.face_jobs() if project_scope else []      # stage BP1: the bound boards' outlines
+        rack: list = []
+        if project_scope and self.stock_check.isChecked() and {"sheet", "sheet_dxf"} & set(formats):
+            from mobilya.services import stock as st       # December 2026: the sheets of the plan on the screen
+            try:
+                rack = st.load(self.settings.data_dir).on_rack()
+            except FurnitureError as exc:
+                self._message(str(exc), False)
+                return None
+            if not self.router_check.isChecked():
+                self.router_check.setChecked(True)
+                self._message(tr("The sheet plan now shows the sheets as the CNC cuts them from the stock."), True)
 
         def action(entries):
             result = export_cnc(entries, folder.resolve(), self.machine_profile, formats, worktops, self.catalog,
-                                rows, self.project_code(), boards)
+                                rows, self.project_code(), boards, rack)
             if result.sheets:      # E+: one page per sheet for the operator, next to the programs
                 from mobilya.ui.sheet_pdf import write_sheet_pdf
                 write_sheet_pdf(list(result.sheets), self.machine_profile, folder.resolve() / "sheets.pdf",
@@ -3186,6 +3204,8 @@ class MobilyaApp(QObject):
         self.machine_profile = profile.check()
         self.prefs.set("machine_profile", profile.to_json())
         register(self.machine_profile)
+        if self.stock_check.isChecked() and self.router_check.isChecked():
+            self._fill_sheets()                 # the plan keeps this machine's cutter apart
         self._message(tr("Machine profile saved: {name}",
                          name=tr("Standard") if profile.name == "Standard" else profile.name), True)
 
@@ -3502,7 +3522,23 @@ class MobilyaApp(QObject):
 
     def _stock_toggled(self, on: bool) -> None:
         self.prefs.set("sheet_plan_stock", bool(on))
+        self.router_check.setEnabled(bool(on))
         self._fill_sheets()
+
+    def _router_toggled(self, on: bool) -> None:
+        self.prefs.set("sheet_plan_router", bool(on))
+        self._fill_sheets()
+
+    def stock_plan(self, rows: list, stock: Any) -> Any:
+        """December 2026: the project cut from the stock, for the saw or ("on the CNC") exactly as the sheet programs
+        and drawings lay it out, so what the stock window takes off the rack is what the machine cut."""
+        from mobilya.services import stock as st
+        if not (self.stock_check.isChecked() and self.router_check.isChecked()):
+            return st.plan(rows, self.catalog, stock)
+        from mobilya.services.sheet_cnc import router_catalog, router_spacing
+        trim = router_spacing(self.machine_profile, self.catalog.kerf, self.catalog.trim)[1]
+        return st.plan([row for row in rows if row.part_id], router_catalog(self.catalog, self.machine_profile), stock,
+                       offcut_trim=trim)
 
     def open_catalogues(self) -> None:
         """Catalogues and units: the settings centre's hardware page (November 2026; the unit is on its interface page,
@@ -3873,7 +3909,7 @@ class MobilyaApp(QObject):
             from mobilya.services import stock as st
             from mobilya.ui.stock_dialog import plan_text
             try:
-                cut = st.plan(self.analysis.rows, self.catalog, st.load(self.settings.data_dir))
+                cut = self.stock_plan(self.analysis.rows, st.load(self.settings.data_dir))
             except FurnitureError as exc:
                 self.sheet_plan.set_layouts(nesting.layouts, shape_outlines(self.analysis.rows))
                 self.sheet_summary.setText("⚠ " + str(exc))
@@ -3983,7 +4019,10 @@ class MobilyaApp(QObject):
             self._message(tr("A price must be zero or a positive number (e.g. 1250,50)."), False)
             QTimer.singleShot(0, self._fill_cost)
             return
-        if key[0] == "sheet":
+        if key[0] == "sheet" and len(key) > 3:           # another size of a board bought in several
+            from mobilya.services import sheet_sizes
+            self.catalog = sheet_sizes.put(self.catalog, key[1], [key[2]], key[3], key[4], price)
+        elif key[0] == "sheet":
             sheet = self.catalog.sheet_for(key[1], key[2])
             self.catalog = self.catalog.with_sheet(replace(sheet, price=price, known=True)
                                                    if sheet.known else SheetMaterial(key[1], key[2], price=price))

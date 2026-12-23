@@ -1877,7 +1877,8 @@ başına bir sayfa.
 Aynı sekmedeki **Levha başına DXF…** kendi CAM programınız için her levhaya gerçek ölçüde bir DXF yazar: levhanın
 sınırı (`SHEET` katmanı), her parçanın kesim ölçüsünde kapalı dış hattı (`OUTLINE`: bıçağı dışından geçirin), delikler,
 kanallar, boşaltmalar ve parça kimlikleri (`LABEL`). Parçalar levha programlarındaki gibi, makine profilindeki bıçağın
-sığacağı aralıkla dizilir; bu yüzden levhalar ekrandaki kesim planından farklı olabilir. Diğer yüzdeki ve kenarlardaki
+sığacağı aralıkla dizilir; bu yüzden levhalar ekrandaki kesim planından farklı olabilir. **Stoktan kes** işaretliyse
+önce stoktaki artıklar ve levhalar kullanılır, dosya adının sonunda parçanın stok kodu yazar. Diğer yüzdeki ve kenarlardaki
 işler `README.txt`'de yazılıdır.
 
 **⚠ Her G-kodu programını önce makinenizde boşta (havada) deneyin. Takımları, bağlamayı ve sıfır noktasını
@@ -2510,29 +2511,34 @@ Dosya veri klasörünüzdeki `decors` klasörüne kopyalanır. Render bu fotoğr
 
 **Stok.** Her levhanın ve artığın kendi kodu vardır (ST000012 gibi); etiketinde bu kod barkod olarak basılır.
 
-- Üstte her malzeme türü için bir sekme (**Tümü**, **Suntalam (13)**, **MDF Lam (2)**…): Suntalam ile MDF Lam ayrı
-  görünür. Aynı malzeme, renk, kalınlık ve ölçüdeki parçalar adediyle tek satırdır ("Suntalam Antrasit 18 · 2800 ×
-  2100 · 4 levha"). **Her parça ayrı** işaretlenince her parça kendi koduyla ayrı satırdadır; malzeme, kalınlık,
-  ölçü, yer ve not orada düzeltilir.
-- **Stoğa ekle:** levha ya da artık, **Tür** ve **Renk** (listeden seçin ya da yeni bir renk yazın: kütüphanede yoksa
-  kendiliğinden eklenir, rengini Malzemeler sekmesinde verirsiniz), kalınlık, boy (desen yönü), en, adet ve yer
-  (örn. Raf A). Tam levhanın ölçüsü katalogdaki levhadan gelir; **Standart ölçü** listesi (Elle, standart ölçüler,
-  kendi ölçüleriniz) boyu ve eni doldurur. Her levha ayrı kod alır; **Etiketler (PDF)…** seçilen parçaların barkodlu
-  etiketlerini basar (Üretim sekmesindeki etiket düzeni kullanılır).
-- **Barkod ya da kod:** barkod okuyucuyla etiketi okutun ya da kodu yazıp Enter'a basın (ST000012 yerine 12 yeterli).
-  Parça seçilir; sağda nereden kesildiği, hangi işte kullanıldığı, ondan kalan artıklar ve tüm geçmişi görünür.
-  Kullanılmış bir levha da bulunur: "şu levhanın artığı neredeydi?" sorusunun cevabı buradadır.
+- Üstte, stokta parçası olan her levha cinsi için bir sekme durur (**Tümü**, **Suntalam (13)**, **MDF Lam (2)**…). Mat,
+  parlak ve akrilik panel dekorları kaplı MDF olduğu için **MDF Lam** altındadır; cinsi bilinmeyen adlar **Diğer**
+  sekmesindedir. Aynı malzeme, kalınlık ve ölçüdeki parçalar adediyle tek satırdır. **Her parça ayrı** işaretlenince her
+  parça kendi koduyla ayrı satırdadır; malzeme, kalınlık, ölçü, yer ve not orada düzeltilir.
+- **＋ Levha ekle** ekleme kutusunu açar: tam levha ya da artık, **Levha cinsi**, **Renk** (listeden seçin ya da yeni bir
+  renk yazın), kalınlık, ölçü (listede yoksa **Başka ölçü…** seçip boyu ve eni yazın), adet ve yeri (örn. Raf A). Her
+  levha ayrı kod alır; **Etiketler (PDF)…** seçilen parçaların barkodlu etiketlerini basar.
+- **Arama kutusu:** malzeme adı yazın, liste süzülür. Barkod okuyucuyla etiketi okutun ya da kodu yazıp Enter'a basın
+  (ST000012 yerine 12 yeterli): parça seçilir, kullanılmış olsa da bulunur.
+- **Seçilen parça:** sağda nereden kesildiği, hangi işte kullanıldığı, ondan kalan artıklar ve geçmişi görünür.
+  **Levha cinsi** yanlışsa buradan değiştirin (örneğin mat paneliniz suntalam üzerineyse); o malzemenin bütün parçaları
+  yeni sekmeye geçer.
+- **Yanlış girilmiş bir levha cinsini kaldırmak:** **＋ Levha ekle**'de o cinsi seçip yanındaki **✕** düğmesine basın.
+  Tek bir malzemeyi **Malzemeler** sekmesindeki **Kaldır** çıkarır. İkisi de hemen kaydedilir; stoktaki parçalar
+  silinmez.
 - **Hurdaya ayır** hasarlı parçayı stoktan düşer, **Rafa geri koy** yanlışlıkla düşüleni geri alır, **Sil** yanlış
   girilmiş kaydı kaldırır. Her değişiklik hemen kaydedilir.
 - **Bu proje:** açık projenin kesim planı önce stoktan yapılır: önce artıklar (parçayı alan en küçüğü), sonra stoktaki
   tam levhalar, en son yeni levha. Malzeme başına hangi kodların kullanılacağı, kaç yeni levha alınacağı, kalacak
-  artıklar ve fire (m²) yazılır. **Şu ölçüden büyük kalanları sakla** (varsayılan 300 × 100 mm) neyin artık, neyin
-  fire sayılacağını belirler.
+  artıklar ve fire (m²) yazılır. **Saklanacak en küçük artık: 300 × 100…** satırına basıp neyin artık, neyin fire
+  sayılacağını değiştirebilirsiniz.
 - **İş kesildi: stoğu güncelle:** planın kullandığı levha ve artıklar stoktan düşer (işin adıyla), kalan artıklar
   yeni kodlarla stoğa girer; kaynakları kesildikleri levhanın kodudur. **Yeni artıkların etiketleri…** bunların
   barkodlarını hemen basar.
 - **Levha planı** sekmesinde **Stoktan kes** işaretliyse plan stoktan çizilir: başlıkta kullanılan levhanın ya da
-  artığın kodu, levhada kalacak artıklar yeşil kesikli çizgiyle ve ölçüleriyle görünür.
+  artığın kodu, levhada kalacak artıklar yeşil kesikli çizgiyle ve ölçüleriyle görünür. Yanındaki **CNC'de** kutusu
+  planı freze bıçağının aralığıyla çizer; levha başına DXF ve levha programları da bu levhalardan kesilir. Bu çıktıları
+  aldığınızda kutu kendiliğinden işaretlenir, böylece **İş kesildi** makinenin kestiği levhaları stoktan düşer.
 
 **Parçaların malzemesi.** Hangi parçanın hangi malzemeden kesileceği. Üstte **paneldeki seçili dolap** ya da **bütün
 proje**. Solda parçalar (malzemesinin rengiyle), **Aynı türdekileri seç** bütün kapakları ya da bütün rafları (bütün
@@ -2581,6 +2587,9 @@ Sağdaki kartta:
   2800 × 2070 (Avrupa dekor levha), 2440 × 1220 (MDF, kontrplak, HDF; 4 × 8 feet), 2500 × 1250 (kontrplak), 3050 ×
   1220 (kontrplak, HPL), 4100 × 650 (laminat tezgâh) ve daha önce girdiğiniz kendi ölçüler. Boy × en kutuları ve
   **⇄**: boy desen yönüdür; 1830 × 3660 yazsanız da düğme yanar ve "döndürülmüş" notu çıkar.
+- **Bu ölçüyü de alıyorum**: aynı levhayı birden çok ölçüde alıyorsanız listeden levhayı seçin, öbür ölçüye tıklayın, bu
+  kutuyu işaretleyip kaydedin. Her ölçü listede ayrı satırdır. Levha planı her levha için en ucuza gelen ölçüyü seçer
+  (bütün ölçülerin fiyatı varsa fiyata, yoksa m²'ye göre).
 - Levha başı fiyat ve m² fiyatı; desenli levha için desen kutusu.
 - **Rafınızda**: işaretli her kalınlıktan kaç tam levhanın kendi koduyla stoğa gireceği ve yeri.
 - **✓ Kaydet** levhaları hemen katalogda saklar: kesim planı bu ölçüye yerleştirir, maliyet tablosu bununla fiyatlar.

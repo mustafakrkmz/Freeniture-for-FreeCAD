@@ -24,6 +24,7 @@ from mobilya.ui.qt import (
 )
 
 ROLE = Qt.ItemDataRole.UserRole
+SIZE = Qt.ItemDataRole.UserRole + 1     # the row's sheet size (a board bought in several has a row for each)
 SIZE_COLUMNS = 2                # size buttons per row
 THICKNESS_COLUMNS = 5
 
@@ -49,14 +50,14 @@ class BoardsPage(QWidget):
         super().__init__(parent)
         self.controller = controller
         self._loading = False
+        self._size: tuple[float, float] | None = None       # the size the card was opened with
         try:
             self.stock = st.load(controller.settings.data_dir)
         except FurnitureError:
             self.stock = None                    # unreadable: the boards still work, the stock box does not
         layout = QVBoxLayout(self)
-        hint = QLabel(tr("Your boards with their sheet size and price: the saw plan nests on this size and the cost "
-                         "table prices by it. Choose a size with one click (or type your own), tick every thickness "
-                         "you buy it in, and save. The sheets on your rack can go into the stock at the same time."))
+        hint = QLabel(tr("The boards you buy, with their sheet size and price. Choose a board in the list or start a new "
+                         "one, click its size and thicknesses, and save. A board can have several sizes."))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -148,6 +149,9 @@ class BoardsPage(QWidget):
         self.size_note.setObjectName("hint")
         self.size_note.setWordWrap(True)
         layout.addWidget(self.size_note)
+        self.also = QCheckBox("")               # December 2026: a board bought in more than one size
+        self.also.setToolTip(tr("The sheet plan then takes, sheet by sheet, the size that costs least for the parts"))
+        layout.addWidget(self.also)
         layout.addWidget(self._subhead(tr("Price and grain")))
         price = QHBoxLayout()
         self.price = NumberBox(0, 10_000_000, 10, 2, f" {self.controller.catalog.currency}")
@@ -249,7 +253,7 @@ class BoardsPage(QWidget):
         currency = catalog.currency
         self.table.blockSignals(True)
         self.table.clearSelection()
-        boards = self.boards()
+        boards = [sheet.in_size(*size) for sheet in self.boards() for size in sheet.sizes]
         self.table.setRowCount(len(boards))
         for index, sheet in enumerate(boards):
             colour = catalog.board_material(sheet.material).hex or PLAIN
@@ -260,6 +264,7 @@ class BoardsPage(QWidget):
             for column, text in enumerate(cells):
                 cell = QTableWidgetItem(swatch(colour), text) if column == 0 else QTableWidgetItem(text)
                 cell.setData(ROLE, (sheet.material, sheet.thickness))
+                cell.setData(SIZE, (sheet.length, sheet.width))
                 if column in (1, 3, 4):
                     cell.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 if column == 2:
@@ -267,8 +272,10 @@ class BoardsPage(QWidget):
                     cell.setToolTip((tr(size.note) + " · " if size else "")
                                     + tr("{area} m² a sheet", area=f"{sheet.length * sheet.width / 1e6:.2f}"))
                 self.table.setItem(index, column, cell)
+        saved = {_key(s.material, s.thickness) for s in boards if self._size and ss.same((s.length, s.width), self._size)}
         for index, sheet in enumerate(boards):
-            if _key(sheet.material, sheet.thickness) in chosen:
+            key = _key(sheet.material, sheet.thickness)     # of a board in several sizes the one just saved
+            if key in chosen and (key not in saved or ss.same((sheet.length, sheet.width), self._size)):
                 self._add_row(index)
         self.table.blockSignals(False)
         self.remove_button.setEnabled(bool(self.chosen()))
@@ -285,7 +292,24 @@ class BoardsPage(QWidget):
         chosen = self.chosen()
         self.remove_button.setEnabled(bool(chosen))
         if len(chosen) == 1:
-            self.load(*chosen[0])
+            self.load(*chosen[0], self._chosen_sizes()[0])
+
+    def _chosen_sizes(self) -> list[tuple[float, float]]:
+        rows = sorted({item.row() for item in self.table.selectedItems()})
+        return [tuple(self.table.item(row, 0).data(SIZE)) for row in rows]
+
+    def _show_also(self) -> None:
+        """"I buy this size too": offered when the size typed is not one the board has already."""
+        name, thicknesses = material_typed(self.material.currentText().strip()), self.thicknesses()
+        sheets = [s for s in self.controller.catalog.sheets if name and _key(s.material, s.thickness) in
+                  {_key(name, t) for t in thicknesses}]
+        had = next((s.sizes for s in sheets if not any(ss.same(size[:2], self.size()) for size in s.sizes)), ())
+        self.also.setVisible(bool(had))
+        if had:
+            self.also.setText(tr("I buy this size too (keep {sizes})",
+                                 sizes=", ".join(size_text(*size[:2]) for size in had)))
+        else:
+            self.also.setChecked(False)
 
     # ------------------------------------------------------------------ the card's values
     def _fill_materials(self, current: str) -> None:
@@ -308,13 +332,15 @@ class BoardsPage(QWidget):
         self.price.setValue(0)
         self.grain.setChecked(False)
         self.rack_count.setValue(0)
+        self._size = None
         self._loading = False
         self.card_title.setText(tr("New board"))
         self._show_price()
         self.material.setFocus()
 
-    def load(self, material: str, thickness: float) -> None:
+    def load(self, material: str, thickness: float, size: tuple[float, float] | None = None) -> None:
         sheet = self.controller.catalog.sheet_for(material, thickness)
+        sheet = sheet.in_size(*next((s for s in sheet.sizes if size and ss.same(s[:2], size)), sheet.sizes[0]))
         self._loading = True
         self._fill_materials(sheet.material)
         self.set_thicknesses([thickness])
@@ -322,6 +348,7 @@ class BoardsPage(QWidget):
         self.price.setValue(sheet.price)
         self.grain.setChecked(sheet.grain)
         self.rack_count.setValue(0)
+        self._size = (sheet.length, sheet.width)
         self._loading = False
         self.card_title.setText(tr("{material} {thickness} mm", material=material_label(sheet.material),
                                    thickness=i18n.number(sheet.thickness)))
@@ -376,11 +403,13 @@ class BoardsPage(QWidget):
             text += " · " + tr("{price} {currency} per m²", price=i18n.number(round(self.price.value() / area, 2)),
                                currency=currency)
         self.per_m2.setText(text)
+        self._show_also()
 
     def _material_changed(self) -> None:
         """A material with boards already: their size and grain to start from."""
         if self._loading:
             return
+        self._size = None
         name = material_typed(self.material.currentText().strip())
         boards = [s for s in self.controller.catalog.sheets if _key(s.material, 0)[0] == _key(name, 0)[0]]
         if boards:
@@ -388,6 +417,7 @@ class BoardsPage(QWidget):
             self.grain.setChecked(boards[0].grain)
         elif name:
             self.grain.setChecked(self.controller.catalog.board_material(name).grain)
+        self._show_also()
 
     # ------------------------------------------------------------------ actions
     def say(self, text: str, ok: bool = True) -> None:
@@ -406,11 +436,12 @@ class BoardsPage(QWidget):
         price = self.price.value()
         try:
             catalog = ss.put(self.controller.catalog, material, thicknesses, length, width, price,
-                             self.grain.isChecked())
+                             self.grain.isChecked(), self.also.isChecked(), self._size)
         except FurnitureError as exc:
             self.say(str(exc), False)
             return False
         self.controller.set_catalog(catalog)
+        self._size = (length, width)
         added = self.put_in_stock(material, thicknesses, length, width)
         if added is None:
             return False
@@ -446,8 +477,8 @@ class BoardsPage(QWidget):
         if not chosen:
             return False
         catalog = self.controller.catalog
-        for material, thickness in chosen:
-            catalog = ss.remove(catalog, material, thickness)
+        for (material, thickness), size in zip(chosen, self._chosen_sizes()):
+            catalog = ss.remove(catalog, material, thickness, size)
         self.controller.set_catalog(catalog)
         self.fill([])
         self.new_board()

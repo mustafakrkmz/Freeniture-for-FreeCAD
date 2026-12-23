@@ -304,10 +304,11 @@ class StockPlan:
         return [offcut for offcut in self.offcuts if offcut.layout == index]
 
 
-def plan(rows: Iterable, catalog: Catalog, stock: Stock, method: str = "guillotine") -> StockPlan:
+def plan(rows: Iterable, catalog: Catalog, stock: Stock, method: str = "guillotine",
+         offcut_trim: float = 0.0) -> StockPlan:
     """The saw plan of the cut list cut from the stock first (``nesting.nest`` with the pieces on the rack), the
     offcuts it leaves and its waste."""
-    result = nest(rows, catalog, method, stock=stock.on_rack())
+    result = nest(rows, catalog, method, stock=stock.on_rack(), offcut_trim=offcut_trim)
     found = StockPlan(result, [layout.stock_code for layout in result.layouts if layout.stock_code])
     for index, layout in enumerate(result.layouts):
         rests = [Offcut(index, *rect) for rect in offcuts(layout, stock.min_length, stock.min_width)]

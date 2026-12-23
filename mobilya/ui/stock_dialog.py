@@ -1,14 +1,15 @@
 """The board stock and material window (October 2026): what is on the rack, the materials, and what each part is cut
 from.
 
-"Stock": a field for a barcode scanner (or a typed code) selects a piece and shows its history — where it came from,
-the job it went into, the offcuts it left. A tab per material type (Suntalam, MDF Lam…) and "All"; pieces alike (one
-material and colour, thickness, size, kind) are one row with their count, or every piece on its own row ("Each piece",
-where material, thickness, size, place and note can be corrected). "Add to the stock" enters whole sheets (one code
-each) or an offcut by type and colour. For the chosen pieces: labels with their barcode (PDF), scrapped, back on the
-rack, deleted. "This project": the saw plan of the open project cut from the stock first (offcuts, then whole
-sheets), what is still to buy and the offcuts it will leave; "The job is cut" takes the pieces out of the stock and
-brings the offcuts in with new codes. Every stock change is saved at once (``services.stock``).
+"Stock" (simpler since December 2026): one search field for a material, a code or a barcode scanner; a tab per board
+that has pieces (Suntalam, MDF Lam… — a matt or high-gloss decor lies with the MDF Lam it is, a board nobody knows
+under "Other") and "All"; pieces alike are one row with their count, or every piece on its own row ("Each piece",
+where material, thickness, size, place and note can be corrected). "Add boards" opens the box that enters whole sheets
+(one code each) or an offcut. A chosen piece shows its board type (to change), its history, and its buttons: labels
+with their barcode (PDF), scrapped or back on the rack, deleted. "This project": the plan of the open project cut from
+the stock first (offcuts, then whole sheets), what is still to buy and the offcuts it will leave; "The job is cut"
+takes the pieces out of the stock and brings the offcuts in with new codes. Every stock change is saved at once
+(``services.stock``).
 
 "Materials": the workshop's material library (``services.board_materials``): type, colour, the colour it is drawn in
 (click the swatch), the maker's decor code, grain, and what the rack holds of it. A new type or colour is a new row.
@@ -22,7 +23,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from mobilya import i18n
+from mobilya import i18n, units
 from mobilya.domain.material_names import shown as material_label, typed as material_typed
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
@@ -43,6 +44,7 @@ SHOWN = ("in", "used", "all")
 PLAIN = "#e9e3d7"                       # the swatch of a material without a colour of its own
 EDITABLE = {2: "material", 3: "thickness", 4: "length", 5: "width", 9: "place", 11: "note"}
 ROLE = Qt.ItemDataRole.UserRole
+OTHER = "?"                             # the tab of boards whose type nobody knows
 
 
 def columns() -> list[str]:
@@ -53,8 +55,7 @@ def columns() -> list[str]:
 
 def group_columns() -> list[str]:
     """Pieces alike on one row."""
-    return [tr("Material"), tr("Thickness (mm)"), tr("Length (mm)"), tr("Width (mm)"), tr("Kind"), tr("Count"),
-            tr("m²"), tr("State"), tr("Place"), tr("Codes")]
+    return [tr("Material"), tr("Thickness (mm)"), units.header(tr("Size (mm)")), tr("Kind"), tr("Count"), tr("Place")]
 
 
 SIZE_ROLE = Qt.ItemDataRole.UserRole + 7      # the decor photo's size (mm) in its cell
@@ -154,6 +155,7 @@ class StockDialog(QDialog):
         self.status.setWordWrap(True)
         outer.addWidget(self.status)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(tr("Close"))
         buttons.rejected.connect(self.reject)
         outer.addWidget(buttons)
         self.fill_library()
@@ -163,7 +165,8 @@ class StockDialog(QDialog):
         self.refresh_parts()
         if not self.readable:
             self.say(self._failed, False)
-            for widget in (self.add_button, self.cut_button, self.scrap_button, self.back_button, self.delete_button):
+            for widget in (self.add_button, self.cut_button, self.scrap_button, self.back_button, self.delete_button,
+                           self.board_type):
                 widget.setEnabled(False)
 
     @property
@@ -177,12 +180,6 @@ class StockDialog(QDialog):
     def _stock_page(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
-        hint = QLabel(tr("Every sheet and offcut has its own code: scan its label or type the code to find it. The "
-                         "saw plan of the project cuts from the stock first, offcuts before whole sheets; when the job "
-                         "is cut, its pieces leave the stock and its offcuts come in with new codes."))
-        hint.setObjectName("hint")
-        hint.setWordWrap(True)
-        layout.addWidget(hint)
         layout.addLayout(self._find_row())
         self.type_bar = QTabBar()
         self.type_bar.setExpanding(False)
@@ -195,39 +192,50 @@ class StockDialog(QDialog):
         row = QHBoxLayout()
         layout.addLayout(row, 1)
         left = QVBoxLayout()
+        self.add_box = self._add_box()
+        self.add_box.setVisible(False)
+        left.addWidget(self.add_box)
         left.addWidget(self._table(), 1)
         left.addLayout(self._piece_buttons())
-        left.addWidget(self._add_box())
         row.addLayout(left, 7)
         right = QVBoxLayout()
-        right.addWidget(self._details_box(), 1)
         right.addWidget(self._project_box())
+        right.addWidget(self._details_box(), 1)
+        right.addStretch()
         row.addLayout(right, 4)
         return page
 
     def _find_row(self) -> QHBoxLayout:
         row = QHBoxLayout()
-        row.addWidget(QLabel(tr("Barcode or code")))
+        self.open_add_button = QPushButton(tr("＋ Add boards"))
+        self.open_add_button.setObjectName("primary")
+        self.open_add_button.setCheckable(True)
+        self.open_add_button.setToolTip(tr("Whole sheets you bought or an offcut you have, into the stock"))
+        self.open_add_button.toggled.connect(lambda on: self.add_box.setVisible(on))
+        row.addWidget(self.open_add_button)
         self.find_input = QLineEdit()
-        self.find_input.setPlaceholderText(tr("Scan a label or type a code (ST000012, or 12) and press Enter"))
+        self.find_input.setObjectName("search")
+        self.find_input.setClearButtonEnabled(True)
+        self.find_input.setPlaceholderText(tr("Search a material, or scan a label / type a code (ST000012, or 12) and "
+                                              "press Enter"))
         self.find_input.returnPressed.connect(self.find)
-        row.addWidget(self.find_input, 2)
-        row.addWidget(QLabel(tr("Show")))
+        self.find_input.textChanged.connect(lambda _: self.fill())
+        row.addWidget(self.find_input, 1)
         self.shown = NoWheelCombo()
         for value, text in zip(SHOWN, (tr("On the rack"), tr("Used and scrapped"), tr("All"))):
             self.shown.addItem(text, value)
-        self.shown.currentIndexChanged.connect(lambda _: self.fill())
+        self.shown.currentIndexChanged.connect(lambda _: self._shown_changed())
         row.addWidget(self.shown)
-        self.filter_input = QLineEdit()
-        self.filter_input.setPlaceholderText(tr("Colour or material filter"))
-        self.filter_input.textChanged.connect(lambda _: self.fill())
-        row.addWidget(self.filter_input, 1)
         self.each = QCheckBox(tr("Each piece"))
         self.each.setToolTip(tr("Every piece on its own row with its code (to correct it); otherwise pieces alike are "
                                 "one row with their count"))
         self.each.toggled.connect(lambda _: self.fill())
         row.addWidget(self.each)
         return row
+
+    def _shown_changed(self) -> None:
+        self.fill_types()
+        self.fill()
 
     def _table(self) -> QTableWidget:
         self.table = QTableWidget(0, 0)
@@ -252,10 +260,11 @@ class StockDialog(QDialog):
         self.delete_button = QPushButton(tr("Delete"))
         self.delete_button.setToolTip(tr("An entry made by mistake: gone from the list (the history says so)"))
         self.delete_button.clicked.connect(self.delete)
-        for button in (self.labels_button, self.scrap_button, self.back_button):
+        for button in (self.labels_button, self.scrap_button, self.back_button, self.delete_button):
+            button.setEnabled(False)            # until a piece is chosen
             row.addWidget(button)
+        self.back_button.setVisible(False)
         row.addStretch()
-        row.addWidget(self.delete_button)
         return row
 
     def _add_box(self) -> QGroupBox:
@@ -265,9 +274,13 @@ class StockDialog(QDialog):
         self.add_kind.addItem(tr("Whole sheets"), "sheet")
         self.add_kind.addItem(tr("An offcut"), "offcut")
         self.add_kind.currentIndexChanged.connect(lambda _: self._kind_changed())
-        self.add_type = NoWheelCombo()
-        self.add_type.setEditable(True)
+        self.add_type = NoWheelCombo()          # December 2026: chosen, not typed (a slip made a board type)
         self.add_type.currentTextChanged.connect(lambda _: self._type_changed())
+        self.forget_button = QPushButton("✕")
+        self.forget_button.setFixedWidth(28)
+        self.forget_button.setToolTip(tr("Take this board type of your own out of the lists"))
+        self.forget_button.clicked.connect(self.forget_type)
+        self.forget_button.setVisible(False)
         self.add_colour = NoWheelCombo()
         self.add_colour.setEditable(True)
         self.add_colour.currentTextChanged.connect(lambda _: self._sheet_size())
@@ -292,16 +305,28 @@ class StockDialog(QDialog):
         self.add_button.setObjectName("primary")
         self.add_button.clicked.connect(self.add)
         self.add_place.setMinimumWidth(90)
-        widgets = ((tr("Sheet or offcut"), self.add_kind), (tr("Type"), self.add_type), (tr("Colour"), self.add_colour),
-                   (tr("Thickness"), self.add_thickness), (tr("Standard size"), self.add_size),
-                   (tr("Length (grain)"), self.add_length),
-                   (tr("Width"), self.add_width), (tr("How many"), self.add_count), (tr("Place"), self.add_place))
-        # November 2026: two rows (the standard size beside the size), so the window fits a laptop screen
-        for index, (text, widget) in enumerate(widgets):
-            row, column = divmod(index, 5)
-            grid.addWidget(QLabel(text), 2 * row, column)
-            grid.addWidget(widget, 2 * row + 1, column)
-        grid.addWidget(self.add_button, 3, 4)
+        kind = QWidget()
+        kind_row = QHBoxLayout(kind)
+        kind_row.setContentsMargins(0, 0, 0, 0)
+        kind_row.addWidget(self.add_type, 1)
+        kind_row.addWidget(self.forget_button)
+        self.own_size = QWidget()               # length × width: only for a size of one's own
+        size_row = QHBoxLayout(self.own_size)
+        size_row.setContentsMargins(0, 0, 0, 0)
+        for widget in (self.add_length, QLabel("×"), self.add_width):
+            size_row.addWidget(widget)
+        first = ((tr("What"), self.add_kind), (tr("Board type"), kind), (tr("Colour"), self.add_colour),
+                 (tr("Thickness"), self.add_thickness))
+        second = ((tr("Size (length along the grain × width)"), self.add_size), (tr("How many"), self.add_count),
+                  (tr("Place (optional)"), self.add_place))
+        for column, (text, widget) in enumerate(first):
+            grid.addWidget(QLabel(text), 0, column)
+            grid.addWidget(widget, 1, column)
+        for column, (text, widget) in zip((0, 2, 3), second):
+            grid.addWidget(QLabel(text), 2, column)
+            grid.addWidget(widget, 3, column)
+        grid.addWidget(self.own_size, 3, 1)
+        grid.addWidget(self.add_button, 4, 3)
         return box
 
     def _details_box(self) -> QGroupBox:
@@ -311,25 +336,28 @@ class StockDialog(QDialog):
         self.details.setWordWrap(True)
         self.details.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.details)
+        kind = QHBoxLayout()
+        self.board_label = QLabel(tr("Board type"))
+        self.board_type = NoWheelCombo()
+        self.board_type.setToolTip(tr("Which board this material is: it lies under this tab of the stock"))
+        self.board_type.activated.connect(lambda _: self.set_board_type(self.board_type.currentData()))
+        kind.addWidget(self.board_label)
+        kind.addWidget(self.board_type, 1)
+        layout.addLayout(kind)
         self.history = QListWidget()
         layout.addWidget(self.history, 1)
+        self.details_box = box
         return box
 
     def _project_box(self) -> QGroupBox:
         box = QGroupBox(tr("This project"))
         layout = QVBoxLayout(box)
-        sizes = QHBoxLayout()
-        sizes.addWidget(QLabel(tr("Keep rests from")))
         self.min_length = NumberBox(10, 5000, 10, 0, " mm")
         self.min_length.setValue(self.stock.min_length)
         self.min_width = NumberBox(10, 5000, 10, 0, " mm")
         self.min_width.setValue(self.stock.min_width)
-        sizes.addWidget(self.min_length)
-        sizes.addWidget(QLabel("×"))
-        sizes.addWidget(self.min_width)
         for box_ in (self.min_length, self.min_width):
             box_.valueChanged.connect(lambda _: self._min_changed())
-        layout.addLayout(sizes)
         self.project_text = QLabel("")
         self.project_text.setWordWrap(True)
         self.project_text.setTextFormat(Qt.TextFormat.PlainText)
@@ -344,7 +372,26 @@ class StockDialog(QDialog):
         self.new_labels_button.clicked.connect(lambda: self.export_labels(self.new_codes))
         self.new_labels_button.setVisible(False)
         layout.addWidget(self.new_labels_button)
+        self.limit_button = QPushButton()
+        self.limit_button.setObjectName("link")
+        self.limit_button.setCheckable(True)
+        self.limit_button.setToolTip(tr("A rest smaller than this is waste and does not come into the stock"))
+        self.limit_box = QWidget()
+        sizes = QHBoxLayout(self.limit_box)
+        sizes.setContentsMargins(0, 0, 0, 0)
+        for widget in (self.min_length, QLabel("×"), self.min_width):
+            sizes.addWidget(widget)
+        sizes.addStretch()
+        self.limit_box.setVisible(False)
+        self.limit_button.toggled.connect(self.limit_box.setVisible)
+        layout.addWidget(self.limit_button, 0, Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(self.limit_box)
+        self._show_limit()
         return box
+
+    def _show_limit(self) -> None:
+        self.limit_button.setText(tr("Offcuts are kept from {size}…", size=units.sizes(
+            (self.min_length.value(), self.min_width.value()), " × ")))
 
     # ------------------------------------------------------------------ types and the add box
     def _materials(self) -> list[BoardMaterial]:
@@ -354,48 +401,129 @@ class StockDialog(QDialog):
         except FurnitureError:
             return list(self.catalog.board_materials)
 
+    def board(self, name: str, materials: list[BoardMaterial] | None = None) -> str:
+        """The board a material name is (its tab): its type, a decor's own type as the board it is, else OTHER."""
+        materials = self._materials() if materials is None else materials
+        name = " ".join(str(name).split())
+        kind = bm.type_of(materials, name)
+        if kind == name and bm.find(materials, name) is None:
+            kind = self.catalog.board_material(name).type           # a decor colour of the shipped list
+        kind = bm.board_of(kind)
+        known = {k.casefold(): k for k in (*bm.BOARD_TYPES, *(m.type for m in materials))}
+        return known.get(kind.casefold(), OTHER)
+
+    def _own_types(self) -> list[str]:
+        """The board types of the workshop's own list that are none of the usual boards."""
+        usual = {kind.casefold() for kind in bm.BOARD_TYPES}
+        found = dict.fromkeys(bm.board_of(m.type) for m in self._materials())
+        return [kind for kind in found if kind.casefold() not in usual]
+
     def fill_types(self) -> None:
-        """A tab per material type (the library's, then the stock's other names) and "All"; the add box's types."""
+        """A tab per board that has pieces in the list, and "All"; the add box's boards."""
         materials = self._materials()
-        kinds = bm.types(materials, [item.material for item in self.stock.items])
+        shown = self.shown.currentData()
+        counts: dict[str, int] = {}
+        for item in self.stock.items:
+            if shown == "all" or (shown == "in") == (item.status == "in"):
+                kind = self.board(item.material, materials)
+                counts[kind] = counts.get(kind, 0) + 1
+        kinds = [*bm.BOARD_TYPES, *self._own_types()]
         current = self.type_bar.tabData(self.type_bar.currentIndex()) if self.type_bar.count() else ""
         self.type_bar.blockSignals(True)
         while self.type_bar.count():
             self.type_bar.removeTab(0)
         self.type_bar.addTab(tr("All"))
         self.type_bar.setTabData(0, "")
-        for kind in kinds:
-            count = sum(1 for item in self.stock.on_rack() if bm.type_of(materials, item.material) == kind)
-            index = self.type_bar.addTab(f"{material_label(kind)} ({count})" if count else material_label(kind))
+        for kind in [k for k in (*kinds, OTHER) if k in counts]:
+            text = tr("Other") if kind == OTHER else material_label(kind)
+            index = self.type_bar.addTab(f"{text} ({counts[kind]})")
             self.type_bar.setTabData(index, kind)
         found = next((i for i in range(self.type_bar.count()) if self.type_bar.tabData(i) == current), 0)
         self.type_bar.setCurrentIndex(found)
         self.type_bar.blockSignals(False)
-        chosen = self.add_type.currentText()
+        chosen = self.add_type.currentData()
         self.add_type.blockSignals(True)
         self.add_type.clear()
-        self.add_type.addItems([material_label(kind) for kind in kinds])
-        self.add_type.setCurrentText(chosen or (material_label(kinds[0]) if kinds else ""))
+        for kind in kinds:
+            self.add_type.addItem(material_label(kind), kind)
+        self.add_type.setCurrentIndex(max(0, self.add_type.findData(chosen)))
         self.add_type.blockSignals(False)
         self._type_changed()
 
+    def forget_type(self) -> None:
+        """A board type of one's own (a slip of the keyboard) out of the material list, with its materials."""
+        from mobilya.ui.fields import ask
+        kind = self.add_type.currentData()
+        if kind not in self._own_types():
+            return
+        gone = [m for m in self._materials() if bm.board_of(m.type).casefold() == kind.casefold()]
+        if ask(self, tr("Board type"), tr("Take {type} out of the lists, with its {count} materials? Pieces of it in "
+                                          "the stock stay, under Other.", type=kind, count=len(gone)), True):
+            self.remove_type(kind)
+
+    def remove_type(self, kind: str) -> bool:
+        kept = [m for m in self._materials() if bm.board_of(m.type).casefold() != kind.casefold()]
+        if not self.save_library(kept, quiet=True):
+            return False
+        self.say(tr("{type} is out of the lists.", type=kind))
+        return True
+
+    def set_board_type(self, kind: str) -> bool:
+        """The material of the chosen pieces is this board from now on (kept in the material list)."""
+        items = [self.stock.item(code) for code in self.selected()]
+        names = list(dict.fromkeys(item.material for item in items if item is not None))
+        if not names or not kind or kind == OTHER:
+            return False
+        codes, materials = self.selected(), self._materials()
+        for name in names:
+            entry = bm.find(materials, name)
+            if entry is None:
+                known = self.catalog.board_material(name)
+                colour = known.colour or (name if known.type == name else "")
+                materials = [*materials, replace(known, name=name, type=kind, colour=colour)]
+            else:
+                materials = [replace(m, type=kind) if m is entry else m for m in materials]
+        if not self.save_library(materials, quiet=True):
+            return False
+        self.type_bar.setCurrentIndex(next((i for i in range(self.type_bar.count())
+                                            if self.type_bar.tabData(i) == kind), 0))
+        self.fill(codes)
+        self.say(tr("{material} lies under {type} now.", material=", ".join(map(material_label, names)),
+                    type=material_label(kind)))
+        return True
+
     def _type_changed(self) -> None:
-        kind = material_typed(self.add_type.currentText().strip())
+        """The colours of the chosen board: the library's, then the decors of it in the stock and in the project."""
+        kind = self.add_type.currentData() or ""
+        self.forget_button.setVisible(kind in self._own_types())
+        materials = self._materials()
         chosen = self.add_colour.currentText()
         self.add_colour.blockSignals(True)
         self.add_colour.clear()
-        for material in self._materials():
-            if material.type.casefold() == kind.casefold():
-                self.add_colour.addItem(swatch(material.hex or PLAIN), material_label(material.colour))
+        listed = set()
+        for material in materials:
+            if bm.board_of(material.type).casefold() == kind.casefold():
+                plain = material.type.casefold() == kind.casefold()
+                self.add_colour.addItem(swatch(material.hex or PLAIN), material_label(
+                    material.colour if plain else material.name), material.name)
+                listed.add(material.name.casefold())
+        for name in dict.fromkeys([i.material for i in self.stock.items] + [row.material for row in self._rows()]):
+            if name.casefold() not in listed and name.casefold() != kind.casefold() \
+                    and self.board(name, materials) == kind:
+                self.add_colour.addItem(swatch(self.catalog.board_material(name).hex or PLAIN), material_label(name), name)
         index = self.add_colour.findText(chosen)
         self.add_colour.setCurrentIndex(index if index >= 0 else 0)
         self.add_colour.blockSignals(False)
         self._sheet_size()
 
     def add_material_name(self) -> str:
-        """The material the add box makes: the library's name of that type and colour, else "Type Colour"."""
-        kind = material_typed(self.add_type.currentText().strip())
-        colour = material_typed(self.add_colour.currentText().strip())
+        """The material the add box makes: the one chosen in the list, else "Type Colour"."""
+        kind = self.add_type.currentData() or ""
+        text = self.add_colour.currentText().strip()
+        index = self.add_colour.findText(text)
+        if text and index >= 0 and self.add_colour.itemData(index):
+            return self.add_colour.itemData(index)
+        colour = material_typed(text)
         entry = next((m for m in self._materials() if m.type.casefold() == kind.casefold()
                       and m.colour.casefold() == colour.casefold()), None)
         return entry.name if entry is not None else bm.default_name(kind, colour)
@@ -403,8 +531,10 @@ class StockDialog(QDialog):
     def _kind_changed(self) -> None:
         sheets = self.add_kind.currentData() == "sheet"
         self.add_count.setEnabled(sheets)
-        if sheets:
-            self._sheet_size()
+        if not sheets:
+            self.add_count.setValue(1)
+        self._sheet_size()
+        self._show_size()
 
     def _sheet_size(self) -> None:
         """Whole sheets start from the catalogue's sheet size of that board."""
@@ -413,13 +543,15 @@ class StockDialog(QDialog):
         sheet = self.catalog.sheet_for(self.add_material_name(), self.add_thickness.value())
         self.add_length.setValue(sheet.length)
         self.add_width.setValue(sheet.width)
+        self._show_size()
+        self.own_size.setVisible(self.add_size.currentData() is None)
 
     def _fill_sizes(self) -> None:
         from mobilya import units
         from mobilya.services import sheet_sizes as ss
         self.add_size.blockSignals(True)
         self.add_size.clear()
-        self.add_size.addItem(tr("Typed"), None)
+        self.add_size.addItem(tr("Another size…"), None)
         for size in ss.size_choices(self.catalog):
             self.add_size.addItem(units.sizes((size.length, size.width), " × "), size.key)
             self.add_size.setItemData(self.add_size.count() - 1, tr(size.note), Qt.ItemDataRole.ToolTipRole)
@@ -430,6 +562,9 @@ class StockDialog(QDialog):
         if key:
             self.add_length.setValue(key[0])
             self.add_width.setValue(key[1])
+        self.own_size.setVisible(not key)
+        if not key:
+            self.add_length.setFocus()
 
     def _show_size(self) -> None:
         """The size list on the typed size (either way round), else on "Typed"."""
@@ -439,18 +574,22 @@ class StockDialog(QDialog):
         typed = (self.add_length.value(), self.add_width.value())
         found = next((i for i in range(1, self.add_size.count()) if ss.same(self.add_size.itemData(i), typed)), 0)
         self.add_size.setCurrentIndex(found)
+        if not found or self.add_kind.currentData() == "offcut":
+            self.own_size.setVisible(True)
 
     # ------------------------------------------------------------------ the list
     def _items(self) -> list[st.StockItem]:
         shown = self.shown.currentData()
         kind = self.type_bar.tabData(self.type_bar.currentIndex()) if self.type_bar.count() else ""
-        text = self.filter_input.text().strip().casefold()
+        text = self.find_input.text().strip().casefold()
         materials = self._materials()
         items = [item for item in self.stock.items if shown == "all" or (shown == "in") == (item.status == "in")]
         if kind:
-            items = [item for item in items if bm.type_of(materials, item.material) == kind]
+            items = [item for item in items if self.board(item.material, materials) == kind]
+        coded = st.find(self.stock, text) if text else None
         return [item for item in items
-                if not text or text in item.material.casefold() or text in material_label(item.material).casefold()]
+                if not text or item is coded or text in item.material.casefold() or text in item.code.casefold()
+                or text in material_label(item.material).casefold() or text in item.place.casefold()]
 
     def _cell(self, text: str, data: Any, editable: bool = False, number: bool = False) -> QTableWidgetItem:
         cell = QTableWidgetItem(text)
@@ -497,15 +636,15 @@ class StockDialog(QDialog):
             rows = []
             for row, group in enumerate(found):
                 codes = list(group.codes)
-                values = (group.material, i18n.number(group.thickness), i18n.number(group.length),
-                          i18n.number(group.width), kind_text(group.kind), str(group.count), f"{group.area:.2f}",
-                          state_text(group.status), ", ".join(group.places), codes_text(group.codes))
+                kind = kind_text(group.kind) + ("" if group.status == "in" else f" · {state_text(group.status)}")
+                values = (group.material, i18n.number(group.thickness), units.sizes((group.length, group.width), " × "),
+                          kind, str(group.count), ", ".join(group.places))
                 for column, value in enumerate(values):
                     cell = self._material_cell(value, codes) if column == 0 else \
-                        self._cell(value, codes, number=column in (1, 2, 3, 5, 6))
+                        self._cell(value, codes, number=column in (1, 4))
                     self.table.setItem(row, column, cell)
                 rows.append(codes)
-            stretch = 9
+            stretch = 0
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(stretch, QHeaderView.ResizeMode.Stretch)
@@ -529,8 +668,27 @@ class StockDialog(QDialog):
         rows = sorted({index.row() for index in self.table.selectionModel().selectedRows()})
         return [code for row in rows if self.table.item(row, 0) for code in self.table.item(row, 0).data(ROLE)]
 
+    def _show_board(self, codes: list[str]) -> None:
+        """The chosen pieces' board type, and what can be done with them."""
+        self.details_box.setVisible(bool(codes))
+        for button in (self.labels_button, self.scrap_button, self.back_button, self.delete_button):
+            button.setEnabled(bool(codes) and (self.readable or button is self.labels_button))
+        states = {self.stock.item(code).status == "in" for code in codes}
+        self.back_button.setVisible(False in states)
+        self.scrap_button.setVisible(False not in states)
+        kinds = {self.board(self.stock.item(code).material) for code in codes}
+        self.board_type.clear()
+        for kind in [*bm.BOARD_TYPES, *self._own_types()]:
+            self.board_type.addItem(material_label(kind), kind)
+        if len(kinds) != 1 or OTHER in kinds:
+            self.board_type.insertItem(0, tr("Choose…"), OTHER)
+            self.board_type.setCurrentIndex(0)
+        else:
+            self.board_type.setCurrentIndex(self.board_type.findData(next(iter(kinds))))
+
     def show_details(self) -> None:
         codes = self.selected()
+        self._show_board(codes)
         self.history.clear()
         if len(codes) != 1:
             items = [self.stock.item(code) for code in codes]
@@ -568,6 +726,8 @@ class StockDialog(QDialog):
         text = self.find_input.text()
         item = st.find(self.stock, text)
         self.find_input.selectAll()
+        if item is None and self.table.rowCount():
+            return                              # a word: the list shows what it finds
         if item is None:
             self.say(tr("No piece with the code {code}.", code=text.strip()), False)
             return
@@ -578,6 +738,8 @@ class StockDialog(QDialog):
             self.shown.blockSignals(True)
             self.shown.setCurrentIndex(self.shown.findData("all"))
             self.shown.blockSignals(False)
+        self.type_bar.blockSignals(True)
+        self.fill_types()
         self.type_bar.blockSignals(True)
         self.type_bar.setCurrentIndex(0)
         self.type_bar.blockSignals(False)
@@ -624,11 +786,8 @@ class StockDialog(QDialog):
         self._keep(stock, tr("{code} corrected.", code=code), [code])
 
     def add(self) -> None:
-        kind = material_typed(self.add_type.currentText().strip())
+        kind = self.add_type.currentData()
         colour = material_typed(self.add_colour.currentText().strip())
-        if not kind:
-            self.say(tr("Choose or type a material type first."), False)
-            return
         material = self.add_material_name()
         values = (material, self.add_thickness.value(), self.add_length.value(), self.add_width.value())
         try:
@@ -642,9 +801,14 @@ class StockDialog(QDialog):
             return
         defined = ""
         if bm.find(self._materials(), material) is None:      # a new type or colour: into the library too
-            if self.save_library(self._materials() + [BoardMaterial(material, kind, colour)], quiet=True):
+            entry = self.catalog.board_material(material)       # a shipped decor colour keeps its look
+            if entry.type.casefold() != kind.casefold() or not entry.hex:
+                entry = BoardMaterial(material, kind, colour)
+            if material not in {self.add_colour.itemData(i) for i in range(self.add_colour.count())} \
+                    and self.save_library(self._materials() + [entry], quiet=True) and not entry.hex:
                 defined = " " + tr("{material} is a new material: give it its colour on the Materials tab.",
                                    material=material)
+        self.find_input.clear()
         self.shown.setCurrentIndex(self.shown.findData("in"))
         if self._keep(stock, tr("{count} pieces added: {codes}. Print their labels with the barcode.",
                                 count=len(codes), codes=", ".join(codes)) + defined, codes):
@@ -669,9 +833,15 @@ class StockDialog(QDialog):
         self._change(st.back, lambda codes: tr("Back on the rack: {codes}.", codes=codes))
 
     def delete(self) -> None:
+        from mobilya.ui.fields import ask
+        codes = self.selected()
+        if len(codes) > 1 and not ask(self, tr("Delete"), tr("Delete these {count} pieces from the stock?",
+                                                             count=len(codes)), True):
+            return
         self._change(st.delete, lambda codes: tr("Deleted: {codes}.", codes=codes))
 
     def _min_changed(self) -> None:
+        self._show_limit()
         stock = replace(self.stock, min_length=self.min_length.value(), min_width=self.min_width.value())
         if stock != self.stock:
             self._keep(stock, tr("Rests from {length} × {width} mm are kept as offcuts.",
@@ -716,7 +886,8 @@ class StockDialog(QDialog):
             self.project_text.setText(tr("The project has no parts to cut yet."))
             self.cut_button.setEnabled(False)
             return
-        self.cut = st.plan(rows, self.catalog, self.stock)
+        planned = getattr(self.controller, "stock_plan", None)          # as the Sheet plan tab cuts it
+        self.cut = planned(rows, self.stock) if callable(planned) else st.plan(rows, self.catalog, self.stock)
         self.project_text.setText(plan_text(self.cut))
         self.cut_button.setEnabled(self.readable)
 
@@ -730,6 +901,7 @@ class StockDialog(QDialog):
             self.refresh_project()
             return
         used = list(self.cut.used)
+        self.find_input.clear()
         if self._keep(stock, tr("The stock is updated: {used} pieces used, {count} offcuts in ({codes}).",
                                 used=len(used), count=len(codes), codes=", ".join(codes) or "—"), codes):
             self.new_codes = codes
@@ -951,10 +1123,15 @@ class StockDialog(QDialog):
             self._library_edited()
 
     def remove_material(self) -> None:
+        """December 2026: out of the list and kept so at once (it needed "Save the materials" too, easily missed)."""
         row = self.library_table.currentRow()
-        if row >= 0:
-            self.library_table.removeRow(row)
-            self._library_edited()
+        if row < 0:
+            self.say(tr("Choose a material in the list first."), False)
+            return
+        name = self.library_table.item(row, 3).text()
+        self.library_table.removeRow(row)
+        if self.save_library(quiet=True):
+            self.say(tr("{material} is out of the list.", material=material_label(name)))
 
     def save_library(self, materials: list[BoardMaterial] | None = None, quiet: bool = False) -> bool:
         try:
@@ -1233,12 +1410,18 @@ def plan_text(cut: st.StockPlan) -> str:
         buy = sum(1 for layout in layouts if not layout.stock_code)
         rests = [rest for i in indexes for rest in cut.offcuts_of(i)]
         waste = sum(cut.waste[i].waste for i in indexes)
-        text = f"{material} {i18n.number(thickness)} mm: "
+        text = f"{material_label(material)} {i18n.number(thickness)} mm: "
         bits = []
         if codes:
             bits.append(tr("from the stock {codes}", codes=", ".join(codes)))
         if buy:
-            bits.append(tr("{count} new sheets to buy", count=buy))
+            sizes: dict[str, int] = {}
+            for layout in layouts:
+                if not layout.stock_code:
+                    size = units.sizes((layout.sheet_length, layout.sheet_width), " × ")
+                    sizes[size] = sizes.get(size, 0) + 1
+            bits.append(tr("{count} new sheets to buy", count=buy) + " (" + ", ".join(
+                size if len(sizes) == 1 else f"{count} × [{size}]" for size, count in sizes.items()) + ")")
         bits.append(tr("{count} offcuts left", count=len(rests)) + (" (" + ", ".join(
             f"{i18n.number(r.length)}×{i18n.number(r.width)}" for r in rests) + ")" if rests else ""))
         bits.append(tr("waste {area} m²", area=f"{waste:.2f}"))

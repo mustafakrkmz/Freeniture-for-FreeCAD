@@ -23,7 +23,7 @@ def test_sheets_in_the_stock_the_project_cut_from_them_and_the_offcuts_back(wind
     dialog.add_button.click()
     assert [i.code for i in st.load(window.settings.data_dir).on_rack()] == ["ST000001", "ST000002"]
     assert dialog.new_codes == ["ST000001", "ST000002"]
-    assert dialog.table.rowCount() == 1 and dialog.table.item(0, 5).text() == "2"      # pieces alike: one row
+    assert dialog.table.rowCount() == 1 and dialog.table.item(0, 4).text() == "2"      # pieces alike: one row
     dialog.table.selectRow(0)
     assert dialog.selected() == ["ST000001", "ST000002"]
     # A scanner types the code and Enter.
@@ -158,3 +158,50 @@ def test_this_part_shows_the_stock_of_each_material(window):
     picker.setCurrentText("Suntalam Ceviz")
     from mobilya.ui.stock_dialog import stock_note
     assert note.text() == stock_note(stock, "Suntalam Ceviz", [18])[0]
+
+
+def test_a_decor_lies_under_its_board_and_a_slip_of_the_keyboard_can_be_taken_out(window):
+    """December 2026: the offcuts of a matt decor were a board type of their own, and a wrong type stayed forever."""
+    from dataclasses import replace
+    from mobilya.services.board_materials import BoardMaterial, find
+    own = [*window.catalog.board_materials, BoardMaterial("fdsfs Beyaz", "fdsfs", "Beyaz")]
+    window.set_catalog(replace(window.catalog, board_materials=own))
+    stock, _ = st.add_offcut(st.Stock(), "Mat Panel Soft Touch Kiremit", 18, 600, 300, job="Mutfak")
+    stock, _ = st.add_offcut(stock, "DENEME", 18, 600, 300)
+    st.save(window.settings.data_dir, stock)
+    dialog = StockDialog(window, window._dialog_parent())
+
+    def tabs():
+        return [dialog.type_bar.tabData(i) for i in range(dialog.type_bar.count())]
+    assert tabs() == ["", "MDF Lam", "?"]                    # no empty tabs, no tab of the decor's or the slip's own
+    dialog.open_add_button.setChecked(True)
+    dialog.add_type.setCurrentText("fdsfs")
+    assert dialog.forget_button.isVisibleTo(dialog) and dialog.remove_type("fdsfs")
+    assert dialog.add_type.findText("fdsfs") < 0 and find(window.catalog.board_materials, "fdsfs Beyaz") is None
+    # The decor is on chipboard here: chosen once, kept with its colour.
+    dialog.find_input.setText("kiremit")
+    assert dialog.table.rowCount() == 1
+    dialog.table.selectRow(0)
+    assert dialog.board_type.currentData() == "MDF Lam" and dialog.set_board_type("Suntalam")
+    assert tabs() == ["", "Suntalam", "?"]
+    entry = find(window.catalog.board_materials, "Mat Panel Soft Touch Kiremit")
+    assert entry.type == "Suntalam" and entry.hex
+    dialog.close()
+
+
+def test_the_cnc_plan_from_the_stock_is_the_one_on_the_screen(window, tmp_path):
+    material = window.analysis.rows[0].material
+    stock, _ = st.add_sheets(st.Stock(), material, 18, 3660, 1830, 3)
+    st.save(window.settings.data_dir, stock)
+    window.stock_check.setChecked(True)
+    try:
+        assert window.export_cnc_path(tmp_path / "cnc", ("sheet_dxf",), "project") is not None
+        assert window.router_check.isChecked()               # the screen follows what was written
+        shown = [(l.stock_code, l.sheet_length) for l in window.sheet_plan.layouts]
+        files = sorted(p.stem for p in (tmp_path / "cnc").glob("*SH*.dxf"))
+        assert [f.split("__")[-1] for f in files if "__ST" in f] == [code for code, _ in shown if code]
+        assert len(files) == len(shown) and ("ST000001", 3660) in shown
+        assert StockDialog(window, window._dialog_parent()).cut.used == [code for code, _ in shown if code]
+    finally:
+        window.router_check.setChecked(False)
+        window.stock_check.setChecked(False)

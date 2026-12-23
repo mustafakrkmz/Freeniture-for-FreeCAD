@@ -36,6 +36,39 @@ def test_boards_are_put_in_many_thicknesses_and_keep_what_is_not_given():
     assert not catalog.sheet_for("MDF Lam Beyaz", 8).known and catalog.sheet_for("MDF Lam Beyaz", 18).known
 
 
+def _row(name, length, width, quantity=1, start=1):
+    from mobilya.services.cutlist import CutlistRow
+    ids = ",".join(f"M1-{start + i:02d}" for i in range(quantity))
+    return CutlistRow(name, quantity, length, width, 18, "MDF Lam Beyaz", part_id=ids)
+
+
+def test_a_board_in_several_sizes_is_planned_on_the_size_that_costs_least():
+    """December 2026: 2800 × 2100 and 3660 × 1830 of one board."""
+    import json
+    from mobilya.services.costing import estimate
+    from mobilya.services.nesting import layout_problems, nest
+    catalog = ss.put(Catalog(), "MDF Lam Beyaz", [18], 2800, 2100, 1500)
+    catalog = ss.put(catalog, "MDF Lam Beyaz", [18], 3660, 1830, 1700, add=True)
+    sheet = catalog.sheet_for("MDF Lam Beyaz", 18)
+    assert sheet.sizes == ((2800, 2100, 1500), (3660, 1830, 1700))
+    assert Catalog.from_json(json.loads(json.dumps(catalog.to_json()))).sheet_for("MDF Lam Beyaz", 18) == sheet
+    short = nest([_row("Side", 2000, 600)], catalog)
+    assert [l.sheet_length for l in short.layouts] == [2800]
+    # A long worktop needs the long sheet, the sides the cheap one: a line of each in the cost.
+    rows = [_row("Long", 3500, 900, 2), _row("Side", 2700, 1000, 2, 3)]
+    both = nest(rows, catalog)
+    assert not both.oversized and sorted(l.sheet_length for l in both.layouts) == [2800, 3660]
+    assert sorted(p.key for l in both.layouts for p in l.placements) == [f"M1-0{i}" for i in range(1, 5)]
+    assert not [p for l in both.layouts for p in layout_problems(l, l.kerf)]
+    lines = [line for line in estimate(rows, both, [], catalog).lines if line.key[0] == "sheet"]
+    assert sorted(line.total for line in lines) == [1500, 1700]
+    # A price typed for one size stays with it; a size taken out leaves the other.
+    dearer = ss.put(catalog, "MDF Lam Beyaz", [18], 3660, 1830, 1800).sheet_for("MDF Lam Beyaz", 18)
+    assert dearer.sizes == ((2800, 2100, 1500), (3660, 1830, 1800))
+    left = ss.remove(catalog, "MDF Lam Beyaz", 18, (2800, 2100)).sheet_for("MDF Lam Beyaz", 18)
+    assert left.sizes == ((3660, 1830, 1700),)
+
+
 def test_my_boards_saves_a_board_in_two_thicknesses_with_the_racks_sheets(window):
     from mobilya.services.materials import load_catalog
     from mobilya.ui.material_manager import MaterialManager

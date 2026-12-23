@@ -176,7 +176,8 @@ been tried on the machine" until it has been checked on a real machine.
   overlap. The barcode and QR encoders are plain Python and tested against the published reference
   examples.
 - **DXF per sheet** (Sheet plan tab): one true-size drawing per sheet with every part in its place (closed outlines at
-  the saw size, holes, grooves, cut-outs, part IDs), for any CAM program.
+  the saw size, holes, grooves, cut-outs, part IDs), for any CAM program; cut from the board stock first when asked.
+- **Several sheet sizes per board**: the sheet plan takes the size that costs least, sheet by sheet.
 - **CNC** (Holes tab): **DXF** per drilled face (now also worktop cut-outs from the top and joint
   bolt pockets from below), **G-code** for 3-axis routers (GRBL, LinuxCNC/Mach-style, or ISO
   FANUC-style: `%` and an O number per program, a decimal point in every number, `T… M06` with

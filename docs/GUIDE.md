@@ -1724,7 +1724,8 @@ without asking.
   CAM program, with the sheet's border (layer `SHEET`), the closed outline of every part at its saw size (`OUTLINE`: run
   the cutter outside it), its holes, grooves and cut-outs, and the part IDs (`LABEL`). The parts lie as in the sheet
   programs, far enough apart for the cutter of the machine profile, so the sheets can differ from the saw plan on the
-  screen. Work on the other face and in the edges is listed in `README.txt`. The layer of an own connector's hole is named by the machine
+  screen. With **Cut from the stock** the offcuts and sheets of the stock are used first, and the file name ends with the
+  piece's stock code. Work on the other face and in the edges is listed in `README.txt`. The layer of an own connector's hole is named by the machine
   profile from its diameter and depth. Edge profiles, shaped parts and Formniture designs are in the CNC files too
   (see "Changing one part" in chapter 3, "Formniture: the door designer" and "Cutter Manager" below).
 
@@ -2328,30 +2329,33 @@ shipped types and plain colours are shown in the language of the interface; a pr
 
 **Stock.** Every sheet and offcut has its own code (like ST000012), printed on its label as a barcode.
 
-- A tab per material type on top (**All**, **Melamine chipboard (13)**, **Melamine MDF (2)**…). Pieces
-  of one material, colour, thickness and size are one row with their count ("Melamine chipboard Anthracite 18 · 2800 × 2100 · 4
-  sheets"). With **Each piece** every piece is a row with its code; material, thickness, size, place and note are
-  corrected there.
-- **Add to the stock:** a sheet or an offcut, **Type** and **Colour** (pick one or type a new colour: one not in the
-  library is added to it, and you give it its colour on the Materials tab), thickness, length (grain), width, how many
-  and the place (e.g. Rack A). A whole sheet starts at the catalogue's sheet size. The **Standard size** list (by
-  hand, the standard sizes, your own sizes) fills the length and the width; the box has two rows, so the window fits
-  a laptop screen. Every sheet gets its own code;
-  **Labels (PDF)…** prints the chosen pieces' labels with their barcode (in the label layout of the Production tab).
-- **Barcode or code:** scan a label with a barcode scanner or type the code and press Enter (12 is enough for
-  ST000012). The piece is selected; on the right, where it was cut from, the job it went into, the offcuts it left and
-  its whole history. A used sheet is found too: "where is the rest of that sheet?" is answered here.
+- On top, a tab for every board type that has pieces in the stock (**All**, **Melamine chipboard (13)**, **Melamine MDF
+  (2)**…). Matt, high-gloss and acrylic decors are faced MDF, so they lie under **Melamine MDF**; names of an unknown
+  type lie under **Other**. Pieces of one material, thickness and size are one row with their count. With **Each piece**
+  every piece is a row with its code; material, thickness, size, place and note are corrected there.
+- **＋ Add boards** opens the box that adds them: whole sheets or an offcut, **Board type**, **Colour** (pick one or type a
+  new one), thickness, size (**Another size…** when it is not in the list: type the length and the width), how many and
+  the place (e.g. Rack A). Every sheet gets its own code; **Labels (PDF)…** prints the chosen pieces' labels with their
+  barcode.
+- **The search field:** type a material and the list keeps what matches. Scan a label with a barcode scanner, or type the
+  code and press Enter (12 is enough for ST000012): the piece is selected, a used one too.
+- **The chosen piece:** on the right, where it was cut from, the job it went into, the offcuts it left and its history.
+  Change **Board type** there when it is wrong (your matt panel is on chipboard, say): every piece of that material moves
+  to the other tab.
+- **To take out a board type entered by mistake:** choose it in **＋ Add boards** and press the **✕** beside it. **Remove**
+  on the **Materials** tab takes out one material. Both are saved at once; the pieces in the stock stay.
 - **Scrapped** takes a damaged piece out, **Back on the rack** undoes a piece taken out by mistake, **Delete** removes
   an entry made by mistake. Every change is saved at once.
 - **This project:** the open project's saw plan is cut from the stock first: offcuts (the smallest that takes the
   part), then the stock's whole sheets, then new sheets. Per board: the codes used, the new sheets to buy, the offcuts
-  it leaves and the waste (m²). **Keep rests from** (300 × 100 mm by default) decides what is an offcut and what is
-  waste.
+  it leaves and the waste (m²). Click **Offcuts are kept from 300 × 100…** to change what is an offcut and what is waste.
 - **The job is cut: update the stock:** the sheets and offcuts of the plan leave the stock (with the job's name), the
   offcuts it leaves come in with new codes, their source the code of the sheet they were cut from. **Labels of the new
   offcuts…** prints their barcodes at once.
 - On the **Sheet plan** tab, **Cut from the stock** draws the plan from the stock: the title names the sheet or offcut
-  used, and the offcuts each sheet leaves are drawn dashed green with their size.
+  used, and the offcuts each sheet leaves are drawn dashed green with their size. **on the CNC** beside it keeps the
+  parts the cutter's width apart; the DXF per sheet and the sheet programs are cut from these same sheets. Writing them
+  ticks the box by itself, so **The job is cut** takes off the rack what the machine cut.
 
 **Materials of the parts.** Which part is cut from which material. On top, **the cabinet selected in the panel** or
 **the whole project**. On the left the parts (with their material's colour); **Select the same kind** picks all doors
@@ -2395,6 +2399,9 @@ management…**) opens a window with three tabs: **Project materials**, **My boa
   its own code, and where. **✓ Save** keeps the boards in the catalogue at once (the saw plan nests on this size, the
   cost table prices by it); **Remove** takes boards out of the list (one that came with the program comes back at its
   own size when the program opens).
+  A board can have **several sizes**: choose it in the list, click the other size, tick **I buy this size too** and save.
+  Each size is a row of the list. The sheet plan takes, sheet by sheet, the size that costs least (by the price when
+  every size has one, else by the area).
 - **Edge bands**: see "Edge bands" above.
 
 ![My boards](guide/en/57_my_boards.png)

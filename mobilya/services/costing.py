@@ -70,11 +70,17 @@ def merge_hardware(items: Iterable[HardwareItem]) -> list[HardwareItem]:
 def estimate(rows: list[CutlistRow], nesting: NestingResult, hardware: Iterable[HardwareItem],
              catalog: Catalog) -> CostEstimate:
     lines = []
-    for (material, thickness), count in sorted(nesting.sheet_counts().items()):
-        sheet = catalog.sheet_for(material, thickness)
-        lines.append(CostLine(tr("Sheet"), f"{material_label(material)} {i18n.number(thickness)} mm ({units.size(sheet.length)}×"
-                                           f"{units.size(sheet.width)})",
-                              count, tr("sheets"), sheet.price or None, ("sheet", material, thickness)))
+    counts: dict[tuple, int] = {}
+    for layout in nesting.layouts:          # December 2026: a line per size of a board bought in several
+        sheet = catalog.sheet_for(layout.material, layout.thickness)
+        size = next((i for i, s in enumerate(sheet.sizes) if s[:2] == (layout.sheet_length, layout.sheet_width)), 0)
+        key = (layout.material, layout.thickness, size)
+        counts[key] = counts.get(key, 0) + 1
+    for (material, thickness, size), count in sorted(counts.items()):
+        length, width, price = catalog.sheet_for(material, thickness).sizes[size]
+        key = ("sheet", material, thickness) + ((length, width) if size else ())
+        lines.append(CostLine(tr("Sheet"), f"{material_label(material)} {i18n.number(thickness)} mm ({units.size(length)}×"
+                                           f"{units.size(width)})", count, tr("sheets"), price or None, key))
     bands: dict[tuple[float, str], float] = {}
     for (thickness, code), metres in band_usage(rows).items():
         band = for_part(catalog.edge_bands, code, thickness)        # the boards' own band, or the thickness's default

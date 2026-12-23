@@ -516,14 +516,16 @@ def worktop_stem(piece, side: str, project_code: str = "") -> str:
 
 def export_cnc(entries: list[DrilledCabinet], folder: Path, profile: MachineProfile | None = None,
                formats: tuple[str, ...] = ("dxf",), worktops: list[FaceJob] | tuple = (), catalog=None,
-               sheet_rows=None, project_code: str = "", boards: list[FaceJob] | tuple = ()) -> CncResult:
+               sheet_rows=None, project_code: str = "", boards: list[FaceJob] | tuple = (),
+               stock: tuple | list = ()) -> CncResult:
     """Create a NEW folder with one file per face and format, the hole list and a short readme.
 
     `formats` from FORMATS; `worktops` are worktop face jobs (``machining.worktop_jobs``). Without a
     profile and with DXF only the folder is the same as before stage E3. "sheet" (E+) adds one
     program and SVG per sheet of the router plan of `sheet_rows` (cut-list rows with IDs; default:
     the parts of `entries`), nested with the sheet sizes, kerf and trim of `catalog`. Stage BP1: `boards` are the
-    reference faces of the bound parts (``services.bound.face_jobs``): their outline, no holes yet.
+    reference faces of the bound parts (``services.bound.face_jobs``): their outline, no holes yet. December 2026:
+    `stock`: the workshop's sheets and offcuts the sheet programs and drawings are cut from first.
     """
     from mobilya.services.edge_cnc import edge_jobs, fixture_profile, generate_edge, validate_edge
     from mobilya.services.gcode import generate, machine_time, validate
@@ -608,7 +610,8 @@ def export_cnc(entries: list[DrilledCabinet], folder: Path, profile: MachineProf
     flips: list = []
     sheet_text = ""
     if {"sheet", "sheet_dxf"} & set(formats):       # one plan for the programs and the drawings
-        sources, plan = _router_plan(entries, profile, worktops, catalog, sheet_rows, project_code, warnings)
+        sources, plan = _router_plan(entries, profile, worktops, catalog, sheet_rows, project_code, warnings,
+                                     stock)
     if "sheet_dxf" in formats:
         sheet_text, sheet_files = _export_sheet_drawings(entries, folder, profile, catalog, sources, plan, boards)
         files += sheet_files
@@ -795,12 +798,12 @@ def _time_section(stats: list[ProgramStats], profile: MachineProfile) -> str:
 
 
 def _router_plan(entries, profile: MachineProfile, worktops, catalog, sheet_rows, project_code: str,
-                 warnings: list[str]) -> tuple[dict, Any]:
+                 warnings: list[str], stock=()) -> tuple[dict, Any]:
     """The parts' faces and the router sheets they lie on, for the sheet programs and the sheet drawings."""
     from mobilya.services.sheet_cnc import entry_rows, part_sources, sheet_plan
     rows = list(sheet_rows) if sheet_rows is not None else entry_rows(entries)
     sources = part_sources(entries, worktops)
-    plan, problems = sheet_plan(rows, catalog, profile, sources, project_code)
+    plan, problems = sheet_plan(rows, catalog, profile, sources, project_code, stock)
     warnings += problems
     warnings += [tr("Part that does not fit on a sheet: {part}", part=part) for part in plan.oversized]
     return sources, plan

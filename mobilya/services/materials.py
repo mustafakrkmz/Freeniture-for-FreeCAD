@@ -50,8 +50,35 @@ class SheetMaterial:
     kind: str = ""              # SHEET_KINDS
     product: str = ""
     source: str = ""
+    # December 2026: the other sizes this board is bought in, (length, width, price per sheet) each; the plan takes
+    # the size that costs least for the parts (``nesting``).
+    others: tuple = ()
+
+    @property
+    def sizes(self) -> tuple[tuple[float, float, float], ...]:
+        """Every size it is bought in, (length, width, price), its own first."""
+        return ((self.length, self.width, self.price), *self.others)
+
+    def in_size(self, length: float, width: float, price: float) -> "SheetMaterial":
+        """The board in this one size only."""
+        return replace(self, length=length, width=width, price=price, others=())
+
+    def _check_others(self) -> None:
+        try:
+            others = tuple((float(l), float(w), float(p)) for l, w, p in self.others)
+        except (TypeError, ValueError):
+            others = ((0.0, 0.0, 0.0),)
+        for length, width, price in others:
+            if not (0 < length < math.inf and 0 < width < math.inf):
+                raise FurnitureError(tr("Catalog: {material} {field} must be positive.",
+                                        material=material_names.shown(self.material), field="others"))
+            if not 0 <= price < math.inf:
+                raise FurnitureError(tr("Catalog: the price of {material} cannot be negative.",
+                                        material=material_names.shown(self.material)))
+        object.__setattr__(self, "others", others)
 
     def __post_init__(self) -> None:
+        self._check_others()
         for name in SHEET_INFO:
             value = getattr(self, name)
             if not isinstance(value, str) or len(value) > 300:
@@ -206,6 +233,8 @@ class Catalog:
             data.pop("board_materials")
         for sheet in data["sheets"]:
             sheet.pop("known", None)
+            if not sheet.get("others"):         # one size: the file stays as before
+                sheet.pop("others", None)
             for name in SHEET_INFO:
                 if not sheet.get(name):
                     sheet.pop(name, None)

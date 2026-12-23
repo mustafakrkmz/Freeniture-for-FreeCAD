@@ -27,10 +27,15 @@ Stock (October 2026): ``stock`` lists the workshop's own pieces (``services.stoc
 sheets, each with its code). The saw plan opens them before a new sheet is bought: offcuts first (the smallest that
 takes the part), then the stock's whole sheets, then new sheets of the catalogue's size. An offcut was cut clean on
 every side and has no edge trim. A layout keeps the code of the piece it is cut from (``stock_code``, "" for a sheet
-to buy). With stock the router plan is the saw plan too (its parts are the kerf apart).
+to buy). With stock the router plan is the saw plan too (its parts are the kerf apart); its offcuts keep a trim
+(``offcut_trim``), the cutter must stay on the board.
+
+Several sizes (December 2026): a board bought in more than one sheet size (``SheetMaterial.others``) is planned on each
+of them; every sheet then goes down to the cheapest size that still takes its parts, and the plan that costs least is
+kept (by the prices when every size has one, else by the area bought).
 """
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from itertools import product
 import math
@@ -296,8 +301,9 @@ def _stock_of(stock: Iterable, material: str, thickness: float) -> list:
     return sorted(found, key=lambda item: (item.kind != "offcut", item.length * item.width, item.code))
 
 
-def _opened(item, catalog: Catalog, material: str, thickness: float, price: float) -> SheetLayout:
-    trim = 0.0 if item.kind == "offcut" else catalog.trim
+def _opened(item, catalog: Catalog, material: str, thickness: float, price: float,
+            offcut_trim: float = 0.0) -> SheetLayout:
+    trim = offcut_trim if item.kind == "offcut" else catalog.trim
     return SheetLayout(material, thickness, item.length, item.width, trim, catalog.kerf, price,
                        _free=[(trim, trim, item.length - 2 * trim, item.width - 2 * trim)], stock_code=item.code,
                        offcut=item.kind == "offcut")
@@ -386,7 +392,7 @@ SAW_PICKS = ("first", "fullest")
 
 
 def _saw_plan(pieces: list[Piece], catalog: Catalog, material: str, thickness: float, stock: list, order, score: str,
-              split: str, pick: str) -> tuple[list[SheetLayout], list[str]]:
+              split: str, pick: str, offcut_trim: float = 0.0) -> tuple[list[SheetLayout], list[str]]:
     """One saw plan of a board's pieces: (layouts, the pieces too big for a sheet)."""
     sheet = catalog.sheet_for(material, thickness)
     usable = (sheet.length - 2 * catalog.trim, sheet.width - 2 * catalog.trim)
@@ -397,11 +403,11 @@ def _saw_plan(pieces: list[Piece], catalog: Catalog, material: str, thickness: f
         targets = own if pick == "first" else sorted(own, key=lambda layout: -layout.utilization)
         if any(_place(layout, piece, score, split) for layout in targets):
             continue
-        item = next((item for item in waiting if _fits(piece, *_opened(item, catalog, material, thickness,
-                                                                         0.0)._free[0][2:])), None)
+        item = next((item for item in waiting if _fits(piece, *_opened(item, catalog, material, thickness, 0.0,
+                                                                         offcut_trim)._free[0][2:])), None)
         if item is not None:
             waiting.remove(item)
-            layout = _opened(item, catalog, material, thickness, sheet.price)
+            layout = _opened(item, catalog, material, thickness, sheet.price, offcut_trim)
         elif _fits(piece, *usable):
             layout = SheetLayout(material, thickness, sheet.length, sheet.width, catalog.trim, catalog.kerf,
                                  sheet.price, _free=[(catalog.trim, catalog.trim, *usable)])
@@ -424,7 +430,8 @@ def _plan_key(layouts: list[SheetLayout], goal: str) -> tuple:
 
 
 def nest(rows: Iterable[CutlistRow], catalog: Catalog, method: str = "guillotine",
-         holes_of: HolesOf | None = None, stock: Iterable = (), goal: str | None = None) -> NestingResult:
+         holes_of: HolesOf | None = None, stock: Iterable = (), goal: str | None = None,
+         offcut_trim: float = 0.0) -> NestingResult:
     """The sheets of ``rows``: guillotine cuts (the saw plan), or E++ ``"free"`` (router: see the docstring);
     ``stock``: the workshop's pieces, used before new sheets (see the docstring); ``goal``: "waste" or "offcut" (the
     catalogue's ``nest_goal`` when not given)."""
@@ -432,6 +439,9 @@ def nest(rows: Iterable[CutlistRow], catalog: Catalog, method: str = "guillotine
     goal = goal or getattr(catalog, "nest_goal", "waste")
     if goal not in GOALS:
         goal = "waste"
+    rows = list(rows)
+    if any(catalog.sheet_for(row.material, row.thickness).others for row in rows):
+        return _nest_sizes(rows, catalog, method, holes_of, stock, goal, offcut_trim)
     if method == "free" and not stock:
         return _nest_free(rows, catalog, holes_of or _no_holes)
     # Spellings of one board ("Suntalam", "suntalam ") share its sheets; the first spelling is shown.
@@ -469,7 +479,8 @@ def nest(rows: Iterable[CutlistRow], catalog: Catalog, method: str = "guillotine
             if sequence in tried:
                 continue
             tried.add(sequence)
-            own, too_big = _saw_plan(pieces, catalog, material, thickness, waiting, order, score, split, pick)
+            own, too_big = _saw_plan(pieces, catalog, material, thickness, waiting, order, score, split, pick,
+                                     offcut_trim)
             # November 2026: a plan with more sheets to buy, or more sheets, never wins: its offcuts are not looked at.
             if best is not None and (sum(1 for layout in own if not layout.stock_code), len(own)) > best[0][:2]:
                 continue
@@ -483,6 +494,68 @@ def nest(rows: Iterable[CutlistRow], catalog: Catalog, method: str = "guillotine
         layouts.extend(best[1])
         oversized.extend(best[2])
     return NestingResult(layouts, oversized, "free" if method == "free" else "guillotine")
+
+
+def _nest_sizes(rows: list[CutlistRow], catalog: Catalog, method: str, holes_of: HolesOf | None, stock: list,
+                goal: str, offcut_trim: float) -> NestingResult:
+    """``nest`` board by board, a board bought in several sizes on the sizes that cost least."""
+    groups: dict[tuple, list[CutlistRow]] = {}
+    for row in rows:
+        groups.setdefault(_key(row.material, row.thickness), []).append(row)
+    found = NestingResult([], [], "free" if method == "free" else "guillotine")
+    for group in groups.values():
+        sheet = catalog.sheet_for(group[0].material, group[0].thickness)
+        if sheet.others:
+            result = _best_sizes(group, sheet, catalog, method, holes_of, stock, goal, offcut_trim)
+        else:
+            result = nest(group, catalog, method, holes_of, stock, goal, offcut_trim)
+        found.layouts += result.layouts
+        found.oversized += result.oversized
+        found.inner.update(result.inner)
+    return found
+
+
+def _best_sizes(rows: list[CutlistRow], sheet, catalog: Catalog, method: str, holes_of: HolesOf | None, stock: list,
+                goal: str, offcut_trim: float) -> NestingResult:
+    singles: dict[str, CutlistRow] = {}             # each part on its own, by its ID: a sheet planned again
+    for row in rows:
+        ids = [bit.strip() for bit in row.part_id.split(",") if bit.strip()]
+        if len(ids) == row.quantity:
+            singles.update({key: replace(row, quantity=1, part_id=key) for key in ids})
+    priced = all(price > 0 for _, _, price in sheet.sizes)
+
+    def cost(length: float, width: float, price: float) -> float:
+        return price if priced else length * width
+
+    sizes = sorted(sheet.sizes, key=lambda size: cost(*size))
+    catalogs = {size: catalog.with_sheet(sheet.in_size(*size)) for size in sizes}
+    best = None
+    for size in sizes:
+        result = nest(rows, catalogs[size], method, holes_of, stock, goal, offcut_trim)
+        moved: dict[tuple, list[SheetLayout]] = {}
+        for index, layout in enumerate(result.layouts):
+            keys = [p.key for p in layout.placements]
+            if layout.stock_code or not all(key in singles for key in keys):
+                continue
+            for smaller in sizes[:sizes.index(size)]:
+                again = nest([singles[key] for key in keys], catalogs[smaller], method, holes_of, (), goal)
+                if len(again.layouts) == 1 and not again.oversized:
+                    result.layouts[index] = again.layouts[0]
+                    result.inner = {k: v for k, v in result.inner.items() if k not in keys} | again.inner
+                    moved.setdefault(smaller, []).append(again.layouts[0])
+                    break
+        for smaller, group in moved.items():            # half-empty sheets of one size: their parts together
+            keys = [p.key for layout in group for p in layout.placements]
+            again = nest([singles[key] for key in keys], catalogs[smaller], method, holes_of, (), goal)
+            if len(group) > len(again.layouts) and not again.oversized:
+                result.layouts = [l for l in result.layouts if not any(l is g for g in group)] + again.layouts
+                result.inner = {k: v for k, v in result.inner.items() if k not in keys} | again.inner
+        bought = [layout for layout in result.layouts if not layout.stock_code]
+        key = (len(result.oversized), round(sum(cost(l.sheet_length, l.sheet_width, l.price) for l in bought), 2),
+               len(bought))
+        if best is None or key < best[0]:
+            best = (key, result)
+    return best[1]
 
 
 def _groups(rows: Iterable[CutlistRow], catalog: Catalog) -> dict[tuple[str, float], list[Piece]]:

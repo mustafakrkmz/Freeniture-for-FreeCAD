@@ -21,10 +21,19 @@ from typing import Any, Iterable
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 
-__all__ = ["BoardMaterial", "checked", "default_name", "find", "names", "type_of", "types"]
+__all__ = ["BOARD_TYPES", "BoardMaterial", "board_of", "checked", "default_name", "find", "names", "type_of", "types"]
 
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 MAX_NAME = 120
+# December 2026: the boards a workshop buys, in the order the stock shows them; a decor's own type is one of them (a
+# matt, high-gloss or acrylic panel is a faced MDF), so a decor never makes a board type of its own.
+BOARD_TYPES = ("Suntalam", "MDF Lam", "MDF", "MDF Lake", "Kontrplak", "HDF", "Laminat Tezgah")
+_FACED = {"mat panel": "MDF Lam", "parlak panel": "MDF Lam", "akrilik panel": "MDF Lam"}
+
+
+def board_of(kind: str) -> str:
+    """The board a material type is: "Mat Panel" → "MDF Lam"; any other type itself."""
+    return _FACED.get(" ".join(str(kind).split()).casefold(), kind)
 
 
 def default_name(kind: str, colour: str) -> str:
