@@ -147,7 +147,7 @@ comes to the front, turns to the isometric view and fits everything in.
 
 ### Seeing inside and selecting behind: X-Ray, Select Through, Open / close
 
-**Freeniture ▸ View** (and the toolbar, beside **3D view**) has four buttons. None of them changes the model; they
+**Freeniture ▸ View** (and the toolbar, beside **3D view**) has five buttons. None of them changes the model; they
 change only what you see and select.
 
 - **X-Ray** (shortcut **X, R**): the visible parts of the furniture become 75 % transparent. Press again and every
@@ -169,6 +169,10 @@ change only what you see and select.
   click on a transparent part selects the first visible part behind it; **Ctrl+click** adds it to the selection
   (Ctrl+click it again to take it out). So two shelves behind a door are selected together with Ctrl+click. With plain
   X-Ray everything is transparent, so a click selects the front part.
+- **Show edge bands** (**X, B**): which edges are banded, on the model itself. The furniture becomes see-through and
+  every banded edge is drawn in a strong colour, one colour per band (not the band's own colour: white on white would
+  not show). A small key in the corner of the 3D view says which colour is which band and how many edges have it. The
+  strips follow a change of the cabinet, open with the doors and go with a hidden part. Press again to end it.
 - **Open / close** (**X, O**): opens the doors and drawers in the 3D view only. A door turns 90° out on its hinge
   edge; a drawer slides out by 70 % of its box's length; handles and glass go with them. With doors or drawers
   selected only those open, else every one in the document; press again to close them. The model, the Undo history,
@@ -2577,6 +2581,7 @@ a DXF) and drills.
 | The picture tip of a field | **Ctrl+F1** |
 | See inside the furniture | **X-Ray** (**X, R**) or **Smart X-Ray** (**X, A**) |
 | Select the part behind | **Shift+click** or **Select Through** (**X, S**) |
+| See which edges are banded | **Show edge bands** (**X, B**) |
 | Open the doors and drawers (view only) | **Open / close** (**X, O**) |
 | Show a cabinet's outside sizes | **Cabinet size** (**M, S**) |
 | Measure between two points | **Tape measure** (**M, T**); **Esc** or a right click ends it |

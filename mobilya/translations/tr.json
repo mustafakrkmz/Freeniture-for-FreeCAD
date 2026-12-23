@@ -7994,5 +7994,16 @@
  "{band} kept, but the parts in {cabinets} still have the old thickness: put the band on them again.": "{band} kaydedildi, ama {cabinets} içindeki parçalar hâlâ eski kalınlıkta: onlara bandı yeniden verin.",
  "{band} kept; the cut sizes of {count} parts follow it.": "{band} kaydedildi; {count} parçanın kesim ölçüsü de buna göre değişti.",
  "{first}, then {second}": "{first}, sonra {second}",
- "Change this band": "Bu bandı değiştir"
+ "Change this band": "Bu bandı değiştir",
+ "Banded edges: {bands}.": "Bantlı kenarlar: {bands}.",
+ "No edge of this project is banded.": "Bu projede bantlı kenar yok.",
+ "Orange": "Turuncu",
+ "Blue": "Mavi",
+ "Green": "Yeşil",
+ "Purple": "Mor",
+ "Red": "Kırmızı",
+ "Turquoise": "Turkuaz",
+ "Show edge bands": "Bantları göster",
+ "{band}: {count} edges": "{band}: {count} kenar",
+ "Which edges are banded, on the model: the furniture becomes see-through and every banded edge is drawn in a strong colour, a colour per band; press again for their own look back (nothing of the model changes)": "Hangi kenarların bantlı olduğunu modelin üzerinde gösterir: mobilya şeffaflaşır, bantlı her kenar canlı bir renkle çizilir (her bant ayrı renk). Yeniden basınca eski görünüm geri gelir; modelde hiçbir şey değişmez"
 }

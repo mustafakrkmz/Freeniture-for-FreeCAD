@@ -185,7 +185,7 @@ FreeCAD'i bilmeyenler için iki ölçme düğmesi araç çubuğunda (Freeniture)
 
 ### İçini görmek ve arkadakini seçmek: X-Ray, Arkadan Seç, Aç / kapat
 
-**Freeniture ▸ Görünüş** menüsünde (ve araç çubuğunda **3B görünüm**'ün yanında) dört düğme var. Hiçbiri modeli
+**Freeniture ▸ Görünüş** menüsünde (ve araç çubuğunda **3B görünüm**'ün yanında) beş düğme var. Hiçbiri modeli
 değiştirmez; yalnız görünüşü ve seçimi etkiler.
 
 - **X-Ray** (kısayol **X, R**): mobilyanın görünen parçaları %75 şeffaf olur. Yeniden basınca her parça kendi
@@ -207,6 +207,11 @@ değiştirmez; yalnız görünüşü ve seçimi etkiler.
   yaptığında, şeffaf parçaya düşen tıklama arkasındaki ilk görünen parçayı seçer; **Ctrl+tık** onu seçime ekler
   (yeniden Ctrl+tık çıkarır). Böylece kapağın arkasındaki iki rafı Ctrl+tık ile birlikte seçersiniz. Düz X-Ray'de her
   şey şeffaf olduğu için tıklama öndekini seçer.
+- **Bantları göster** (**X, B**): hangi kenarların bantlı olduğunu modelin üzerinde gösterir. Mobilya şeffaflaşır,
+  bantlı her kenar canlı bir renkle çizilir; her bant ayrı renktedir (bandın kendi rengi değildir, çünkü beyaz üstünde
+  beyaz görünmez). 3B görünümün köşesindeki küçük kutu hangi rengin hangi bant olduğunu ve kaç kenarda bulunduğunu
+  yazar. Dolap değişince çizgiler de değişir; açılan kapakla birlikte açılır, gizlenen parçayla gizlenirler. Kapatmak
+  için yeniden basın.
 - **Aç / kapat** (**X, O**): kapakları ve çekmeceleri yalnız 3B görünümde açar. Kapak menteşe kenarından 90° dışarı
   döner, çekmece kutusunun boyunun %70'i kadar dışarı kayar; kulplar ve camlar onlarla gelir; sürgülü kapaklar yana
   kayar. Seçili kapak ya da çekmece varsa yalnız onlar, yoksa belgedeki hepsi açılır; yeniden basınca kapanır.
@@ -2838,6 +2843,7 @@ başlatın ve tekrar deneyin. Sorun sürerse günlük dosyasıyla birlikte bize 
 | Formun 1–9. adımını açmak | **Alt+1** … **Alt+9** |
 | Bir alanın resimli ipucu | **Ctrl+F1** |
 | Mobilyanın içini görmek | **X-Ray** (**X, R**) ya da **Akıllı X-Ray** (**X, A**) |
+| Hangi kenarların bantlı olduğunu görmek | **Bantları göster** (**X, B**) |
 | Kapakları ve çekmeceleri açmak | **Aç / kapat** (**X, O**) |
 | Arkadaki parçayı seçmek | **Shift+tık** ya da **Arkadan Seç** (**X, S**) |
 | Dolabın dış ölçülerini görmek | **Dolap ölçüsü** (**M, S**) |

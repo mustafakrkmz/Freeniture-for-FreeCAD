@@ -107,7 +107,7 @@ class Layers:
 
     def __init__(self) -> None:
         self.original: dict[tuple[str, str], int] = {}
-        self.layers: dict[str, dict[tuple[str, str], int]] = {"xray": {}, "smart": {}, "peek": {}}
+        self.layers: dict[str, dict[tuple[str, str], int]] = {"xray": {}, "smart": {}, "peek": {}, "bands": {}}
         self.exempt: set[tuple[str, str]] = set()      # the selection under Smart X-Ray keeps its own value
         self.saving = False
 
@@ -726,6 +726,7 @@ class _DocumentObserver:
         record = layers()
         if record.saving:
             record.saving = False
+            record.apply()                              # "Show edge bands" keeps its see-through boards here too
             if xray_wanted():
                 _show_xray(True)
             update_smart()

@@ -148,6 +148,11 @@ def _xray(on: bool) -> None:
     xray.set_xray(on)
 
 
+def _show_bands(on: bool) -> None:
+    from mobilya.ui import band_view
+    band_view.set_bands_shown(workbench.app(), on)
+
+
 def _smart_xray(on: bool) -> None:
     from mobilya.ui import xray
     xray.set_smart(on)
@@ -332,6 +337,9 @@ COMMANDS = [
     _Command("Mobilya_SmartXRay", "Smart X-Ray", "The parts between you and the selection become transparent, "
              "again when the selection or the view changes; press again to end", "xray_smart", _smart_xray, None,
              "X, A", checkable=True),
+    _Command("Mobilya_ShowBands", "Show edge bands", "Which edges are banded, on the model: the furniture becomes "
+             "see-through and every banded edge is drawn in a strong colour, a colour per band; press again for their "
+             "own look back (nothing of the model changes)", "show_bands", _show_bands, None, "X, B", checkable=True),
     _Command("Mobilya_SelectThrough", "Select Through", "Select a part, face, edge or vertex behind the one in front: "
              "click, then choose from everything under the cursor (FreeCAD 1.1: its Clarify Selection). Quicker: "
              "Shift+click selects the part behind, again the next one back",
@@ -455,7 +463,7 @@ MENUS = [
     (("Holes and connectors",), ["Mobilya_Joints", "Mobilya_DrillHoles", "Separator", "Mobilya_HoleTemplates",
                                  "Mobilya_Connectors", "Mobilya_ProductionRules"]),
     (("View",), ["Mobilya_3DView", "Mobilya_OpenClose", "Separator", "Mobilya_XRay", "Mobilya_SmartXRay",
-                 "Mobilya_SelectThrough", "Separator", "Mobilya_CabinetSize", "Mobilya_Tape"]),
+                 "Mobilya_SelectThrough", "Separator", "Mobilya_ShowBands", "Mobilya_CabinetSize", "Mobilya_Tape"]),
     (("Outputs",), ["Mobilya_SendToProduction", "Mobilya_CNC", "Mobilya_Packing"]),
     (("Settings",), ["Mobilya_Settings", "Mobilya_Catalogues", "Separator", "Mobilya_Language", "Mobilya_TextSize"]),
     (("Help",), ["Mobilya_Lessons", "Mobilya_Guide", "Mobilya_Shortcuts", "Separator", "Mobilya_ReportProblem",
@@ -469,7 +477,7 @@ TOOLBARS = [
     ("Design", ["Mobilya_AddCabinet", "Mobilya_Apply", "Mobilya_Duplicate", "Mobilya_Delete", "Separator",
                 "Mobilya_Materials", "Mobilya_EdgeBands", "Mobilya_Stock"]),
     ("View", ["Mobilya_3DView", "Mobilya_OpenClose", "Mobilya_DrillHoles", "Separator", "Mobilya_XRay",
-              "Mobilya_SmartXRay", "Mobilya_SelectThrough", "Separator", "Mobilya_CabinetSize", "Mobilya_Tape"]),
+              "Mobilya_SmartXRay", "Mobilya_SelectThrough", "Separator", "Mobilya_ShowBands", "Mobilya_CabinetSize", "Mobilya_Tape"]),
     ("Outputs", ["Mobilya_Outputs", "Mobilya_SendToProduction"]),
     ("Help", ["Mobilya_FindCommand", "Mobilya_Settings", "Mobilya_Lessons", "Mobilya_Guide"]),
 ]

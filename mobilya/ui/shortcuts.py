@@ -8,8 +8,8 @@ from mobilya.i18n import tr
 
 # The commands with a key, by what they are for.
 ANYWHERE = ("Mobilya_FindCommand",)
-VIEW = ("Mobilya_XRay", "Mobilya_SmartXRay", "Mobilya_SelectThrough", "Mobilya_OpenClose", "Mobilya_CabinetSize",
-        "Mobilya_Tape")
+VIEW = ("Mobilya_XRay", "Mobilya_SmartXRay", "Mobilya_SelectThrough", "Mobilya_OpenClose", "Mobilya_ShowBands",
+        "Mobilya_CabinetSize", "Mobilya_Tape")
 
 
 def command_key(command) -> str:

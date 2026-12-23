@@ -102,6 +102,8 @@ def table_keys() -> set[str]:
     keys |= set(measure.KINDS.values())
     from mobilya.services import sheet_sizes                # November 2026: the standard sheet sizes
     keys |= {size.note for size in sheet_sizes.STANDARD_SIZES} | {sheet_sizes.OWN_SIZE}
+    from mobilya.ui import band_view
+    keys |= {name for name, _ in band_view.COLOURS}         # the key of "Show edge bands"
     from mobilya.ui import edge_band_dialog                 # the edge band page's quick buttons
     keys |= {text for text, _ in edge_band_dialog.QUICK} | set(edge_band_dialog.EDGE_WORDS.values())
     from mobilya.api.commands import cabinets as cabinet_commands
