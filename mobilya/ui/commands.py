@@ -106,6 +106,10 @@ def _text_size_settings() -> None:
     _settings_page("interface", _choose_text_size)
 
 
+def _shortcuts() -> None:
+    _settings_page("shortcuts", _open_guide)
+
+
 def _joints() -> None:
     workbench.show_panel()
     workbench.app().open_joints()
@@ -393,6 +397,8 @@ COMMANDS = [
              _with_app("open_catalogues"), None),
     _Command("Mobilya_About", "About Freeniture", "Version and licence", "mobilya", _about, None),
     _Command("Mobilya_Guide", "Guide", "Open the start guide", "guide", _open_guide, None),
+    _Command("Mobilya_Shortcuts", "Keyboard shortcuts…", "Every key and mouse shortcut of Freeniture in one list",
+             "shortcuts", _shortcuts, None),
     _Command("Mobilya_ReportProblem", "Report a problem", "Copy the versions and the latest lines of the log, to "
              "paste into an e-mail when something went wrong; the log file opens too", "report_problem",
              _report_problem, None),
@@ -435,47 +441,44 @@ COMMANDS = [
     _Command("Mobilya_OwnTemplates", "Own templates…", "Your workshop's templates: use, rename, duplicate, delete, "
              "import and export", "own_template", _own_templates, None),
 ]
-# November 2026: the menu and the toolbars in the order of the work: the project (new, open, save), the design (the
-# panel, the cabinets, their actions, the materials), the holes, the view (3D, X-Ray, open/close, measuring), the outputs
-# (drawings and lists, send to production), then the settings and the help. The search of every command comes first.
-# The exports that "Drawings and lists" holds with their options (drawing, drilling plan, report, cut list, hole list,
-# STEP, render) left the menu and the toolbars: they stay commands (``UNLISTED``), found by "Find a command…" and run by
-# the assistant and the lessons.
+# The menu and the toolbars. December 2026: a submenu per thing one works on, each short, in the order of the work: the
+# project, the cabinet, its materials, its holes, looking at it, the outputs; the settings and the help last. The windows
+# come first of all. The exports that "Drawings and lists" holds with their options (drawing, drilling plan, report, cut
+# list, hole list, STEP, render) and the render's settings (on its tab and in the settings) are in no menu: they stay
+# commands (``UNLISTED``), found by "Find a command…" and run by the assistant and the lessons.
 MENUS = [
-    ((), ["Mobilya_FindCommand", "Separator", "Mobilya_Panel", "Mobilya_Cabinets"]),
+    ((), ["Mobilya_FindCommand", "Separator", "Mobilya_Panel", "Mobilya_Cabinets", "Mobilya_Outputs"]),
     (("Project",), ["Mobilya_NewProject", "Mobilya_OpenProject", "Separator", "Mobilya_Save", "Mobilya_SaveAs"]),
-    (("Design",), ["Mobilya_AddCabinet", "Mobilya_Apply", "Mobilya_Duplicate", "Mobilya_Delete", "Mobilya_Bends",
-                   "Separator", "Mobilya_Materials", "Mobilya_EdgeBands", "Mobilya_Stock", "Separator",
-                   "Mobilya_SaveTemplate", "Mobilya_OwnTemplates"]),
-    (("Holes and connectors",), ["Mobilya_Joints", "Mobilya_HoleTemplates", "Mobilya_Connectors",
-                                 "Mobilya_ProductionRules", "Separator", "Mobilya_DrillHoles"]),
-    (("View",), ["Mobilya_3DView", "Separator", "Mobilya_XRay", "Mobilya_SmartXRay", "Mobilya_SelectThrough",
-                 "Mobilya_OpenClose", "Separator", "Mobilya_CabinetSize", "Mobilya_Tape"]),
-    (("Outputs",), ["Mobilya_Outputs", "Mobilya_SendToProduction", "Separator", "Mobilya_CNC", "Mobilya_Packing"]),
-    (("Settings",), ["Mobilya_Settings", "Separator", "Mobilya_Catalogues", "Mobilya_RenderSettings", "Separator",
-                     "Mobilya_Language", "Mobilya_TextSize"]),
-    (("Help",), ["Mobilya_Lessons", "Mobilya_Guide", "Mobilya_ReportProblem", "Separator", "Mobilya_About"]),
+    (("Cabinet",), ["Mobilya_AddCabinet", "Mobilya_Apply", "Mobilya_Duplicate", "Mobilya_Delete", "Separator",
+                    "Mobilya_Bends", "Separator", "Mobilya_SaveTemplate", "Mobilya_OwnTemplates"]),
+    (("Materials",), ["Mobilya_Materials", "Mobilya_EdgeBands", "Mobilya_Stock"]),
+    (("Holes and connectors",), ["Mobilya_Joints", "Mobilya_DrillHoles", "Separator", "Mobilya_HoleTemplates",
+                                 "Mobilya_Connectors", "Mobilya_ProductionRules"]),
+    (("View",), ["Mobilya_3DView", "Mobilya_OpenClose", "Separator", "Mobilya_XRay", "Mobilya_SmartXRay",
+                 "Mobilya_SelectThrough", "Separator", "Mobilya_CabinetSize", "Mobilya_Tape"]),
+    (("Outputs",), ["Mobilya_SendToProduction", "Mobilya_CNC", "Mobilya_Packing"]),
+    (("Settings",), ["Mobilya_Settings", "Mobilya_Catalogues", "Separator", "Mobilya_Language", "Mobilya_TextSize"]),
+    (("Help",), ["Mobilya_Lessons", "Mobilya_Guide", "Mobilya_Shortcuts", "Separator", "Mobilya_ReportProblem",
+                 "Mobilya_About"]),
 ]
-# The toolbars, the same order: the project and the windows, the design, the view, the outputs (only the window of the
-# drawings and lists and "Send to production"), the settings and the help.
+# The toolbars, the same order, only what is pressed often: the project and its two windows; the cabinet and its
+# materials; the view; the outputs; the help. One row on a usual screen.
 TOOLBARS = [
     ("Freeniture", ["Mobilya_NewProject", "Mobilya_OpenProject", "Mobilya_Save", "Separator", "Mobilya_Panel",
                     "Mobilya_Cabinets"]),
-    ("Design", ["Mobilya_AddCabinet", "Mobilya_Apply", "Mobilya_Duplicate", "Mobilya_Delete", "Mobilya_Bends",
-                "Separator", "Mobilya_Materials", "Mobilya_EdgeBands", "Mobilya_Stock", "Separator",
-                "Mobilya_DrillHoles", "Mobilya_SaveTemplate"]),
-    ("View", ["Mobilya_3DView", "Mobilya_XRay", "Mobilya_SmartXRay", "Mobilya_SelectThrough", "Mobilya_OpenClose",
-              "Separator", "Mobilya_CabinetSize", "Mobilya_Tape"]),
+    ("Design", ["Mobilya_AddCabinet", "Mobilya_Apply", "Mobilya_Duplicate", "Mobilya_Delete", "Separator",
+                "Mobilya_Materials", "Mobilya_EdgeBands", "Mobilya_Stock"]),
+    ("View", ["Mobilya_3DView", "Mobilya_OpenClose", "Mobilya_DrillHoles", "Separator", "Mobilya_XRay",
+              "Mobilya_SmartXRay", "Mobilya_SelectThrough", "Separator", "Mobilya_CabinetSize", "Mobilya_Tape"]),
     ("Outputs", ["Mobilya_Outputs", "Mobilya_SendToProduction"]),
-    ("Help", ["Mobilya_FindCommand", "Mobilya_Settings", "Separator", "Mobilya_Lessons",
-              "Mobilya_Guide"]),
+    ("Help", ["Mobilya_FindCommand", "Mobilya_Settings", "Mobilya_Lessons", "Mobilya_Guide"]),
 ]
 MENU = [name for _, names in MENUS for name in names if name != "Separator"]
 TOOLBAR = [name for _, names in TOOLBARS for name in names if name != "Separator"]
 # Registered, in no menu: their work is on a tab of the drawings and lists (with its options), or merged into another
 # command (the product tree into "Cabinets and parts", removing the holes into "Holes in the 3D model").
 UNLISTED = ("Mobilya_Tree", "Mobilya_CutList", "Mobilya_Report", "Mobilya_Drawing", "Mobilya_DrillingPlan",
-            "Mobilya_HoleList", "Mobilya_Step", "Mobilya_Render", "Mobilya_RemoveHoles")
+            "Mobilya_HoleList", "Mobilya_Step", "Mobilya_Render", "Mobilya_RenderSettings", "Mobilya_RemoveHoles")
 
 
 def experimental_refusal() -> str:
@@ -516,6 +519,23 @@ def shown_toolbars() -> list:
 def toolbar_name(title: str) -> str:
     """A toolbar's name (its object name too): ``Freeniture`` and ``Freeniture · <kind>``."""
     return "Freeniture" if title == "Freeniture" else f"Freeniture · {tr(title)}"
+
+
+OWN_BAR = ("Freeniture · ", "Mobilya")      # our toolbars, also those of before and of the other languages
+
+
+def toolbar_order(saved: str, ours: list[str]) -> str:
+    """FreeCAD's remembered row of toolbars ("Edit,Workbench,Freeniture,…,Break,…") with ours together in their own
+    order, where the first of them stood; everything else keeps its place."""
+    result, placed = [], False
+    for name in (n for n in saved.split(",") if n):
+        if name == "Freeniture" or name.startswith(OWN_BAR):
+            if not placed:
+                result += ours
+                placed = True
+            continue
+        result.append(name)
+    return ",".join(result if placed else result + ours)
 
 
 def register() -> None:

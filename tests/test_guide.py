@@ -56,8 +56,8 @@ def test_guide_command_is_registered_and_translated():
     command = next(c for c in commands.COMMANDS if c.name == "Mobilya_Guide")
     assert (command.text, command.tip) == ("Guide", "Open the start guide")
     assert command.active is None           # always available, even without a project
-    assert dict(commands.MENUS)[("Help",)] == ["Mobilya_Lessons", "Mobilya_Guide", "Mobilya_ReportProblem", "Separator",
-                                              "Mobilya_About"]          # November 2026: Report a problem
+    assert dict(commands.MENUS)[("Help",)] == ["Mobilya_Lessons", "Mobilya_Guide", "Mobilya_Shortcuts", "Separator",
+                                              "Mobilya_ReportProblem", "Mobilya_About"]          # November 2026: Report a problem
     assert commands.TOOLBAR[-1] == "Mobilya_Guide"
     catalog = json.loads((ROOT / "mobilya" / "translations" / "tr.json").read_text(encoding="utf-8"))
     assert catalog["Guide"] == "Kılavuz" and catalog["Open the start guide"] == "Başlangıç kılavuzunu açar"
@@ -119,7 +119,7 @@ def test_every_command_sits_once_in_the_menu_under_its_kind_of_work():
     assert sorted(commands.MENU + list(commands.UNLISTED)) == sorted(registered)
     assert set(commands.TOOLBAR) - {"Separator"} <= registered
     kinds = {path[0] for path, _ in commands.MENUS if path}
-    assert kinds == {"View", "Project", "Design", "Holes and connectors", "Outputs", "Settings", "Help"}
+    assert kinds == {"View", "Project", "Cabinet", "Materials", "Holes and connectors", "Outputs", "Settings", "Help"}
     catalog = json.loads((ROOT / "mobilya" / "translations" / "tr.json").read_text(encoding="utf-8"))
     assert all(catalog.get(kind) for kind in kinds)                         # the submenus are translated
     assert "Mobilya_Language" not in commands.TOOLBAR                       # settings: in the menu only

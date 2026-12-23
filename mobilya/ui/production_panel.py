@@ -206,14 +206,14 @@ class ProductionController(QObject):
     def refresh(self) -> None:
         self._show_code()
         self._refresh_labels()
-        rows = self._band_rows()
+        rows, bands = self._band_rows(), self.app.catalog.edge_bands
         fill(self.band_table, [[compact_ids(r.part_id), r.part_name, r.cabinet, str(r.quantity),
-                                f"{_number(r.length)} × {_number(r.width)}", r.edges, i18n.decimals(r.band_type),
-                                i18n.number(r.metres, ".2f")] for r in band_rows(rows)], {3, 7})
-        totals = band_summary(rows)
+                                f"{_number(r.length)} × {_number(r.width)}", r.edges, i18n.decimals(r.text),
+                                i18n.number(r.metres, ".2f")] for r in band_rows(rows, bands)], {3, 7})
+        totals = band_summary(rows, bands)
         self.band_totals.setText("\n".join(
             tr("{band} {material}: {metres} m on {edges} edges · prepare {order} m (+10% for trimming)",
-               band=i18n.decimals(t.band_type), material=material_label(t.material), metres=f"{t.metres:.2f}", edges=t.edges,
+               band=i18n.decimals(t.text), material=material_label(t.material), metres=f"{t.metres:.2f}", edges=t.edges,
                order=f"{t.to_order:.2f}") for t in totals) or tr("No part has an edge band."))
         self.controls()
 
@@ -225,7 +225,8 @@ class ProductionController(QObject):
     def export_banding_path(self, path: Path) -> None:
         if path.suffix.lower() != ".csv":
             path = path.with_suffix(".csv")
-        self.app._offline_export(lambda: export_band_csv(self._band_rows(), path.resolve()),
+        self.app._offline_export(lambda: export_band_csv(self._band_rows(), path.resolve(),
+                                                         self.app.catalog.edge_bands),
                                  tr("Edge-banding list saved: {result}"), "")
 
     # ------------------------------------------------------------------ labels (stage E2)

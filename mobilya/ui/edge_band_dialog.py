@@ -1,9 +1,9 @@
 """The edge band screen (October 2026, made quicker in November 2026): the workshop's bands on a shelf, every part's
 four edges in a table.
 
-Above, "My bands": a swatch per band (name, thickness × width); the chosen one's name, colour, thickness, width, price
-per metre and whether it is the default of its thickness (used where a board has no band of its own) are changed in
-the row under it and kept at once. Below, the parts of a cabinet, one row each with its size and its edges L1 L2 W1 W2:
+Above, "My bands": a swatch per band (name, thickness × width). December 2026: "Change this band" opens the row under it
+(name, colour, thickness, width, price per metre, whether it is the default of its thickness, remove), kept at once;
+while it is open a click on a band only shows that band and puts it on no part. Below, the parts of a cabinet, one row each with its size and its edges L1 L2 W1 W2:
 a click on an edge bands or bares it with the chosen band; the buttons ("All four edges", "Visible edge only", "Long
 edges", "No band") and the drawing do the same for every chosen row, and a click on a band gives it to the chosen
 parts. Every change waits, marked, until "Apply": one model change, one Undo step. The page is a tab of the material
@@ -14,7 +14,7 @@ from typing import Any
 
 from mobilya.domain.material_names import shown as material_label, typed as material_typed
 from mobilya import i18n
-from mobilya.domain.cabinet import Cabinet, CabinetPart
+from mobilya.domain.cabinet import CARCASS_BAND_THICKNESS, FRONT_BAND_THICKNESS, Cabinet, CabinetPart
 from mobilya.errors import FurnitureError
 from mobilya.i18n import tr
 from mobilya.services import edge_bands
@@ -39,6 +39,7 @@ BAND_WIDTHS = (19, 22, 23, 28, 35, 42, 45)               # mm
 EDGE_COLUMNS = {2: "L1", 3: "L2", 4: "W1", 5: "W2"}
 TICK = QColor("#1d4f7a")
 PENDING = QColor("#fff3d6")
+EDGE_WORDS = {"L1": "The long edge that shows", "L2": "The other long edge", "W1": "One end", "W2": "The other end"}
 QUICK = (("All four edges", (2, 2)), ("Visible edge only", (1, 0)), ("Long edges", (2, 0)), ("No band", (0, 0)))
 
 
@@ -161,9 +162,8 @@ class EdgeBandPage(QWidget):
         self._parts: list[CabinetPart] = []
         self.pending: dict[str, tuple[int, int, str | None]] = {}     # role -> (long, short, band code or None)
         layout = QVBoxLayout(self)
-        hint = QLabel(tr("Click a band to choose it, then click the edges of the parts below (or use the buttons for "
-                         "every chosen part). Changes wait, marked, until you apply them: one Undo step. A board "
-                         "without a band of its own takes the default band of its thickness."))
+        hint = QLabel(tr("Smart banding does the whole cabinet at once. By hand: click a band, then the edges of the "
+                         "parts, and press Apply."))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -192,13 +192,30 @@ class EdgeBandPage(QWidget):
         self.shelf.setIconSize(QSize(34, 22))
         self.shelf.setWordWrap(True)
         lines = self.shelf.fontMetrics().lineSpacing()
-        self._cell = QSize(max(124, 12 * self.shelf.fontMetrics().averageCharWidth()), 30 + 2 * lines)
+        self._cell = QSize(max(124, 12 * self.shelf.fontMetrics().averageCharWidth()), 40 + 2 * lines)
         self.shelf.setGridSize(self._cell + QSize(6, 6))
         self.shelf.setFixedHeight(self._cell.height() + 22)
         self.shelf.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.shelf.currentItemChanged.connect(lambda *_: self._band_chosen())
         layout.addWidget(self.shelf)
-        editor = QHBoxLayout()
+        actions = QHBoxLayout()
+        self.add_button = QPushButton(tr("＋ New band"))
+        self.add_button.clicked.connect(self.add_band)
+        self.edit_button = QPushButton(tr("Change this band"))
+        self.edit_button.setCheckable(True)
+        self.edit_button.setToolTip(tr("Its name, colour, size and price; while this is open, a click on a band puts "
+                                       "it on no part"))
+        self.edit_button.toggled.connect(lambda on: self.editor.setVisible(on))
+        actions.addWidget(self.add_button)
+        actions.addWidget(self.edit_button)
+        self.missing_text = QLabel("")
+        self.missing_text.setObjectName("warning")
+        self.missing_text.setWordWrap(True)
+        actions.addWidget(self.missing_text, 1)
+        layout.addLayout(actions)
+        self.editor = QWidget()
+        editor = QHBoxLayout(self.editor)
+        editor.setContentsMargins(0, 0, 0, 0)
         self.band_name = QLineEdit()
         self.band_name.setPlaceholderText(tr("Name, e.g. Anthracite"))
         self.band_name.setMaxLength(edge_bands.MAX_NAME)
@@ -223,14 +240,12 @@ class EdgeBandPage(QWidget):
                 editor.addWidget(QLabel(text))
             editor.addWidget(widget, stretch)
         editor.addSpacing(12)
-        self.add_button = QPushButton(tr("＋ New band"))
-        self.add_button.clicked.connect(self.add_band)
         self.remove_button = QPushButton(tr("Remove"))
         self.remove_button.setObjectName("danger")
-        self.remove_button.clicked.connect(self.remove_band)
-        editor.addWidget(self.add_button)
+        self.remove_button.clicked.connect(lambda: self.remove_band())
         editor.addWidget(self.remove_button)
-        layout.addLayout(editor)
+        self.editor.hide()
+        layout.addWidget(self.editor)
         return box
 
     def _number_combo(self, values: tuple, what: str) -> NoWheelCombo:
@@ -266,6 +281,10 @@ class EdgeBandPage(QWidget):
         if self.shelf.count():
             self.shelf.setCurrentRow(found)
         self._loading = False
+        missing = edge_bands.without_band(self.bands(), (CARCASS_BAND_THICKNESS, FRONT_BAND_THICKNESS))
+        self.missing_text.setText(tr("No band of {thickness} mm in the list: boards banded by the rule have no colour "
+                                     "and no price for it.", thickness=" / ".join(map(i18n.number, missing)))
+                                  if missing else "")
         self._show_band()
 
     def band_code(self) -> str:
@@ -286,7 +305,7 @@ class EdgeBandPage(QWidget):
             return
         self._show_band()
         band = self.chosen_band()
-        roles = [r for r in self.chosen_roles() if sum(self.state(r)[:2])]
+        roles = [] if self.edit_button.isChecked() else [r for r in self.chosen_roles() if sum(self.state(r)[:2])]
         if band is not None and roles:                  # the chosen parts' bands become this one
             for role in roles:
                 long_count, short_count, _ = self.state(role)
@@ -298,7 +317,7 @@ class EdgeBandPage(QWidget):
         band = self.chosen_band()
         loading, self._loading = self._loading, True
         for widget in (self.band_name, self.colour_button, self.band_thickness, self.band_width, self.band_price,
-                       self.band_default, self.remove_button):
+                       self.band_default, self.remove_button, self.edit_button):
             widget.setEnabled(band is not None)
         if band is not None:
             self.band_name.setText(material_label(band.name))
@@ -334,7 +353,35 @@ class EdgeBandPage(QWidget):
             if edited.default:                       # one default per thickness: this one wins
                 bands = [replace(b, default=False) if b.code != band.code and b.thickness == edited.thickness
                          else b for b in bands]
-            self.save_bands(bands, tr("{band} kept.", band=edited.text))
+            if self.save_bands(bands, tr("{band} kept.", band=edited.text)) and edited.thickness != band.thickness:
+                self._follow_thickness(edited)
+
+    def _follow_thickness(self, band: EdgeBand) -> None:
+        """The parts that have this band get its new thickness: their saw size follows it."""
+        count, failed = self._change_users(band.code, [("band_thickness", band.thickness)])
+        if failed:
+            self.say(tr("{band} kept, but the parts in {cabinets} still have the old thickness: put the band on them "
+                        "again.", band=band.text, cabinets=", ".join(failed)), False)
+        elif count:
+            self.say(tr("{band} kept; the cut sizes of {count} parts follow it.", band=band.text, count=count))
+
+    def _change_users(self, code: str, values: list[tuple]) -> tuple[int, list[str]]:
+        """Settings given to every part of the project that has this band: (parts changed, cabinets refused)."""
+        models = self._models() or [m for m in (self._cabinet()[0],) if m is not None]
+        labels = {m.get("name"): m.get("label") or m.get("name", "") for m in models}
+        selected = (self._cabinet()[0] or {}).get("name")
+        count, failed = 0, []
+        for name, roles in edge_bands.users(models, code).items():
+            found = [(role, key, value) for role in roles for key, value in values]
+            ok = self.controller.change_parts(found, "Edge bands") if name == selected else \
+                self.controller.change_parts_of(name, found, "Edge bands")
+            if ok:
+                count += len(roles)
+            else:
+                failed.append(labels.get(name, name))
+        if count:
+            self.refresh_parts()
+        return count, failed
 
     def choose_colour(self) -> None:
         band = self.chosen_band()
@@ -359,19 +406,35 @@ class EdgeBandPage(QWidget):
                         like.width if like else 22.0)
         if not self.save_bands(bands + [band], tr("A new band: give it its name, colour and price."), keep=band.code):
             return False
+        self.edit_button.setChecked(True)
         self.band_name.setFocus()
         self.band_name.selectAll()
         return True
 
-    def remove_band(self) -> bool:
+    def remove_band(self, confirm: Any = None) -> bool:
+        """The chosen band out of the list; parts of the project that have it go back to the rule's band, after a
+        yes."""
         band = self.chosen_band()
         if band is None:
             return False
-        used = [p for p in self._parts if p.band_code == band.code]
-        if used:
-            self.say(tr("{band} is on {count} parts of this cabinet: give them another band first.", band=band.text,
-                        count=len(used)), False)
+        if len(self.bands()) == 1:
+            self.say(tr("The last band stays: change it instead."), False)
             return False
+        models = self._models() or [m for m in (self._cabinet()[0],) if m is not None]
+        used = edge_bands.users(models, band.code)
+        if used:
+            if confirm is None:
+                confirm = lambda text: ask(self, tr("Edge bands"), text, danger=True)  # noqa: E731
+            if not confirm(tr("{band} is on {count} parts of this project ({cabinets} cabinets). Take it out of the "
+                              "list? Those parts get the default band again.", band=band.text,
+                              count=sum(map(len, used.values())), cabinets=len(used))):
+                return False
+            _, failed = self._change_users(band.code, [("band", None), ("band_thickness", None)])
+            if failed:
+                self.say(tr("Not removed: the parts in {cabinets} could not be changed; the panel says why.",
+                            cabinets=", ".join(failed)), False)
+                return False
+        self.pending = {role: value for role, value in self.pending.items() if value[2] != band.code}
         return self.save_bands([b for b in self.bands() if b.code != band.code],
                                tr("{band} removed.", band=band.text), keep="")
 
@@ -393,7 +456,8 @@ class EdgeBandPage(QWidget):
     # ================================================================== the parts
     def _parts_box(self) -> QGroupBox:
         box = QGroupBox(tr("Put on parts"))
-        layout = QHBoxLayout(box)
+        outer = QVBoxLayout(box)
+        layout = QHBoxLayout()
         left = QVBoxLayout()
         top = QHBoxLayout()
         self.cabinet_label = QLabel("")
@@ -403,15 +467,18 @@ class EdgeBandPage(QWidget):
         self.cabinet_choice.activated.connect(lambda _: self._cabinet_chosen())
         top.addWidget(self.cabinet_label)
         top.addWidget(self.cabinet_choice)
-        top.addStretch()
+        top.addWidget(self._smart_box(), 1)
+        outer.addLayout(top)
+        outer.addLayout(layout, 1)
+        picks = QHBoxLayout()
         self.same_button = QPushButton(tr("Select the same kind"))
         self.same_button.setToolTip(tr("Every part of the kind of the chosen one: all shelves, all doors…"))
         self.same_button.clicked.connect(self.select_same_kind)
         self.all_button = QPushButton(tr("Select all"))
         self.all_button.clicked.connect(lambda: self.parts.selectAll())
-        top.addWidget(self.same_button)
-        top.addWidget(self.all_button)
-        left.addLayout(top)
+        picks.addWidget(self.same_button)
+        picks.addWidget(self.all_button)
+        picks.addStretch()
         self.parts = QTableWidget(0, len(columns()))
         self.parts.setHorizontalHeaderLabels(columns())
         self.parts.verticalHeader().setVisible(False)
@@ -424,10 +491,12 @@ class EdgeBandPage(QWidget):
         for column in EDGE_COLUMNS:
             header.setSectionResizeMode(column, QHeaderView.ResizeMode.Fixed)
             self.parts.setColumnWidth(column, 50)
-            self.parts.horizontalHeaderItem(column).setToolTip(tr("Click an edge to band or bare it"))
+            self.parts.horizontalHeaderItem(column).setToolTip(
+                tr(EDGE_WORDS[EDGE_COLUMNS[column]]) + ". " + tr("Click an edge to band or bare it"))
         self.parts.itemSelectionChanged.connect(self._parts_chosen)
         self.parts.cellClicked.connect(self._cell_clicked)
         left.addWidget(self.parts, 1)
+        left.addLayout(picks)
         layout.addLayout(left, 3)
         right = QVBoxLayout()
         self.diagram = EdgeDiagram()
@@ -442,7 +511,6 @@ class EdgeBandPage(QWidget):
             self.quick_buttons[counts] = button
             quick.addWidget(button, index // 2, index % 2)
         right.addLayout(quick)
-        right.addWidget(self._smart_box())
         self.edges_text = QLabel("")
         self.edges_text.setWordWrap(True)
         right.addWidget(self.edges_text)
@@ -469,7 +537,7 @@ class EdgeBandPage(QWidget):
         box = QWidget()
         box.setObjectName("overviewCard")
         box.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        layout = QGridLayout(box)
+        layout = QHBoxLayout(box)
         layout.setContentsMargins(8, 6, 8, 6)
         self.smart_button = QPushButton(tr("✨ Smart banding: this cabinet"))
         self.smart_button.setObjectName("apply")
@@ -487,9 +555,9 @@ class EdgeBandPage(QWidget):
         self.wall_choice.addItem(tr("Back edges: seen (free-standing)"), False)
         self.wall_choice.setToolTip(tr("Whether the edges at the back are seen: a cabinet against the wall hides "
                                        "them, a free-standing piece (an island, a room divider) shows them"))
-        layout.addWidget(self.smart_button, 0, 0)
-        layout.addWidget(self.smart_all_button, 0, 1)
-        layout.addWidget(self.wall_choice, 1, 0, 1, 2)
+        layout.addWidget(self.smart_button)
+        layout.addWidget(self.smart_all_button)
+        layout.addWidget(self.wall_choice, 1)
         return box
 
     def _models(self) -> list[dict]:
@@ -520,7 +588,7 @@ class EdgeBandPage(QWidget):
         for model in targets:
             try:
                 cabinet, plans = self.smart_plan(model, models)
-            except (KeyError, TypeError, ValueError):
+            except (KeyError, TypeError, ValueError, FurnitureError):
                 failed.append(model.get("label") or model.get("name", "?"))
                 continue
             found = smart_bands.changes(cabinet, plans)
@@ -554,9 +622,9 @@ class EdgeBandPage(QWidget):
         model = self.controller._selected_model()
         if model is None:
             return None, None
-        try:
-            return model, Cabinet.of(model["parameters"])
-        except (TypeError, ValueError):
+        try:                      # December 2026: as it stands: a hung cabinet's sides are banded underneath too
+            return model, Cabinet.of(model["parameters"]).placed(float((model.get("placement") or {}).get("z", 0.0)))
+        except (KeyError, TypeError, ValueError, FurnitureError):
             return model, None
 
     def _fill_cabinets(self, model: dict | None) -> None:
@@ -771,15 +839,17 @@ class EdgeBandPage(QWidget):
         self.say(tr("The changes were dropped."))
 
     def changes(self) -> list[tuple]:
-        """The part exceptions of every waiting change (parts with the same edges and band together)."""
-        groups: dict[tuple, list[str]] = {}
-        for role, key in self.pending.items():
-            groups.setdefault(key, []).append(role)
+        """The part exceptions of every waiting change. December 2026: a direction whose edges stay as they are is not
+        written (an edge without its band because of a profile stays the rule's)."""
         bands = self.bands()
         result = []
-        for (long_count, short_count, code), roles in groups.items():
-            result += edge_bands.changes(sorted(roles), edge_bands.find(bands, code) if code else None, long_count,
-                                         short_count)
+        for role, (long_count, short_count, code) in sorted(self.pending.items()):
+            before = self._as_is(role)
+            same = {key for key, now, then in (("band_long", long_count, before[0]),
+                                               ("band_short", short_count, before[1])) if now == then}
+            result += [change for change in edge_bands.changes(
+                [role], edge_bands.find(bands, code) if code else None, long_count, short_count)
+                if change[1] not in same]
         return result
 
     def apply(self) -> bool:

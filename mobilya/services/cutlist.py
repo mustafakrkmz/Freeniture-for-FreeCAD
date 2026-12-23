@@ -615,7 +615,7 @@ def export_csv(rows: list[CutlistRow], target: Path, profile: str = "generic", l
 
 # ---------------------------------------------------------------- edge-banding list (stage E1)
 BAND_FIELDS = ("part_id", "part_name", "cabinet", "quantity", "material", "length", "width", "edges",
-               "band_type", "band_thickness", "band_m")
+               "band_type", "band_thickness", "band_m", "band_code", "band_name")
 BAND_ALLOWANCE = 0.10      # trimming the band at the ends, as in the cost estimate
 
 
@@ -635,18 +635,31 @@ class BandRow:
     edges: str               # "L1 W1 W2"
     thickness: float
     metres: float
+    code: str = ""           # December 2026: which band of the workshop's list it is (its code and its name)
+    name: str = ""
 
     @property
     def band_type(self) -> str:
         return band_type(self.thickness)
 
+    @property
+    def text(self) -> str:
+        """"PVC 2 mm Antrasit": what the operator puts on the machine."""
+        return _band_text(self)
+
 
 @dataclass(frozen=True)
 class BandTotal:
     thickness: float
-    material: str            # the band matches the board's decor
+    material: str            # the boards it goes on
     metres: float
     edges: int
+    code: str = ""
+    name: str = ""
+
+    @property
+    def text(self) -> str:
+        return _band_text(self)
 
     @property
     def band_type(self) -> str:
@@ -657,35 +670,50 @@ class BandTotal:
         return round(self.metres * (1 + BAND_ALLOWANCE), 2)
 
 
-def band_rows(rows: Iterable[CutlistRow]) -> list[BandRow]:
-    """One row per banded part (or group of identical parts)."""
+def _band_text(row: Any) -> str:
+    from mobilya.domain.material_names import shown
+    return " ".join(part for part in (band_type(row.thickness), shown(row.name) if row.name else "") if part)
+
+
+def _band_of(row: CutlistRow, bands: Iterable[Any]) -> tuple[str, str]:
+    """(code, name) of the band a banded part gets, from the workshop's list (as in the cost and the 3D view)."""
+    from mobilya.services.edge_bands import for_part
+    band = for_part(bands, row.band_code, row.band_thickness) if bands else None
+    return (band.code, band.name) if band is not None else (row.band_code, "")
+
+
+def band_rows(rows: Iterable[CutlistRow], bands: Iterable[Any] = ()) -> list[BandRow]:
+    """One row per banded part (or group of identical parts); ``bands`` (the catalogue's) name the band."""
+    bands = list(bands)
     return [BandRow(row.part_id, row.part_name, row.cabinet, row.quantity, row.material, row.length, row.width,
-                    edges_text(row), row.band_thickness, round(row.band_meters, 3))
+                    edges_text(row), row.band_thickness, round(row.band_meters, 3), *_band_of(row, bands))
             for row in rows if row.band_meters]
 
 
-def band_summary(rows: Iterable[CutlistRow]) -> list[BandTotal]:
-    """Metres and banded edges per band type (thickness) and decor."""
-    totals: dict[tuple[float, str], list[float]] = {}
+def band_summary(rows: Iterable[CutlistRow], bands: Iterable[Any] = ()) -> list[BandTotal]:
+    """Metres and banded edges per band and board material (two bands of one thickness apart)."""
+    bands = list(bands)
+    totals: dict[tuple, list[float]] = {}
     for row in rows:
         if row.band_meters:
-            values = totals.setdefault((row.band_thickness, row.material), [0.0, 0])
+            values = totals.setdefault((row.band_thickness, row.material, *_band_of(row, bands)), [0.0, 0])
             values[0] += row.band_meters
-            values[1] += (row.band_length + row.band_width) * row.quantity
-    ordered = sorted(totals.items(), key=lambda item: (-item[0][0], item[0][1].casefold()))
-    return [BandTotal(thickness, material, round(metres, 3), int(edges))
-            for (thickness, material), (metres, edges) in ordered]
+            values[1] += (sum(map(bool, row.outline_bands)) or row.band_length + row.band_width) * row.quantity
+    ordered = sorted(totals.items(), key=lambda item: (-item[0][0], item[0][1].casefold(), item[0][3].casefold()))
+    return [BandTotal(thickness, material, round(metres, 3), int(edges), code, name)
+            for (thickness, material, code, name), (metres, edges) in ordered]
 
 
-def export_band_csv(rows: Iterable[CutlistRow], target: Path) -> str:
+def export_band_csv(rows: Iterable[CutlistRow], target: Path, bands: Iterable[Any] = ()) -> str:
     """The edge-banding list (semicolon, decimal point, UTF-8 with BOM like the generic cut list)."""
     _check_csv_target(target)
-    banded = band_rows(rows)
+    from mobilya.domain.material_names import shown
+    banded = band_rows(rows, bands)
     if not banded:
         raise FurnitureError(tr("No part has an edge band."))
     data = [dict(zip(BAND_FIELDS, (r.part_id, r.part_name, r.cabinet, r.quantity, r.material, _number(r.length),
                                    _number(r.width), r.edges, r.band_type, _number(r.thickness),
-                                   _number(r.metres)))) for r in banded]
+                                   _number(r.metres), r.code, shown(r.name) if r.name else ""))) for r in banded]
     return write_csv(target, BAND_FIELDS, data)
 
 

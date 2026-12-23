@@ -115,13 +115,15 @@ the toolbar, and **Find a command…** finds them too.
 
 ### Menus, toolbars and Find a command
 
-The **Freeniture** menu and the toolbars follow the order of the work. The menu starts with **Find a command…**,
-**Freeniture panel** and **Cabinets and parts**, then **Project** (new, open, save), **Design** (add, apply, duplicate,
-delete, bent edges, materials, edge bands, board stock, templates), **Holes and connectors**, **View** (3D view,
-X-Ray, open / close, measuring), **Outputs** (**Drawings and lists**, **Send to production…**, **CNC programs…**,
-**Packing**), **Settings** and **Help**. The toolbars are **Freeniture** (the project and the windows), **Design**,
-**View**, **Outputs** (only **Drawings and lists** and **Send to production…**) and **Help** (**Find a command…**,
-**⚙**, the lessons and the guide).
+The **Freeniture** menu and the toolbars follow the order of the work. The menu starts with **Find a command…** and the
+three windows (**Freeniture panel**, **Cabinets and parts**, **Drawings and lists**), then **Project** (new, open,
+save), **Cabinet** (add, apply, duplicate, delete, bent edges, templates), **Materials** (materials, edge bands, board
+stock), **Holes and connectors**, **View** (3D view, open / close, X-Ray, measuring), **Outputs** (**Send to
+production…**, **CNC programs…**, **Packing**), **Settings** and **Help** (with **Keyboard shortcuts…**). The toolbars
+are **Freeniture** (the project and the windows), **Design** (the cabinet and its materials), **View**, **Outputs**
+(only **Drawings and lists** and **Send to production…**) and **Help** (**Find a command…**, **⚙**, the lessons and the
+guide). FreeCAD remembers where toolbars stood; after an update that changes their order, Freeniture puts its own in
+line once. After that they stay where you drag them.
 
 **Find a command…** (**Ctrl+Shift+P**, first in the menu and on the Help toolbar) opens a search box: type a word or
 two in English or Turkish, with or without the Turkish letters ("labels", "cnc", "kapak boslugu", "x-ray"). It finds
@@ -129,7 +131,7 @@ the commands, the tabs of **Drawings and lists**, the settings of the cabinet fo
 left the menu (**Labels PDF**, **Sheet plan PDF**, **Edge-banding list CSV**…). Each line says where it is (Menu,
 Toolbar, a tab, a setting of the cabinet); **↑ ↓** choose, **Enter** runs it or opens where it is, **Esc** closes.
 
-**Holes in the 3D model** (Design toolbar and **Holes and connectors** menu) is one on/off button instead of the
+**Holes in the 3D model** (View toolbar and **Holes and connectors** menu) is one on/off button instead of the
 former "Drill the holes" and "Remove the holes": pressed in, every hole is cut into the 3D model (slower; the STEP
 file takes them too); out, the model has no holes (faster). The button shows the state, also after a project is
 opened. The drilling plan, the hole list and the CNC programs always have every hole.
@@ -191,7 +193,8 @@ needed. Neither of them changes the model.
   A new click starts a new measure. **Esc**, a right click or the button again ends the tool and the lines go. The
   clicks do not select parts.
 
-The shortcuts can be changed in **Tools ▸ Customize ▸ Keyboard**.
+Every shortcut is listed in **⚙ ▸ Keyboard shortcuts** (also **Help ▸ Keyboard shortcuts…**). They can be changed in
+**Tools ▸ Customize ▸ Keyboard**.
 
 ### FreeCAD's own panels
 
@@ -933,8 +936,7 @@ has three tiles: **Cabinet** (a box), **Table** (a table, desk or bench: no bott
 
 A cabinet's edges can be bent round: the board is kerfed on its inside face and bent.
 
-**Bent edges…** is on the Design toolbar (beside **Delete cabinet**, an orange arc) and in the **Freeniture ▸ Design**
-menu; it opens the cube window of the selected cabinet. On a side, the top or the bottom, **This part** ▸ **Bend round
+**Bent edges…** (an orange arc) is in the **Freeniture ▸ Cabinet** menu; it opens the cube window of the selected cabinet. On a side, the top or the bottom, **This part** ▸ **Bend round
 the cabinet's edge** has **Bend the edges on the cube…** too.
 
 The window shows a cube of the cabinet's size: drag it to turn it, click one of its 12 edges and that edge's settings
@@ -1340,7 +1342,7 @@ beside it — can be kept as **your own template** and made again at another wid
 the middle, the shelves spread evenly again, the joints are drilled again.
 
 1. Select the cabinet (in the list or by clicking it), then **Save as template…** — under **Template ▾** on the bound
-   part page, on the toolbar, in the **Freeniture ▸ Design** menu, or as **Own templates ▸ Save the design as a
+   part page, in the **Freeniture ▸ Cabinet** menu, or as **Own templates ▸ Save the design as a
    template…** at the end of the **Template** menu.
 2. **What to keep**: the cabinet and its bound parts, a bound part and the parts it stands on, or the whole project.
    Give a **Name**, a **Category** (or a word of your own) and a sentence for the list.
@@ -1359,7 +1361,7 @@ the middle, the shelves spread evenly again, the joints are drilled again.
 
 ![Making an own template again](guide/en/46_own_template_make.png)
 
-- **Own templates…** (**Freeniture ▸ Design** menu, or **Own templates ▸ Manage own templates…** in the Template
+- **Own templates…** (**Freeniture ▸ Cabinet** menu, or **Own templates ▸ Manage own templates…** in the Template
   menu): rename, duplicate, delete, and **Export…** a file for another workshop or **Import…** one. An import never replaces one of your templates without
   asking.
 
@@ -1991,7 +1993,8 @@ approval; page numbers.
 Freeniture draws a photo-like picture of the design with your own **Blender** (4.2 or newer, free, from
 [blender.org](https://www.blender.org)). It runs in the background; you can go on working in FreeCAD.
 
-- **Render** on the toolbar and in **Freeniture ▸ Outputs** starts at once with the choices of the **Render** tab.
+- **Render** on the **Render** tab of **Drawings and lists** (or through **Find a command…**) starts at once with the
+  choices of that tab.
 - The **Render** tab of **Drawings and lists** (after **Drawing** and **Exploded view**) has **Light**, **Camera** and
   **Quality**; the buttons **Render**, **Cancel**, **Open the folder** and **Render settings…**; a progress bar
   (samples) and the picture made.
@@ -2006,7 +2009,7 @@ Freeniture draws a photo-like picture of the design with your own **Blender** (4
   graphics card), **High** (2560 px). When the graphics card cannot do it, the processor takes over by itself.
 - The pictures are saved as PNG in the output folder under `Render/<project name>/` (date_time_view.png).
 
-**Render settings…** (**Freeniture ▸ Settings**, or the **Render** category of **⚙**):
+**Render settings…** (on the **Render** tab, or the **Render** category of **⚙**):
 
 - **Blender**: its path. Left empty, Freeniture looks in Program Files, Downloads, the Desktop… and writes the version
   it found.
@@ -2089,7 +2092,7 @@ The **Freeniture ▸ Holes and connectors** menu keeps the work on holes and con
 - **Joints and holes of the cabinet…**: opens step **7. Joints and holes** in the selected cabinet's form (the
   carcass joints, the dowel and minifix sizes, the hole template).
 - **Hole templates…**, **Connectors…** and **Production rules…** (below).
-- **Holes in the 3D model** (one on/off button, on the Design toolbar too): on, every hole of every cabinet is cut
+- **Holes in the 3D model** (one on/off button, on the View toolbar too): on, every hole of every cabinet is cut
   into the 3D model (the model gets slower; the STEP file takes the holes too); off, the model without holes again.
   One **Undo** step. The drilling plan, the hole list and the CNC programs are not affected; they always have every
   hole.
@@ -2226,17 +2229,21 @@ connector too. Your connectors are also in the **Connector** list of the hole te
 
 ### Edge bands
 
-**Edge bands** is a tab of the **Material management** window; **Freeniture ▸ Design ▸ Edge bands…** (or the button
+**Edge bands** is a tab of the **Material management** window; **Freeniture ▸ Materials ▸ Edge bands…** (or the button
 on the Design toolbar) and **Edge bands…** on a part's **This part** page open the same page as a window of its own.
 
 ![The Edge bands tab](guide/en/58_edge_bands.png)
 
 - **My bands** (on top): every band as a colour strip with its name and thickness × width; **★** marks the default of
-  its thickness (used on boards without a band of their own). In the row under it the chosen band's name, colour
-  (**Colour…**), thickness and width (choose or type), price per metre and **Default of its thickness**. A change is
-  kept at once (there is no "Save the bands" any more). **＋ New band** makes a band in the chosen band's thickness and
-  width; **Remove** takes one out (a band used on parts of this cabinet is not removed). The cost table shows every
-  band on its own line with its price.
+  its thickness (used on boards without a band of their own). **Change this band** opens a row with the chosen band's
+  name, colour (**Colour…**), thickness and width (choose or type), price per metre, **Default of its thickness** and
+  **Remove**. While the row is open, a click on a band only shows it and puts it on no part. A change is kept at once;
+  with another thickness, the cut sizes of the project's parts that have the band follow it. **＋ New band** makes a band
+  in the chosen band's thickness and width. Removing a band that is used in the project asks first; those parts get the
+  default band again. The cost table shows every band on its own line with its price, and the edge-banding list names
+  the band of every part.
+- Boards are banded with 0.8 mm and fronts with 2 mm by the rule. When the list has no band of one of these, a warning
+  says so: such edges would have no colour and no price.
 - **The parts** (below): a row per part with its size, the cells **L1 L2 W1 W2** (a banded edge has ✓ and the band's
   colour strip; L1 the visible long edge, L2 the other long edge, W1 and W2 the ends) and its band. A click on an edge
   cell bands that edge or takes the band off; the chosen band works like a brush: an edge you add takes it, and a part
@@ -2250,7 +2257,7 @@ on the Design toolbar) and **Edge bands…** on a part's **This part** page open
 - **3D view:** banded edges show in the band's colour (a white band on a white door is drawn a little darker, so it
   shows). Changing a colour repaints the model at once.
 
-**Smart edge banding.** In the box under the drawing (on the tab and in the **Edge bands** window) two buttons band
+**Smart edge banding.** Above the parts (on the tab and in the **Edge bands** window) two buttons band
 every edge that shows and leave the hidden ones bare: **✨ Smart banding: this cabinet** and **Every cabinet of the
 project**. One cabinet is one **Undo** step; the whole project one step per cabinet. Changes waiting in the table must
 be applied or undone first.
@@ -2290,7 +2297,7 @@ Which edges the rule bands:
 
 ### Board stock and materials: colours, decors, offcuts and barcodes
 
-**Freeniture ▸ Design ▸ Board stock…** (or **Board stock…** on the Design toolbar and on the **Sheet plan** tab) opens
+**Freeniture ▸ Materials ▸ Board stock…** (or **Board stock…** on the Design toolbar and on the **Sheet plan** tab) opens
 a window with three tabs: **Stock**, **Materials** and **Materials of the parts**.
 
 **Materials.** Every material is a type (Melamine chipboard, Melamine MDF, Lacquered MDF…) and a colour
@@ -2375,7 +2382,7 @@ letters). A name that is not in the list can be typed too: it is kept by its nam
 chooses where it goes: this part (or the parts chosen), **All doors and drawer fronts**, **All carcass boards**, **The
 back and drawer bottoms** or **The whole cabinet**.
 
-**Material management.** The **Material management** button of the panel (or **Freeniture ▸ Design ▸ Material
+**Material management.** The **Material management** button of the panel (or **Freeniture ▸ Materials ▸ Material
 management…**) opens a window with three tabs: **Project materials**, **My boards** and **Edge bands**.
 
 - **Project materials**: one row per board of the project (a material in a thickness), with its colour, its
@@ -2573,6 +2580,7 @@ a DXF) and drills.
 | Open the doors and drawers (view only) | **Open / close** (**X, O**) |
 | Show a cabinet's outside sizes | **Cabinet size** (**M, S**) |
 | Measure between two points | **Tape measure** (**M, T**); **Esc** or a right click ends it |
+| Every shortcut in one list | **⚙ ▸ Keyboard shortcuts** or **Help ▸ Keyboard shortcuts…** |
 | Settings, defaults, step order, language | **⚙** on the Help toolbar |
 | Larger text | **Text size…** in the **Freeniture ▸ Settings** menu (100, 115 or 130 %) |
 | Learn step by step | **Lessons** on the Help toolbar, or **Help ▸ Lessons…** |

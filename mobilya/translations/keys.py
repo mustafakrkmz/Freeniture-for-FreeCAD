@@ -103,7 +103,7 @@ def table_keys() -> set[str]:
     from mobilya.services import sheet_sizes                # November 2026: the standard sheet sizes
     keys |= {size.note for size in sheet_sizes.STANDARD_SIZES} | {sheet_sizes.OWN_SIZE}
     from mobilya.ui import edge_band_dialog                 # the edge band page's quick buttons
-    keys |= {text for text, _ in edge_band_dialog.QUICK}
+    keys |= {text for text, _ in edge_band_dialog.QUICK} | set(edge_band_dialog.EDGE_WORDS.values())
     from mobilya.api.commands import cabinets as cabinet_commands
     keys |= set(cabinet_commands.RUN_TITLES)
     keys |= set(cabinet_form.BASE_HEIGHT_LABELS.values()) | {text for _, text in cabinet_form.DRAWER_SHELF_TEXTS}

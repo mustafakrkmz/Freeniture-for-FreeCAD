@@ -98,6 +98,28 @@ def checked(bands: Iterable[EdgeBand]) -> list[EdgeBand]:
     return result
 
 
+def without_band(bands: Iterable[EdgeBand], thicknesses: Iterable[float]) -> list[float]:
+    """The thicknesses boards are banded with by the rule that no band of the list has: such boards show no colour and
+    have no price."""
+    have = [band.thickness for band in bands]
+    return [t for t in thicknesses if not any(abs(t - h) < 1e-6 for h in have)]
+
+
+def users(models: Iterable[dict], code: str) -> dict[str, list[str]]:
+    """{cabinet name: the roles that have this band of their own} in the project's cabinets."""
+    from mobilya.domain.cabinet import Cabinet
+    found: dict[str, list[str]] = {}
+    for model in models:
+        try:
+            cabinet = Cabinet.of(model["parameters"])
+        except (KeyError, TypeError, ValueError, FurnitureError):
+            continue
+        roles = [o.role for o in cabinet.overrides if o.key == "band" and o.value == code]
+        if roles:
+            found[model["name"]] = roles
+    return found
+
+
 def edges_on(long_count: int, short_count: int) -> set[str]:
     """The banded edges of a board: a single band on a direction is on L1 / W1."""
     return {edge for edge, on in (("L1", long_count >= 1), ("L2", long_count >= 2), ("W1", short_count >= 1),

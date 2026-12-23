@@ -147,9 +147,9 @@ def test_the_form_shows_the_sizes_of_its_connector_and_the_menu_drills_the_holes
     assert window.project["cabinets"][0]["parameters"]["minifix_size"] == "12"
     from mobilya.ui import commands
     menus = dict(commands.MENUS)
-    assert menus[("Holes and connectors",)] == ["Mobilya_Joints", "Mobilya_HoleTemplates", "Mobilya_Connectors",
-                                                "Mobilya_ProductionRules",
-                                                "Separator", "Mobilya_DrillHoles"]     # one on/off button
+    assert menus[("Holes and connectors",)] == ["Mobilya_Joints", "Mobilya_DrillHoles", "Separator",
+                                                "Mobilya_HoleTemplates", "Mobilya_Connectors",
+                                                "Mobilya_ProductionRules"]             # one on/off button
     assert "Mobilya_RemoveHoles" in commands.UNLISTED
     window.open_joints()
     assert form.step("joints").is_expanded()

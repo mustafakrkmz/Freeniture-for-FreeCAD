@@ -53,6 +53,8 @@ QListWidget#categories { padding: 2px; border-radius: 6px; }
 QListWidget#categories::item { padding: 7px 2px; border-radius: 4px; }
 QListWidget#results::item { padding: 7px; border-bottom: 1px solid #eef1f5; }
 QLabel#warning { color: #8a5300; }
+QLabel#shortcutKey { font-weight: 600; color: #2f4256; background: #f2f5f9; border: 1px solid #ccd5e0;
+                     border-radius: 4px; padding: 2px 7px; }
 """
 TURKISH: dict[str, dict[str, str]] = {}     # the Turkish catalogue, read once: Turkish words find English settings
 
@@ -511,6 +513,9 @@ class SettingsCenter(QDialog):
             ("interface", tr("Interface"), tr("Language, units and text size of Freeniture, and how much of FreeCAD "
                                               "you see. The theme is FreeCAD's own (Edit › Preferences › General)."),
              "language", self._interface),
+            ("shortcuts", tr("Keyboard shortcuts"), tr("What can be done without the mouse, and with it. The keys of "
+                                                       "the commands are changed in FreeCAD's own Tools › Customize › "
+                                                       "Keyboard; look for the command's name there."), "shortcuts", self._shortcuts),
             ("steps", tr("Cabinet form steps"), tr("Drag the steps of the cabinet form into the order you work in; "
                                                    "untick the ones you do not use. A hidden step keeps its values and "
                                                    "is found with the search above. The first step cannot be hidden; "
@@ -1309,6 +1314,33 @@ class SettingsCenter(QDialog):
         self.text_size.setCurrentIndex(0)
         self.modern.setChecked(False)
         self.marks.setChecked(True)
+
+    # ------------------------------------------------------------------ keyboard shortcuts
+    def _shortcuts(self, page: Page) -> None:
+        """December 2026: every key and mouse shortcut, by where it works."""
+        from mobilya.ui import shortcuts
+        for where, keys in shortcuts.groups():
+            page.section(where)
+            for what, key in keys:
+                row = QFrame()
+                row.setObjectName("settingRow")
+                line = QHBoxLayout(row)
+                line.setContentsMargins(6, 2, 6, 2)
+                label = QLabel(key)
+                label.setObjectName("shortcutKey")
+                label.setAccessibleName(f"{what}: {key}")
+                holder = QWidget()
+                holder.setFixedWidth(LABEL_WIDTH)
+                cell = QHBoxLayout(holder)
+                cell.setContentsMargins(0, 0, 0, 0)
+                cell.addWidget(label)
+                cell.addStretch()
+                line.addWidget(holder)
+                text = QLabel(what)
+                text.setWordWrap(True)
+                line.addWidget(text, 1)
+                page.add(row)
+                self.add_entry(f"{what} ({key})", where, "kısayol tuş klavye fare shortcut key keyboard mouse", row, row)
 
     # ------------------------------------------------------------------ cabinet form steps
     def _steps_page(self, page: Page) -> None:

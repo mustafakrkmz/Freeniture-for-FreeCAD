@@ -20,7 +20,7 @@ def window(qt_app, tmp_path):  # noqa: F811
 def test_the_menu_and_the_toolbars_follow_the_work():
     from mobilya.ui import commands
     kinds = [path[0] for path, _ in commands.MENUS if path]
-    assert kinds == ["Project", "Design", "Holes and connectors", "View", "Outputs", "Settings", "Help"]
+    assert kinds == ["Project", "Cabinet", "Materials", "Holes and connectors", "View", "Outputs", "Settings", "Help"]
     assert commands.MENUS[0][1][0] == "Mobilya_FindCommand"
     assert [title for title, _ in commands.TOOLBARS] == ["Freeniture", "Design", "View", "Outputs", "Help"]
     assert dict(commands.TOOLBARS)["Outputs"] == ["Mobilya_Outputs", "Mobilya_SendToProduction"]
@@ -150,3 +150,21 @@ def test_find_a_command_by_its_words(window):
     dialog.query.setText("qqqzzz")
     assert not dialog.found and dialog.results.count() == 1                  # "Nothing found"
     dialog.deleteLater()
+
+
+def test_a_remembered_row_of_toolbars_gets_the_new_order_once():
+    """December 2026: FreeCAD kept "Help" before "Design" for whoever used Freeniture before."""
+    from mobilya.ui import commands
+    ours = ["Freeniture", "Freeniture · Tasarım", "Freeniture · Yardım"]
+    saved = "Edit,Workbench,Freeniture,Freeniture · Yardım,Freeniture · Design,Break,Other"
+    assert commands.toolbar_order(saved, ours) == "Edit,Workbench," + ",".join(ours) + ",Break,Other"
+    assert commands.toolbar_order("Edit", ours) == "Edit," + ",".join(ours)
+
+
+def test_the_shortcuts_page_lists_every_key_of_the_commands(window):
+    from mobilya.ui import commands, shortcuts
+    listed = {key for _, rows in shortcuts.groups() for _, key in rows}
+    assert {shortcuts.spoken(c.accel) for c in commands.COMMANDS if c.accel} <= listed
+    center = window.open_settings("shortcuts", run=False)
+    assert center.current_key() == "shortcuts" and any(entry[2].count("ctrl+f1") for entry in center.entries)
+    center.close()

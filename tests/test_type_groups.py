@@ -68,10 +68,8 @@ def test_the_template_list_is_grouped(window):
 def test_the_design_menu_holds_the_materials_the_holes_and_the_templates():
     from mobilya.ui import commands
     menus = dict(commands.MENUS)
-    design = menus[("Design",)]
-    for name in ("Mobilya_Materials", "Mobilya_EdgeBands", "Mobilya_Stock", "Mobilya_SaveTemplate",
-                 "Mobilya_OwnTemplates"):
-        assert name in design
+    assert menus[("Materials",)] == ["Mobilya_Materials", "Mobilya_EdgeBands", "Mobilya_Stock"]
+    assert {"Mobilya_SaveTemplate", "Mobilya_OwnTemplates"} <= set(menus[("Cabinet",)])
     assert "Mobilya_Stock" not in menus[("Outputs",)] and "Mobilya_ProductionRules" not in menus[("Settings",)]
     holes = menus[("Holes and connectors",)]                       # October 2026: their own menu
     assert holes.index("Mobilya_HoleTemplates") + 1 == holes.index("Mobilya_Connectors")       # own connectors

@@ -172,7 +172,7 @@ def export_banding_csv(session: Any, args: dict[str, Any], dry_run: bool) -> dic
         if not band_rows(rows):
             raise ApiError(tr("No part has an edge band."), "empty")
         return rows
-    return _export(session, args, dry_run, (".csv",), prepare, lambda path, rows: export_band_csv(rows, path),
+    return _export(session, args, dry_run, (".csv",), prepare, lambda path, rows: export_band_csv(rows, path, session.catalog.edge_bands),
                    lambda rows: {"rows": len(band_rows(rows))})
 
 

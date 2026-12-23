@@ -91,14 +91,15 @@ aşağıya:
 
 ### Menüler, araç çubukları ve Komut bul
 
-**Freeniture** menüsü ve araç çubukları işin sırasıyla dizilir. Menüde en üstte **Komut bul…**, **Freeniture
-paneli** ve **Dolaplar ve parçalar** durur; altında **Proje** (yeni, aç, kaydet), **Tasarım** (dolap ekle, uygula,
-kopyala, sil, kavisli kenarlar; malzeme yönetimi, kenar bantları, levha stoku; şablonlar), **Delikler ve
-bağlantılar**, **Görünüş** (3B görünüm, X-Ray, Arkadan Seç, Aç / kapat, ölçme), **Çıktılar** (**Çizimler ve
-listeler**, **Üretime gönder…**, **CNC programları…**, **Paketleme**), **Ayarlar** ve **Yardım**. Araç çubukları da
-aynı sıradadır: Freeniture (proje ve pencereler), Tasarım, Görünüş, Çıktılar (yalnız **Çizimler ve listeler** ve
-**Üretime gönder…**) ve Yardım (**Komut bul…**, **⚙ Ayarlar ve yönetim…**, **Dersler**,
-**Kılavuz**).
+**Freeniture** menüsü ve araç çubukları işin sırasıyla dizilir. Menüde en üstte **Komut bul…** ve üç pencere
+(**Freeniture paneli**, **Dolaplar ve parçalar**, **Çizimler ve listeler**) durur; altında **Proje** (yeni, aç,
+kaydet), **Dolap** (ekle, uygula, kopyala, sil, kavisli kenarlar, şablonlar), **Malzemeler** (malzeme yönetimi, kenar
+bantları, levha stoku), **Delikler ve bağlantılar**, **Görünüş** (3B görünüm, Aç / kapat, X-Ray, Arkadan Seç, ölçme),
+**Çıktılar** (**Üretime gönder…**, **CNC programları…**, **Paketleme**), **Ayarlar** ve **Yardım** (**Klavye
+kısayolları…** da burada). Araç çubukları da aynı sıradadır: Freeniture (proje ve pencereler), Tasarım (dolap ve
+malzemeleri), Görünüş, Çıktılar (yalnız **Çizimler ve listeler** ve **Üretime gönder…**) ve Yardım (**Komut bul…**,
+**⚙ Ayarlar ve yönetim…**, **Dersler**, **Kılavuz**). FreeCAD araç çubuklarının yerini hatırlar; sırayı değiştiren bir
+güncellemeden sonra Freeniture kendi çubuklarını bir kez sıraya dizer. Sonra nereye sürüklerseniz orada kalırlar.
 
 **Komut bul…** (**Ctrl+Shift+P**) bir arama penceresi açar: "Ne yapmak istiyorsunuz? Etiket, CNC, kapak boşluğu,
 X-Ray…". Bir iki kelime yazın; komutlar, çıktı sekmeleri, dolap formunun ayarları ve **⚙** ayarları Türkçe ya da
@@ -213,7 +214,8 @@ değiştirmez; yalnız görünüşü ve seçimi etkiler.
   yazılmaz. Dolabı formdan değiştirirseniz açık olanlar yeni ölçüleriyle açık kalır. Açık bir çekmecenin kutu
   levhalarına tıklayıp **Bu parça** ile değiştirebilirsiniz.
 
-Kısayolları **Araçlar ▸ Özelleştir ▸ Klavye**'den değiştirebilirsiniz.
+Bütün kısayollar **⚙ ▸ Klavye kısayolları** sayfasında (**Yardım ▸ Klavye kısayolları…** da açar) listelenir. Tuşları
+**Araçlar ▸ Özelleştir ▸ Klavye**'den değiştirebilirsiniz.
 
 ### FreeCAD'in kendi panelleri
 
@@ -1164,8 +1166,7 @@ biçimi dolu; kenar adları S1/S2 (kısa) ve L1/L2 (uzun).
 
 Bir dolabın kenarı yuvarlatılabilir: dikme ile tabla birleşmez, tek bir levha kanallarla bükülür (kanallı büküm).
 
-**Kavisli kenarlar…** düğmesi **Tasarım** araç çubuğunda (Sil'in yanında, turuncu kavis simgesi) ve **Freeniture ▸
-Tasarım** menüsündedir; seçili dolabın küp penceresini açar. Dikme, üst ya da alt tabla için **Bu parça ▸ Kavis**
+**Kavisli kenarlar…** (turuncu kavis simgesi) **Freeniture ▸ Dolap** menüsündedir; seçili dolabın küp penceresini açar. Dikme, üst ya da alt tabla için **Bu parça ▸ Kavis**
 grubunda da **Kenarları küp üzerinde bük…** vardır.
 
 - Pencerede dolabın ölçülerinde bir küp durur; sürükleyerek döner. 12 kenarın birine tıklayınca yanında o kenarın
@@ -2167,7 +2168,7 @@ kullanmaya devam edebilirsiniz.
   kadar), **Yüksek** (2560 piksel). Ekran kartı çizemezse kendiliğinden işlemciye geçer.
 - Resimler çıktı klasöründe `Render/<proje adı>/` altına PNG olarak kaydedilir (tarih_saat_açı.png).
 
-**Render ayarları…** (**Freeniture ▸ Ayarlar** menüsünde, ayrıca ⚙ ayarlar merkezinde **Render** kategorisi):
+**Render ayarları…** (**Render** sekmesinde, ayrıca ⚙ ayarlar merkezinde **Render** kategorisi):
 
 - Blender'ın yolu. Boş bırakırsanız Program Files, İndirilenler, Masaüstü gibi yerlerde kendisi arar ve bulduğu
   sürümü yazar.
@@ -2275,7 +2276,7 @@ Bir üretici seçene kadar Freeniture yaygın bir Ø35 menteşe ve bilyalı ray 
 - **3B modelde delikler**: tek bir açık / kapalı düğme (eskiden **Delikleri del** ve **Delikleri kaldır**); basılı
   görünüşü durumunu gösterir, proje açılınca da. Açıkken her dolabın her deliği 3B modele delinir (model yavaşlar;
   STEP dosyası da delikli olur); kapalıyken model deliksizdir (daha hızlı). Her basış tek **Geri al** adımıdır;
-  Tasarım araç çubuğunda da vardır. Delik planı, delik listesi ve CNC programları bundan etkilenmez; onlarda bütün
+  Görünüş araç çubuğunda da vardır. Delik planı, delik listesi ve CNC programları bundan etkilenmez; onlarda bütün
   delikler hep vardır.
 
 **7. Bağlantı ve delikler** adımında **Gövde bağlantısı** yedi resimli karoyla seçilir (uzun adları ipucunda):
@@ -2410,7 +2411,7 @@ delikler** adımındaki **Bağlantı elemanları…** düğmesi pencereyi açar.
 
 ### Kenar bantları
 
-Kenar bantları **Malzeme yönetimi** penceresinin **Bantlar** sekmesindedir. Aynı sayfa **Freeniture ▸ Tasarım ▸ Kenar
+Kenar bantları **Malzeme yönetimi** penceresinin **Bantlar** sekmesindedir. Aynı sayfa **Freeniture ▸ Malzemeler ▸ Kenar
 bantları…** (ya da Tasarım araç çubuğundaki düğme) ve **Bu parça**'daki **Kenar bantları…** düğmesiyle kendi
 penceresinde de açılır.
 
@@ -2418,11 +2419,16 @@ penceresinde de açılır.
 
 - Üstte **Bantlarım** rafı: her bant bir renk şeridi, adı ve kalınlık × en ile durur; ★ o kalınlığın varsayılan
   bandıdır (kendi bandı olmayan levhalarda o kalınlık için kullanılır).
-- Altındaki satırda seçili bandın adı, rengi (**Renk…**), kalınlığı ve eni (seçin ya da yazın), metre fiyatı ve
-  **Kalınlığının varsayılanı** durur. Değişiklik hemen saklanır; ayrıca kaydetmeniz gerekmez. Maliyet tablosu her
-  bandı kendi fiyatıyla ayrı satırda gösterir.
-- **＋ Yeni bant** seçili bandın kalınlık ve eninde yeni bir bant ekler; **Kaldır** bandı kaldırır (bu dolabın
-  parçalarında kullanılan bant kaldırılmaz).
+- **Bu bandı değiştir** bir satır açar: seçili bandın adı, rengi (**Renk…**), kalınlığı ve eni (seçin ya da yazın),
+  metre fiyatı, **Kalınlığının varsayılanı** ve **Kaldır**. Satır açıkken bir banda tıklamak onu yalnız gösterir,
+  parçalara vermez. Değişiklik hemen saklanır. Kalınlığı değiştirirseniz projede o bandı kullanan parçaların kesim
+  ölçüsü de değişir.
+- **＋ Yeni bant** seçili bandın kalınlık ve eninde yeni bir bant ekler. Projede kullanılan bir bandı kaldırırken
+  program sorar; o parçalar yeniden varsayılan bandı alır.
+- Maliyet tablosu her bandı kendi fiyatıyla ayrı satırda gösterir; kenar bandı listesinde her parçanın hangi bandı
+  aldığı yazar.
+- Kural, levhaları 0,8 mm, kapakları 2 mm bantla bantlar. Listede bu kalınlıklardan birinde bant kalmazsa bir uyarı
+  çıkar; o kenarların rengi ve fiyatı olmaz.
 - Altta parçalar tablosu: parça, ölçü, **L1 L2 W1 W2** hücreleri (bantlı kenarda ✓ ve bandın renk şeridi; L1 görünen
   uzun kenar, L2 öbür uzun kenar, W1 ve W2 uçlar) ve bant. Bir kenar hücresine tıklamak o kenarı bantlar ya da bandı
   kaldırır. Seçili bant fırça gibidir: eklenen kenar onu alır; yalnız kenarı kaldırılan parça kendi bandını korur.
@@ -2445,8 +2451,8 @@ Siz değiştirmedikçe bantlar şu kurallarla verilir:
 - Üst (asılı) dolaplarda, yani yerden 300 mm ve daha yukarıdaki dolaplarda yanların alt kenarı da bantlanır. Dolabı
   yere indirirseniz bu bant kendiliğinden kalkar.
 
-**Akıllı bantlama: görünen kenar bantlanır.** Bantlar sekmesinde (ve Kenar bantları penceresinde) çizimin altındaki
-kutuda iki düğme var: **✨ Akıllı bantlama: bu dolap** ve **Projenin bütün dolapları**. Görünen her kenar bantlanır,
+**Akıllı bantlama: görünen kenar bantlanır.** Bantlar sekmesinde (ve Kenar bantları penceresinde) parçaların üstünde
+iki düğme var: **✨ Akıllı bantlama: bu dolap** ve **Projenin bütün dolapları**. Görünen her kenar bantlanır,
 gizli kalan kenar bantsız bırakılır. Tek **Geri al** adımıdır (projede her dolap için bir adım). Bekleyen elle
 değişiklik varsa önce uygulayın ya da geri alın.
 
@@ -2473,7 +2479,7 @@ değişiklik varsa önce uygulayın ya da geri alın.
 
 ### Levha stoku ve malzemeler: renkler, artıklar ve barkodlar
 
-**Freeniture ▸ Tasarım ▸ Levha stoku…** (ya da Tasarım araç çubuğundaki ve **Levha planı** sekmesindeki **Levha
+**Freeniture ▸ Malzemeler ▸ Levha stoku…** (ya da Tasarım araç çubuğundaki ve **Levha planı** sekmesindeki **Levha
 stoku…** düğmesi) üç sekmeli bir pencere açar: **Stok**, **Malzemeler** ve **Parçaların malzemesi**.
 
 **Malzemeler.** Her malzeme bir tür (Suntalam, MDF Lam, MDF Lake…) ve bir renktir (Beyaz, Antrasit, Ceviz…); adı
@@ -2552,7 +2558,7 @@ gerektiği yazar. Çerçeveli kapak tek kapak olarak malzeme alır.
 olanlar önce gelir (renk kutusuyla); altında seçilen malzemeden stokta ne kadar olduğu yazar. Stokta olmayanlar
 ayırıcı çizginin altındadır.
 
-**Malzeme yönetimi.** Paneldeki **Malzeme yönetimi** düğmesi (ya da **Freeniture ▸ Tasarım ▸ Malzeme yönetimi…**)
+**Malzeme yönetimi.** Paneldeki **Malzeme yönetimi** düğmesi (ya da **Freeniture ▸ Malzemeler ▸ Malzeme yönetimi…**)
 üç sekmeli bir pencere açar: **Proje malzemeleri**, **Levhalarım** ve **Bantlar** (yukarıda "Kenar bantları").
 
 **Proje malzemeleri** sekmesinde projenin kesildiği her levha (bir malzeme bir kalınlıkta) bir satırdır: rengi,
@@ -2839,6 +2845,7 @@ başlatın ve tekrar deneyin. Sorun sürerse günlük dosyasıyla birlikte bize 
 | Yazıları büyütmek | **Freeniture ▸ Ayarlar** menüsünde **Yazı boyu…** (%100, %115 ya da %130) |
 | Adım adım öğrenmek | Araç çubuğunda **Dersler** ya da **Freeniture ▸ Yardım ▸ Dersler…** |
 | Bir komutu, çıktıyı ya da ayarı bulmak | **Komut bul…** (**Ctrl+Shift+P**) |
+| Bütün kısayolları görmek | **⚙ ▸ Klavye kısayolları** ya da **Yardım ▸ Klavye kısayolları…** |
 | Ayarları bulmak | Araç çubuğundaki **⚙**, sonra **Ayarlarda ara** kutusu |
 | Paftadaki son değişikliği geri almak | Teknik resim sekmesindeyken **Ctrl+Z**; yinelemek için **Ctrl+Y** |
 

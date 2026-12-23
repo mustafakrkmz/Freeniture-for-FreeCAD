@@ -225,3 +225,67 @@ def test_the_cut_list_csv_and_the_labels_carry_the_band_code_and_a_shape(tmp_pat
     labels = cabinet_labels(rows, "Proje", bands)
     assert [label.band_code for label in labels] == ["EB1", "EB3", ""]
     assert labels[1].material_text.endswith("EB3") and "EB" not in labels[2].material_text
+
+
+class _Project(_Controller):
+    """Two cabinets, the first selected and hung; the changes are really made."""
+    def __init__(self):
+        super().__init__()
+        own = [Override("shelf_01", "band", "EB3"), Override("shelf_01", "band_thickness", 2.0)]
+        self.project = {"cabinets": [
+            {"name": "C1", "label": "Üst", "parameters": {"shelf_count": 2}, "placement": {"z": 1400.0}},
+            {"name": "C2", "label": "Alt", "parameters": {"shelf_count": 2, "overrides": tuple(own)}}]}
+
+    def _selected_model(self):
+        return self.project["cabinets"][0]
+
+    def change_parts(self, changes, title="Change part"):
+        return self.change_parts_of("C1", changes, title)
+
+    def change_parts_of(self, name, changes, title="Change part"):
+        from mobilya.domain.overrides import replaced
+        self.changes.append((name, changes))
+        parameters = next(m for m in self.project["cabinets"] if m["name"] == name)["parameters"]
+        for change in changes:
+            parameters["overrides"] = replaced(parameters.get("overrides", ()), *change)
+        return True
+
+
+def test_a_band_used_in_another_cabinet_follows_its_thickness_and_can_be_removed(qtbot_free_app):
+    """December 2026: the parts of every cabinet follow a band whose thickness changes; removing a used band asks, and
+    its parts go back to the rule's band."""
+    from mobilya import i18n
+    from mobilya.ui.edge_band_dialog import EdgeBandPage
+    controller = _Project()
+    page = EdgeBandPage(controller)
+    hung = Cabinet(shelf_count=2).placed(1400.0)
+    side = next(p for p in hung.parts() if p.role == "left")
+    assert page.state("left")[:2] == side.band_counts                      # as it hangs, not as if it stood
+    page.edit_button.setChecked(True)
+    page.select_roles(["shelf_02"])
+    page.choose_band("EB3")
+    assert not page.pending                                                # editing the list touches no part
+    page.band_thickness.setCurrentText(i18n.number(1.0))
+    page._band_edited()
+    other = Cabinet.of(controller.project["cabinets"][1]["parameters"])
+    assert next(p for p in other.parts() if p.role == "shelf_01").band_thickness == 1.0
+    asked = []
+    assert not page.remove_band(lambda text: asked.append(text)) and asked
+    assert page.remove_band(lambda text: True)
+    other = Cabinet.of(controller.project["cabinets"][1]["parameters"])
+    shelf = next(p for p in other.parts() if p.role == "shelf_01")
+    assert shelf.band_code == "" and shelf.band_thickness == 0.8
+    assert not page.remove_band(lambda text: True) and len(controller.catalog.edge_bands) == 1     # the last one stays
+    assert "2" in page.missing_text.text()                                 # the fronts' 2 mm band is in no list
+    page.close()
+
+
+def test_the_banding_list_tells_two_bands_of_one_thickness_apart(tmp_path):
+    from mobilya.services.cutlist import CutlistRow, band_summary, export_band_csv
+    bands = [EdgeBand("EB2", "Beyaz", thickness=2.0, default=True), ANTHRACITE]
+    rows = [CutlistRow("Kapak", 1, 700, 400, 18, "MDF", band_length=2, band_width=2, band_thickness=2.0),
+            CutlistRow("Kapak 2", 1, 700, 400, 18, "MDF", band_length=2, band_thickness=2.0, band_code="EB3")]
+    assert {(t.code, t.edges) for t in band_summary(rows, bands)} == {("EB2", 4), ("EB3", 2)}
+    export_band_csv(rows, tmp_path / "b.csv", bands)
+    text = (tmp_path / "b.csv").read_text(encoding="utf-8-sig")
+    assert "EB3;" in text and "PVC 2 mm" in text

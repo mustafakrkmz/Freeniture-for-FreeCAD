@@ -423,6 +423,37 @@ def _show_what_was_hidden() -> None:
                 widget.show()
 
 
+TOOLBAR_LAYOUT = 1         # one more when the toolbars' order changes: everybody gets the new order, once
+
+
+def _arrange_toolbars() -> None:
+    """FreeCAD remembers where every toolbar stood, by name, so a new order of ours never showed for whoever used
+    Freeniture before (December 2026: "Help" stood before "Design"). Once per order (and language: the names change
+    with it) ours are put in line; after that they stay where the user drags them. Toolbars taken out of the top
+    row, and everybody else's, are left alone."""
+    from mobilya.ui import commands
+    from mobilya.ui.qt import QToolBar
+    params, wanted = _params(), f"{TOOLBAR_LAYOUT}:{i18n.language()}"
+    if params.GetString("ToolbarLayout", "") == wanted:
+        return
+    try:
+        import FreeCAD
+        window = _main_window()
+        bars = {bar.objectName(): bar for bar in window.findChildren(QToolBar)}
+        top = [name for name in (commands.toolbar_name(title) for title, _ in commands.shown_toolbars())
+               if name in bars and not bars[name].isFloating()
+               and window.toolBarArea(bars[name]) == Qt.ToolBarArea.TopToolBarArea]
+        saved = FreeCAD.ParamGet("User parameter:Tux/PersistentToolbars/User/MobilyaWorkbench")
+        if saved.GetBool("Saved", False):
+            saved.SetString("Top", commands.toolbar_order(saved.GetString("Top", ""), top))
+        for name in top:
+            window.addToolBar(Qt.ToolBarArea.TopToolBarArea, bars[name])
+        if top:
+            params.SetString("ToolbarLayout", wanted)
+    except Exception:  # noqa: BLE001 - the order is a convenience: the workbench opens either way
+        LOG.exception("The toolbars could not be put in order")
+
+
 # --- language ---------------------------------------------------------------------------------
 def set_language(code: str) -> None:
     """Switch language at once: rebuild the controller around the same project."""
@@ -461,6 +492,7 @@ def rebuild() -> None:
 def activated() -> None:
     install_observers()
     _show_what_was_hidden()
+    _arrange_toolbars()
     show_panel()
     from mobilya.ui import xray
     xray.install_shift_pick()           # Shift+click: the solid behind the one under the cursor

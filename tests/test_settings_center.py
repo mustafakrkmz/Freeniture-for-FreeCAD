@@ -130,7 +130,7 @@ def test_the_steps_keep_the_users_order_after_opening_again(window, tmp_path):
 
 def test_the_search_finds_settings_in_every_category(window):
     center = window.open_settings(run=False)
-    assert center.categories.count() == 13
+    assert center.categories.count() == 14
     for words in ("minifix", "logo", "markup", "drawer bottom", "stok", "blender", "kerf", "inch", "woodwop",
                   "label size", "text size"):
         assert center.matches(words), words
