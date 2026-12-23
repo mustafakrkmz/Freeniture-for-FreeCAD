@@ -14,6 +14,7 @@ from dataclasses import dataclass
 import math
 from pathlib import Path
 import re
+from typing import Any, Iterable
 
 from mobilya.domain.cabinet import Cabinet
 from mobilya.domain.drilling import AXIS_INDEX, DrillingPlan, FaceView, Hole, drilling_plan
@@ -64,6 +65,11 @@ class DrilledBound(DrilledCabinet):
 def ascii_name(text: str) -> str:
     text = text.translate(ASCII)
     return re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_") or "parca"
+
+
+def _plain_text(text: str) -> str:
+    """A text of a DXF R12 file: ASCII only."""
+    return "".join(ch if 32 <= ord(ch) < 127 else "?" for ch in text.translate(ASCII))
 
 
 def _number(value: float) -> str:
@@ -157,13 +163,19 @@ def _area_layer(profile: MachineProfile, area: Area) -> str:
     return _layer_name(profile, key, w=area.width, z=area.depth)
 
 
-def job_dxf(job: FaceJob, profile: MachineProfile = DEFAULT_PROFILE) -> str:
-    """DXF R12 text for one face job, placed and named as the machine profile says (mm or inch)."""
+def job_dxf(job: FaceJob, profile: MachineProfile = DEFAULT_PROFILE, contours: Iterable[tuple] = (),
+            labels: Iterable[tuple] = ()) -> str:
+    """DXF R12 text for one face job, placed and named as the machine profile says (mm or inch).
+
+    December 2026, a whole sheet (``sheet_dxf``): ``contours`` are the closed outlines of its parts; the job's own
+    rectangle is then the sheet's border, on the layer SHEET. ``labels``: ((rectangle, (line, …)), …), layer LABEL."""
     place = Placement.of(job, profile)
     scale = 1 / 25.4 if profile.units == "inch" else 1
     entities: list[str] = []
     outline = _layer_name(profile, "outline")
-    layers = {outline}
+    contours = list(contours)
+    border = "SHEET" if contours else outline
+    layers = {outline, border}
 
     def at(u: float, v: float) -> tuple[float, float]:
         x, y = place.point(u, v)
@@ -185,7 +197,22 @@ def job_dxf(job: FaceJob, profile: MachineProfile = DEFAULT_PROFILE) -> str:
         points = list(job.outline)
         edges = tuple((*points[i], *points[(i + 1) % len(points)]) for i in range(len(points)))
     for u1, v1, u2, v2 in edges:
-        line(u1, v1, u2, v2, outline)
+        line(u1, v1, u2, v2, border)
+    for points in contours:
+        entities.extend(["0", "POLYLINE", "8", outline, "66", "1", "10", "0", "20", "0", "30", "0", "70", "1"])
+        for u, v in points:
+            x, y = at(u, v)
+            entities.extend(["0", "VERTEX", "8", outline, "10", _number(x), "20", _number(y), "30", "0"])
+        entities.extend(["0", "SEQEND", "8", outline])
+    for rect, texts in labels:
+        layers.add("LABEL")
+        x0, y0, x1, y1 = place.rect(*rect)
+        texts = [_plain_text(text) for text in texts if text]
+        height = min([20.0, (y1 - y0) / (2 * len(texts) + 1)] + [(x1 - x0) / len(t) for t in texts])
+        for row, text in enumerate(reversed(texts)):
+            entities.extend(["0", "TEXT", "8", "LABEL", "10", _number((x0 + (x1 - x0) * 0.05) * scale),
+                             "20", _number((y0 + height * (0.5 + 1.5 * row)) * scale), "30", "0",
+                             "40", _number(height * scale), "1", text])
     for bore in job.bores:
         layer = _bore_layer(profile, bore)
         layers.add(layer)
@@ -295,7 +322,7 @@ EDGE_HOLES_PROGRAMS = "Edge holes: see the edge programs below."
 EDGE_HOLES_HORIZONTAL = "Edge holes: see the horizontal drilling programs below."
 EDGE_HOLES_BOTH = "Edge holes: see the edge programs and the horizontal drilling programs below."
 
-FORMATS = ("dxf", "gcode", "svg", "sheet", "edge", "horizontal", "flip", "mpr")
+FORMATS = ("dxf", "sheet_dxf", "gcode", "svg", "sheet", "edge", "horizontal", "flip", "mpr")
 VENDOR_FORMATS = ("mpr",)          # stage M: machine makers' own program formats, EXPERIMENTAL
 
 README_EDGE = """
@@ -347,6 +374,15 @@ FLIP_TURNED = "{sheet}: the sheet is turned on the machine (long side along X); 
 FREE_NEST = ("The router sheets were nested freely (not in saw cuts: small parts in the spaces between large ones{inner}) "
              "with a {gap} mm gap and {trim} mm edge trim, so they differ from the sheet plan in the report.\n")
 FREE_INNER = "; {count} parts inside worktop cut-outs, cut out before the cut-out"
+
+README_SHEET_DXF = """
+Sheet drawings: one DXF per sheet for your own CAM program, <sheet ID>__<material>_<thickness>mm.dxf, true size, every
+part in its place. Layer SHEET: the sheet's border (do not cut it). Layer {outline}: the closed outline every part is cut
+out along, at its saw size (edge band taken off): run the cutter OUTSIDE it. Holes, grooves, pockets and cut-outs are on
+the same layers as in the per-face files. Layer LABEL: part IDs and names (do not cut them).
+The parts are {gap} mm apart and at least {trim} mm from the sheet's edge, for the outline cutter of the machine profile.
+{renest}Each part lies with the face that has the most work up; what this drawing does not show is listed under its part.
+"""
 
 README_SHEETS = """
 Sheet programs (SHEET): one RS-274 program per sheet ({dialect}), the whole sheet drilled, grooved and cut out
@@ -496,7 +532,7 @@ def export_cnc(entries: list[DrilledCabinet], folder: Path, profile: MachineProf
     if not folder.is_absolute():
         raise FurnitureError(tr("An absolute folder path is required."))
     formats = tuple(f for f in FORMATS if f in formats) or ("dxf",)
-    if "sheet" in formats and catalog is None:
+    if {"sheet", "sheet_dxf"} & set(formats) and catalog is None:
         raise FurnitureError(tr("Sheet programs need the sheet sizes of the catalog."))
     rows = hole_rows(entries)
     jobs = cabinet_jobs(entries) + list(worktops) + list(boards)
@@ -571,10 +607,15 @@ def export_cnc(entries: list[DrilledCabinet], folder: Path, profile: MachineProf
     sheets: list = []
     flips: list = []
     sheet_text = ""
+    if {"sheet", "sheet_dxf"} & set(formats):       # one plan for the programs and the drawings
+        sources, plan = _router_plan(entries, profile, worktops, catalog, sheet_rows, project_code, warnings)
+    if "sheet_dxf" in formats:
+        sheet_text, sheet_files = _export_sheet_drawings(entries, folder, profile, catalog, sources, plan, boards)
+        files += sheet_files
     if "sheet" in formats:
-        sheets, sheet_text, sheet_files, flips = _export_sheets(entries, folder, profile, worktops, catalog,
-                                                                sheet_rows, project_code, warnings, stats,
-                                                                "flip" in formats)
+        sheets, program_text, sheet_files, flips = _export_sheets(folder, profile, catalog, sources, plan, warnings,
+                                                                  stats, "flip" in formats)
+        sheet_text += program_text
         files += sheet_files
     mpr_text = ""
     if "mpr" in formats:              # stage M: woodWOP MPR files (EXPERIMENTAL), in their own folder
@@ -753,21 +794,50 @@ def _time_section(stats: list[ProgramStats], profile: MachineProfile) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _export_sheets(entries, folder: Path, profile: MachineProfile, worktops, catalog, sheet_rows, project_code: str,
-                   warnings: list[str], stats: list[ProgramStats], flip: bool = False) -> tuple[list, str, int, list]:
-    """E+: the sheet programs and pictures; (sheets written, README section, file count, second sides written).
-
-    E++ ``flip``: a second-side program for every part with work on its other large face (``flip_cnc``)."""
-    from mobilya.services.sheet_cnc import (
-        entry_rows, generate_sheet, part_sources, sheet_lines, sheet_plan, validate_sheet,
-    )
-    from mobilya.services.gcode import machine_time
-    from mobilya.services.svg_preview import sheet_svg
+def _router_plan(entries, profile: MachineProfile, worktops, catalog, sheet_rows, project_code: str,
+                 warnings: list[str]) -> tuple[dict, Any]:
+    """The parts' faces and the router sheets they lie on, for the sheet programs and the sheet drawings."""
+    from mobilya.services.sheet_cnc import entry_rows, part_sources, sheet_plan
     rows = list(sheet_rows) if sheet_rows is not None else entry_rows(entries)
     sources = part_sources(entries, worktops)
     plan, problems = sheet_plan(rows, catalog, profile, sources, project_code)
     warnings += problems
     warnings += [tr("Part that does not fit on a sheet: {part}", part=part) for part in plan.oversized]
+    return sources, plan
+
+
+def _renest_text(catalog, plan) -> str:
+    """Why the router sheets differ from the saw plan ("" when they do not)."""
+    if plan.method == "free":       # E++
+        inner = tr(FREE_INNER, count=len(plan.inner)) if plan.inner else ""
+        return tr(FREE_NEST, inner=inner, gap=f"{plan.gap:g}", trim=f"{plan.trim:g}")
+    return tr(RENEST, kerf=f"{catalog.kerf:g}", gap=f"{plan.gap:g}", trim=f"{plan.trim:g}") if plan.renested else ""
+
+
+def _export_sheet_drawings(entries, folder: Path, profile: MachineProfile, catalog, sources: dict, plan,
+                           boards) -> tuple[str, int]:
+    """December 2026: one DXF per sheet with every part in its place; (README section, file count)."""
+    from mobilya.services.sheet_dxf import drawing_lines, drawn_parts, plain_faces, sheet_dxf
+    plain = plain_faces(entries, boards)
+    lines = []
+    for sheet in plan.sheets:
+        parts = drawn_parts(sheet, sources, plain)
+        with (folder / f"{sheet.stem}.dxf").open("x", encoding="ascii", newline="\n") as stream:
+            stream.write(sheet_dxf(sheet, parts, profile))
+        lines += drawing_lines(sheet, parts)
+    text = tr(README_SHEET_DXF, outline=_layer_name(profile, "outline"), gap=f"{plan.gap:g}", trim=f"{plan.trim:g}",
+              renest=_renest_text(catalog, plan))
+    return text + "\n".join(lines) + "\n", len(plan.sheets)
+
+
+def _export_sheets(folder: Path, profile: MachineProfile, catalog, sources: dict, plan, warnings: list[str],
+                   stats: list[ProgramStats], flip: bool = False) -> tuple[list, str, int, list]:
+    """E+: the sheet programs and pictures; (sheets written, README section, file count, second sides written).
+
+    E++ ``flip``: a second-side program for every part with work on its other large face (``flip_cnc``)."""
+    from mobilya.services.sheet_cnc import generate_sheet, sheet_lines, validate_sheet
+    from mobilya.services.gcode import machine_time
+    from mobilya.services.svg_preview import sheet_svg
     written, files, lines = [], 0, []
     for sheet in plan.sheets:
         try:
@@ -793,11 +863,7 @@ def _export_sheets(entries, folder: Path, profile: MachineProfile, worktops, cat
     flips = _export_flips(written, sources, folder, profile, warnings, stats) if flip else []
     hold = (tr(HOLD_TABS, width=f"{profile.tab_width:g}", height=f"{profile.tab_height:g}")
             if profile.sheet_hold == "tabs" else tr(HOLD_SKIN, skin=f"{profile.skin:g}"))
-    renest = (tr(RENEST, kerf=f"{catalog.kerf:g}", gap=f"{plan.gap:g}", trim=f"{plan.trim:g}")
-              if plan.renested else "")
-    if plan.method == "free":       # E++
-        inner = tr(FREE_INNER, count=len(plan.inner)) if plan.inner else ""
-        renest = tr(FREE_NEST, inner=inner, gap=f"{plan.gap:g}", trim=f"{plan.trim:g}")
+    renest = _renest_text(catalog, plan)
     text = tr(README_SHEETS, dialect=profile.dialect, origin=_origin_text(profile.origin),
               zero=tr("machine table (spoilboard)") if profile.z_zero == "table" else tr("top of the sheet"),
               hold=hold, renest=renest)

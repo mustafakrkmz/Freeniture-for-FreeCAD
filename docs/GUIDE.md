@@ -1707,7 +1707,8 @@ without asking.
   **Sheet programs and sheet pages…** on the **Sheet plan** tab (with the sheet programs ticked) and from **Freeniture ▸
   Outputs**. Four steps, top to bottom:
   1. **What will be made**: **Sheet programs** (one program per sheet that drills and cuts the parts out, with the
-     sheet pages PDF for the operator), **Drilling programs per part** (one program per large face, .nc) and **DXF
+     sheet pages PDF for the operator), **DXF drawing per sheet** (one drawing per sheet, every part in its place),
+     **Drilling programs per part** (one program per large face, .nc) and **DXF
      drawings per part** (for your own CAM program). The rarer formats are under **More options ▸**: **Second sides**,
      **Edge programs** (vertical clamp), **Horizontal drilling**, **SVG pictures of every face** and **woodWOP MPR
      (Homag)** (experimental: try it on the machine before production), with the **Cutter Manager…**.
@@ -1719,7 +1720,11 @@ without asking.
   **Make the CNC programs** writes them; a window then lists the files by kind (NC programs, DXF drawings, SVG
   pictures, woodWOP programs, `holes.csv`, `README.txt` on clamping and running them) with **Open folder**. The
   **Holes** tab keeps its **CNC files** ticks and **Machine profile…**; **Drilling plan PDF** is for drilling by hand.
-  The **Sheet plan** tab also has **Sheet plan PDF**. The layer of an own connector's hole is named by the machine
+  The **Sheet plan** tab also has **Sheet plan PDF** and **DXF per sheet…**: one true-size DXF per sheet for your own
+  CAM program, with the sheet's border (layer `SHEET`), the closed outline of every part at its saw size (`OUTLINE`: run
+  the cutter outside it), its holes, grooves and cut-outs, and the part IDs (`LABEL`). The parts lie as in the sheet
+  programs, far enough apart for the cutter of the machine profile, so the sheets can differ from the saw plan on the
+  screen. Work on the other face and in the edges is listed in `README.txt`. The layer of an own connector's hole is named by the machine
   profile from its diameter and depth. Edge profiles, shaped parts and Formniture designs are in the CNC files too
   (see "Changing one part" in chapter 3, "Formniture: the door designer" and "Cutter Manager" below).
 

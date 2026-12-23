@@ -526,8 +526,8 @@ def _cnc_properties() -> dict[str, Any]:
                 "A NEW folder for the CNC files; a relative path is taken from the Freeniture output folder.")},
             "overwrite": overwrite_schema(),
             "formats": {"type": "array", "items": {"type": "string", "enum": list(FORMATS)}, "description": tr(
-                "dxf, gcode, svg, sheet (one program per sheet), edge (edge programs), horizontal (horizontal drilling "
-                "unit), flip (second sides, with sheet), mpr (woodWOP MPR for Homag, EXPERIMENTAL: try it on the machine "
+                "dxf, sheet_dxf (one DXF per sheet), gcode, svg, sheet (one program per sheet), edge "
+                "(edge programs), horizontal (horizontal drilling unit), flip (second sides, with sheet), mpr (woodWOP MPR for Homag, EXPERIMENTAL: try it on the machine "
                 "before production); default: the panel's choice.")},
             "names": _names_schema(),
             "machine": {"type": "string", "enum": ["saved", "standard"], "default": "saved", "description": tr(

@@ -801,6 +801,11 @@ class MobilyaApp(QObject):
         self.sheet_pdf_button.setToolTip(tr("How the parts lie on the sheets for the saw, a page per sheet"))
         self.sheet_pdf_button.clicked.connect(self.export_sheet_plan)
         sheet_row.addWidget(self.sheet_pdf_button)
+        self.sheet_dxf_button = QPushButton(tr("DXF per sheet…"))
+        self.sheet_dxf_button.setToolTip(tr("One DXF drawing per sheet with every part in its place (outlines, holes, "
+                                            "grooves), for your own CAM program, in a new folder"))
+        self.sheet_dxf_button.clicked.connect(self.export_sheet_drawings)
+        sheet_row.addWidget(self.sheet_dxf_button)
         self.sheet_programs_button = QPushButton(tr("Sheet programs and sheet pages…"))
         self.sheet_programs_button.setObjectName("primary")
         self.sheet_programs_button.setToolTip(tr("For a CNC router that cuts the parts out of the sheets: one program "
@@ -2976,22 +2981,23 @@ class MobilyaApp(QObject):
         self._export_drilling(lambda entries: write_drilling_pdf(entries, path.resolve(), project),
                               tr("Drilling plan saved: {result}"))
 
-    def export_cnc_files(self, sheets: bool = False) -> None:
+    def export_cnc_files(self, sheets: bool = False, only: str = "") -> None:
         """November 2026: the CNC programs on one simple screen (what will be made, for which cabinets, the machine,
         where; ``cnc_dialog``), then what was written with "Open folder". ``sheets``: from the Sheet plan tab, the sheet
-        programs ticked. Without FreeCAD's window (tests, tools) only the folder is asked for, as before."""
+        programs ticked; ``only``: this output alone. Without FreeCAD's window (tests, tools) only the folder is asked for, as before."""
         if self.host is None:
             self.settings.output_dir.mkdir(parents=True, exist_ok=True)
             base = QFileDialog.getExistingDirectory(self._dialog_parent(), tr("Choose a folder for the CNC programs"),
                                                     str(self.settings.output_dir))
             if base:
                 stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                formats = self.sheet_formats() if sheets else self.cnc_formats()
+                formats = (only,) if only else self.sheet_formats() if sheets else self.cnc_formats()
                 folder = Path(base) / f"CNC_{self._project_stem()}_{stamp}"
-                self.cnc_summary(folder, self.export_cnc_path(folder, formats, "project" if sheets else None), formats)
+                self.cnc_summary(folder, self.export_cnc_path(folder, formats,
+                                                              "project" if sheets or only else None), formats)
             return
         from mobilya.ui.cnc_dialog import CncDialog
-        dialog = CncDialog(self, self._dialog_parent(), sheets)
+        dialog = CncDialog(self, self._dialog_parent(), sheets, only)
         if not self._run_dialog(dialog):
             return
         dialog.apply()
@@ -3006,6 +3012,10 @@ class MobilyaApp(QObject):
     def export_sheet_programs(self) -> None:
         """November 2026 (Sheet plan tab): the sheet programs and the operator's sheet pages."""
         self.export_cnc_files(sheets=True)
+
+    def export_sheet_drawings(self) -> None:
+        """December 2026 (Sheet plan tab): one DXF per sheet, every part in its place."""
+        self.export_cnc_files(only="sheet_dxf")
 
     def sheet_formats(self) -> tuple[str, ...]:
         """The sheet programs, with their second sides when they are ticked on the Holes tab."""
@@ -3081,6 +3091,8 @@ class MobilyaApp(QObject):
                                                     "part on the sheet, then cuts the parts out (small ones first). "
                                                     "With a picture and a page per sheet. Hold: tabs or onion skin "
                                                     "(Machine profile ▸ Sheets).")),
+                 "sheet_dxf": (tr("DXF per sheet"), tr("One DXF drawing per sheet with every part in its place (outlines, "
+                                                       "holes, grooves), for your own CAM program, in a new folder")),
                  "flip": (tr("Second sides"), tr("With the sheet programs: a program for the other face of every part "
                                                  "with work on both faces, after turning it over (Machine profile ▸ "
                                                  "Sheets).")),

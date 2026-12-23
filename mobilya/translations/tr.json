@@ -5466,7 +5466,7 @@
  "drawing_sheets": "teknik_resim",
  "drill": "matkap",
  "drilling_plan": "delik_plani",
- "dxf, gcode, svg, sheet (one program per sheet), edge (edge programs), horizontal (horizontal drilling unit), flip (second sides, with sheet), mpr (woodWOP MPR for Homag, EXPERIMENTAL: try it on the machine before production); default: the panel's choice.": "dxf, gcode, svg, sheet (her levhaya bir program), edge (kenar programları), horizontal (yatay delme ünitesi), flip (ikinci yüzler, sheet ile), mpr (Homag için woodWOP MPR, DENEYSEL: üretimden önce makinede deneyin); varsayılan: paneldeki seçim.",
+ "dxf, sheet_dxf (one DXF per sheet), gcode, svg, sheet (one program per sheet), edge (edge programs), horizontal (horizontal drilling unit), flip (second sides, with sheet), mpr (woodWOP MPR for Homag, EXPERIMENTAL: try it on the machine before production); default: the panel's choice.": "dxf, sheet_dxf (her levhaya bir DXF), gcode, svg, sheet (her levhaya bir program), edge (kenar programları), horizontal (yatay delme ünitesi), flip (ikinci yüzler, sheet ile), mpr (Homag için woodWOP MPR, DENEYSEL: üretimden önce makinede deneyin); varsayılan: paneldeki seçim.",
  "e.g. Kitchen base cabinet 1": "Ör. Kapaklı alt dolap 1",
  "e.g. Rack A": "örn. Raf A",
  "e.g. Shelf, Partition": "örn. Raf, Bölme",
@@ -7938,5 +7938,13 @@
  "Corners": "Köşeler",
  "Corner size": "Köşe ölçüsü",
  "The radius of the flat corners of the design line, or how far in along each side they are chamfered or stepped": "Tasarım hattının düz köşelerinin radyusu; pah ve kademede her kenardan ne kadar içeri girdiği",
- "Classic": "Klasik"
+ "Classic": "Klasik",
+ "DXF per sheet": "Levha başına DXF",
+ "DXF per sheet…": "Levha başına DXF…",
+ "DXF drawing per sheet": "Levha başına DXF çizimi",
+ "sheet DXF": "levha DXF",
+ "one drawing per sheet with every part in its place (outlines, holes, grooves), for your own CAM program": "her levha için bütün parçaları yerinde gösteren bir çizim (dış hatlar, delikler, kanallar), kendi CAM programınız için",
+ "a DXF drawing per sheet with every part in its place (outlines, holes, grooves), for any CAM program": "her levha için bütün parçaları yerinde gösteren bir DXF çizimi (dış hatlar, delikler, kanallar), her CAM programı için",
+ "One DXF drawing per sheet with every part in its place (outlines, holes, grooves), for your own CAM program, in a new folder": "Her levha için bütün parçaları yerinde gösteren bir DXF çizimi (dış hatlar, delikler, kanallar), kendi CAM programınız için, yeni bir klasörde",
+ "\nSheet drawings: one DXF per sheet for your own CAM program, <sheet ID>__<material>_<thickness>mm.dxf, true size, every\npart in its place. Layer SHEET: the sheet's border (do not cut it). Layer {outline}: the closed outline every part is cut\nout along, at its saw size (edge band taken off): run the cutter OUTSIDE it. Holes, grooves, pockets and cut-outs are on\nthe same layers as in the per-face files. Layer LABEL: part IDs and names (do not cut them).\nThe parts are {gap} mm apart and at least {trim} mm from the sheet's edge, for the outline cutter of the machine profile.\n{renest}Each part lies with the face that has the most work up; what this drawing does not show is listed under its part.\n": "\nLevha çizimleri: kendi CAM programınız için her levhaya bir DXF, <levha kimliği>__<malzeme>_<kalınlık>mm.dxf, gerçek\nölçüde, her parça yerinde. SHEET katmanı: levhanın sınırı (kesmeyin). {outline} katmanı: her parçanın kesileceği kapalı\ndış hat, kesim ölçüsünde (kenar bandı düşülmüş): bıçağı DIŞINDAN geçirin. Delikler, kanallar, cepler ve boşaltmalar, yüz\nbaşına dosyalardaki katmanlardadır. LABEL katmanı: parça kimlikleri ve adları (kesmeyin).\nParçaların arası {gap} mm, levha kenarına uzaklıkları en az {trim} mm'dir; makine profilindeki dış hat bıçağına göredir.\n{renest}Her parça en çok işi olan yüzü üstte yatar; bu çizimin göstermediği işler parçanın altında yazılıdır.\n"
 }

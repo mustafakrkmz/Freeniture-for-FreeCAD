@@ -14,18 +14,21 @@ from mobilya.ui.qt import (
 )
 
 # The CNC formats in the order of the Holes tab, each with its short name on the button.
-FORMAT_ORDER = ("gcode", "sheet", "flip", "dxf", "svg", "edge", "horizontal", "mpr")
+FORMAT_ORDER = ("gcode", "sheet", "flip", "dxf", "sheet_dxf", "svg", "edge", "horizontal", "mpr")
 
 
 def format_names() -> dict[str, str]:
     """Short names of the formats for the button: "CNC programs (NC, sheets, DXF)…"."""
     return {"gcode": tr("NC"), "sheet": tr("sheets"), "flip": tr("second sides"), "dxf": "DXF", "svg": "SVG",
+            "sheet_dxf": tr("sheet DXF"),
             "edge": tr("edges"), "horizontal": tr("horizontal"), "mpr": "MPR"}
 
 
 def format_texts() -> dict[str, str]:
     """What each format writes, for the tooltip and the dialogs."""
     return {"dxf": tr("a DXF drawing per drilled face (outline, holes, grooves), for any CAM program"),
+            "sheet_dxf": tr("a DXF drawing per sheet with every part in its place (outlines, holes, grooves), for any CAM "
+                            "program"),
             "gcode": tr("an NC program per large face (holes, grooves), for a 3-axis router"),
             "svg": tr("an SVG picture per face with its holes and tool paths"),
             "sheet": tr("an NC program per sheet of the sheet plan (drills, grooves, then cuts the parts out) and "

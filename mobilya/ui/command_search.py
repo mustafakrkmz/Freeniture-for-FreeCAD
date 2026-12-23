@@ -139,6 +139,10 @@ def output_entries(app: Any) -> list[Entry]:
         Entry(tr("Sheet plan PDF"), tr("How the parts lie on the sheets for the saw, a page per sheet"),
               f"{outputs} › {tr('Sheet plan')}", lambda: _on_tab(app, app.sheet_tab, app.export_sheet_plan),
               "sheet plan nesting levha"),
+        Entry(tr("DXF per sheet…"), tr("One DXF drawing per sheet with every part in its place (outlines, holes, "
+                                       "grooves), for your own CAM program, in a new folder"),
+              f"{outputs} › {tr('Sheet plan')}", lambda: _on_tab(app, app.sheet_tab, app.export_sheet_drawings),
+              "dxf cam nesting sheet levha plaka"),
         Entry(tr("Sheet programs and sheet pages…"), tr("For a CNC router that cuts the parts out of the sheets: an "
                                                         "NC program per sheet and sheets.pdf for the operator"),
               f"{outputs} › {tr('Sheet plan')}", lambda: _on_tab(app, app.sheet_tab, app.export_sheet_programs),

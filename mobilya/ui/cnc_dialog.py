@@ -17,7 +17,7 @@ from mobilya.ui.qt import (
 )
 
 PREF_FOLDER = "cnc_folder"
-MAIN = ("sheet", "gcode", "dxf")
+MAIN = ("sheet", "sheet_dxf", "gcode", "dxf")
 MORE = ("flip", "edge", "horizontal", "svg", "mpr")
 
 
@@ -25,6 +25,8 @@ def main_texts() -> dict[str, tuple[str, str]]:
     """(title, what it makes) of the three usual outputs."""
     return {"sheet": (tr("Sheet programs"), tr("one program per sheet (.nc) that drills and cuts the parts out, and "
                                                "the sheet pages PDF for the operator")),
+            "sheet_dxf": (tr("DXF drawing per sheet"), tr("one drawing per sheet with every part in its place (outlines, "
+                                                          "holes, grooves), for your own CAM program")),
             "gcode": (tr("Drilling programs per part"), tr("one program per large face of every part (.nc)")),
             "dxf": (tr("DXF drawings per part"), tr("one drawing per drilled face, for your own CAM program"))}
 
@@ -50,12 +52,14 @@ def machine_text(profile: Any) -> str:
 
 class CncDialog(QDialog):
     """What will be made, for what, for which machine, where; one main button. ``sheets`` ticks the sheet programs
-    (from the Sheet plan tab)."""
+    (from the Sheet plan tab); ``only`` ticks one output alone for this time (the Holes tab keeps its ticks)."""
 
-    def __init__(self, app: Any, parent: QWidget | None = None, sheets: bool = False) -> None:
+    def __init__(self, app: Any, parent: QWidget | None = None, sheets: bool = False,
+                 only: str = "") -> None:
         super().__init__(parent)
         from mobilya.ui.app import STYLE
         self.app = app
+        self.only = only
         self.setObjectName("mobilyaRoot")
         self.setStyleSheet(STYLE)
         self.setWindowTitle(tr("CNC programs"))
@@ -67,7 +71,7 @@ class CncDialog(QDialog):
         for key, (title, text) in main_texts().items():
             box = QCheckBox(title)
             box.setStyleSheet("font-weight: 600;")
-            box.setChecked(app.cnc_checks[key].isChecked() or (sheets and key == "sheet"))
+            box.setChecked(key == only if only else app.cnc_checks[key].isChecked() or (sheets and key == "sheet"))
             self.checks[key] = box
             layout.addWidget(box)
             hint = QLabel(text)                 # what it makes, under its tick
@@ -89,7 +93,7 @@ class CncDialog(QDialog):
         more.setContentsMargins(18, 0, 0, 0)
         for key, text in more_texts().items():
             box = QCheckBox(text)
-            box.setChecked(app.cnc_checks[key].isChecked())
+            box.setChecked(app.cnc_checks[key].isChecked() and not only)
             self.checks[key] = box
             more.addWidget(box)
         cutters = QPushButton(tr("Cutter Manager…"))
@@ -118,7 +122,7 @@ class CncDialog(QDialog):
             scope_row.addWidget(button)
         scope_row.addStretch(1)
         layout.addLayout(scope_row)
-        cabinet_first = app.drill_scope.currentData() == "form" and model is not None and not sheets
+        cabinet_first = app.drill_scope.currentData() == "form" and model is not None and not sheets and not only
         (self.cabinet if cabinet_first else self.whole).setChecked(True)
 
         layout.addWidget(self._heading(tr("3. Machine")))
@@ -221,7 +225,7 @@ class CncDialog(QDialog):
 
     def apply(self) -> None:
         """The choices back to the Holes tab (its ticks and scope) and the folder remembered."""
-        for key, box in self.checks.items():
+        for key, box in self.checks.items() if not self.only else ():
             self.app.cnc_checks[key].setChecked(box.isChecked())
         scope = self.app.drill_scope
         scope.setCurrentIndex(max(scope.findData(self.scope()), 0))

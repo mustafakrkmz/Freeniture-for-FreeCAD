@@ -94,6 +94,28 @@ def test_the_cnc_programs_say_what_they_write(window, tmp_path, monkeypatch):
     assert window.drill_scope.currentData() == "form"                      # the Holes tab's own choice given back
 
 
+def test_the_sheet_plan_tab_writes_a_dxf_per_sheet(window, tmp_path, monkeypatch):
+    from mobilya.ui import app as app_module
+    from mobilya.ui.cnc_dialog import CncDialog
+    window.create_cabinet()
+    before = window.cnc_formats()
+    dialog = CncDialog(window, None, only="sheet_dxf")
+    assert dialog.formats() == ("sheet_dxf",) and dialog.whole.isChecked()
+    dialog.apply()
+    assert window.cnc_formats() == before                                  # the Holes tab keeps its ticks
+    dialog.deleteLater()
+
+    class Folder:
+        @staticmethod
+        def getExistingDirectory(*_args, **_kwargs):
+            return str(tmp_path)
+    monkeypatch.setattr(app_module, "QFileDialog", Folder)
+    window.sheet_dxf_button.click()
+    folder, = [p for p in tmp_path.iterdir() if p.is_dir() and p.name.startswith("CNC_")]
+    assert any(folder.glob("*SH01__*.dxf")) and not any(folder.glob("*.nc"))
+    window.last_summary.close()
+
+
 def test_the_sheet_plan_pdf(window, tmp_path):
     from tests.helpers import pdf_page_count
     window.create_cabinet()

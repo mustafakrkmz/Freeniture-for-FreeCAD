@@ -1858,7 +1858,8 @@ sekmesinde, **Freeniture ▸ Çıktılar** menüsünde ve **Levha planı** sekme
 sayfaları…** düğmesiyle (levha programları işaretli) açılır. Dört adım vardır:
 
 1. **Ne yapılacak**: **Levha programları** (levha başına delen ve parçaları kesen bir program (.nc) ve operatör için
-   levha sayfaları PDF), **Parça başına delme programları** (her parçanın her büyük yüzü için bir program) ve **Parça
+   levha sayfaları PDF), **Levha başına DXF çizimi** (her levhaya bir çizim, bütün parçalar yerinde), **Parça başına
+   delme programları** (her parçanın her büyük yüzü için bir program) ve **Parça
    başına DXF çizimleri** (kendi CAM programınız için). Seyrek biçimler **Daha fazla seçenek ▸** altındadır: ikinci
    yüzler, kenar programları, yatay delme, SVG resimleri, woodWOP MPR (Homag, deneysel) ve **Bıçak Yöneticisi…**.
 2. **Hangi dolaplar için**: **Bütün proje** ya da **Seçili dolap**.
@@ -1872,6 +1873,12 @@ plakaların nasıl bağlanacağını anlatan `README.txt` vardır. Seçimler Del
 
 **Levha planı** sekmesinde ayrıca **Levha planı PDF** vardır: parçaların levhalara yerleşimi, ebatlama için levha
 başına bir sayfa.
+
+Aynı sekmedeki **Levha başına DXF…** kendi CAM programınız için her levhaya gerçek ölçüde bir DXF yazar: levhanın
+sınırı (`SHEET` katmanı), her parçanın kesim ölçüsünde kapalı dış hattı (`OUTLINE`: bıçağı dışından geçirin), delikler,
+kanallar, boşaltmalar ve parça kimlikleri (`LABEL`). Parçalar levha programlarındaki gibi, makine profilindeki bıçağın
+sığacağı aralıkla dizilir; bu yüzden levhalar ekrandaki kesim planından farklı olabilir. Diğer yüzdeki ve kenarlardaki
+işler `README.txt`'de yazılıdır.
 
 **⚠ Her G-kodu programını önce makinenizde boşta (havada) deneyin. Takımları, bağlamayı ve sıfır noktasını
 kontrol etmeden levhayı kesmeyin.**
