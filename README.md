@@ -43,12 +43,13 @@ V grooves, glass openings), comes with it as a second workbench.
 
 **From inside FreeCAD (recommended):**
 
-1. Open **Tools → Addon manager**. If **Freeniture** is in the list, choose it, press **Install**, restart FreeCAD and
+1. Open **Tools → Addon Manager** (the first time its list can take about a minute). If **Freeniture** is in the list, choose it, press **Install**, restart FreeCAD and
    go to step 4.
 2. If it is not in the list, add this repository once: in the Addon Manager's settings (the gear, or **Edit →
    Preferences → Addon Manager**), under **Custom repositories** press **+** and enter
    `https://github.com/mustafakrkmz/Freeniture-for-FreeCAD` with the branch `main`.
-3. Open the Addon Manager again, choose **Freeniture**, press **Install** and restart FreeCAD.
+3. Open the Addon Manager again, search for *freeniture*, choose **Freeniture-for-FreeCAD** (an added repository is listed by
+   its own name), press **Install** and restart FreeCAD.
 4. Pick **Freeniture** in the workbench list. Updates come through the Addon Manager too.
 
 **By hand** (without the Addon Manager, or to work on the code) — not together with the way above:
@@ -168,12 +169,14 @@ V hat, cam yeri) ikinci bir tezgâh olarak birlikte gelir.
 
 **FreeCAD'in içinden (önerilen):**
 
-1. **Araçlar → Eklenti yöneticisi**'ni açın. **Freeniture** listedeyse seçip **Kur**'a basın, FreeCAD'i yeniden
+1. **Araçlar → Addon Manager**'ı (Eklenti yöneticisi) açın; bu pencere FreeCAD 1.1'de Türkçeye çevrilmemiştir ve liste
+   ilk seferde bir dakika kadar sürebilir. **Freeniture** listedeyse seçip **Install**'a basın, FreeCAD'i yeniden
    başlatın ve 4. adıma geçin.
-2. Listede yoksa bu depoyu bir kez ekleyin: Eklenti yöneticisinin ayarlarında (dişli, ya da **Düzen → Tercihler →
-   Eklenti yöneticisi**) **Özel depolar** bölümünde **+**'ya basıp
+2. Listede yoksa bu depoyu bir kez ekleyin: Eklenti yöneticisinin ayarlarında (**Düzenle → Tercihler → Addon
+   Manager**) **Custom repositories** bölümünde **+**'ya basıp
    `https://github.com/mustafakrkmz/Freeniture-for-FreeCAD` adresini ve dal olarak `main` yazın.
-3. Eklenti yöneticisini yeniden açın, **Freeniture**'ı seçin, **Kur**'a basın ve FreeCAD'i yeniden başlatın.
+3. Eklenti yöneticisini yeniden açın, *freeniture* yazıp aratın, **Freeniture-for-FreeCAD**'i seçin (eklenen depo kendi
+   adıyla listelenir), **Install**'a basın ve FreeCAD'i yeniden başlatın.
 4. Tezgâh listesinden **Freeniture**'ı seçin. Güncellemeler de Eklenti yöneticisinden gelir.
 
 **Elle** (Eklenti yöneticisi olmadan ya da kod üzerinde çalışmak için) — yukarıdaki yolla birlikte kullanmayın:
