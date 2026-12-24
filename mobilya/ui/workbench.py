@@ -13,6 +13,7 @@ from mobilya.ui.qt import QDockWidget, QMdiArea, QMdiSubWindow, Qt, QTimer
 LOG = logging.getLogger("mobilya")
 PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/Mobilya"
 PANEL_DOCK = "MobilyaPanel"
+FIRST_WIDTH = 460                       # px: the panel the very first time (nothing of it is cut)
 CABINETS_DOCK = "MobilyaCabinets"      # November 2026: the project's cabinets and, under them, the product tree
 
 _state: dict[str, Any] = {"app": None, "dock": None, "cabinets": None, "subwindow": None, "observers": None,
@@ -404,6 +405,27 @@ def _beside_the_tree(window: Any, dock: Any) -> None:
             return
 
 
+def _open_wide_once() -> None:
+    """December 2026: FreeCAD gives a new dock its narrowest width, where some of the panel's texts are cut; the very
+    first time, the panel opens as wide as it needs. Whoever has used Freeniture before keeps the width they have, and
+    from then on FreeCAD remembers it."""
+    params = _params()
+    if params.GetBool("PanelOpened", False):
+        return
+    params.SetBool("PanelOpened", True)
+    if params.GetString("ToolbarLayout", ""):           # not the first time: only the note is new
+        return
+
+    def widen() -> None:
+        window, dock = _main_window(), _state["dock"]
+        if dock is None or dock.isFloating() or not dock.isVisible():
+            return
+        width = min(FIRST_WIDTH, window.width() // 3)           # the 3D view keeps its room on a small screen
+        if dock.width() < width:
+            window.resizeDocks([dock], [width], Qt.Orientation.Horizontal)
+    QTimer.singleShot(0, widen)                                 # once FreeCAD has laid its window out
+
+
 def _show_what_was_hidden() -> None:
     """Until December 2026 a "simple interface" hid FreeCAD's panels and toolbars, and FreeCAD remembered them as hidden
     for every workbench. Whoever had it gets them back, once."""
@@ -492,6 +514,7 @@ def rebuild() -> None:
 def activated() -> None:
     install_observers()
     _show_what_was_hidden()
+    _open_wide_once()                   # before the toolbars: they leave the note of a first time
     _arrange_toolbars()
     show_panel()
     from mobilya.ui import xray

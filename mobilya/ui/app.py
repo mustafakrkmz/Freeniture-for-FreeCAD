@@ -113,7 +113,7 @@ QLabel#modeBanner { background: #e8f1fa; border: 1px solid #c9dcef; border-radiu
 QLabel#warning { color: #8a5300; }
 QPushButton#sectionHeader { text-align: left; font-size: 10pt; font-weight: 600; padding: 6px 9px;
                             background: white; border: 1px solid #dfe5ed; border-left: 3px solid #c5d3e3;
-                            border-radius: 5px; color: #2f4256; }
+                            border-radius: 5px; color: #2f4256; min-width: 0px; }
 QPushButton#sectionHeader:hover { background: #f3f7fb; border-left-color: #205d90; }
 QPushButton#sectionHeader:checked { background: #205d90; color: white; border: 1px solid #205d90;
                                     border-left: 3px solid #f0a73a;
@@ -395,6 +395,7 @@ class MobilyaApp(QObject):
             button = QPushButton(labels[name])
             button.setObjectName("view")
             button.setToolTip(tr("Turn the 3D view"))
+            button.setStyleSheet("min-width: 36px;")    # FreeCAD 1.1's own style asks for 80: "Doors" was cut
             button.clicked.connect(lambda _=False, n=name: self.set_view(n))
             self.view_buttons[name] = button
             view_row.addWidget(button)

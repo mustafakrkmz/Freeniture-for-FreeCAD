@@ -682,6 +682,8 @@ class Section(QWidget):
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802 - Qt API
         if watched is self.header and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
+            if self.header.minimumWidth():      # FreeCAD 1.1's style: as wide as the text, so the page was cut
+                self.header.setMinimumWidth(0)
             self._render()
         return super().eventFilter(watched, event)
 
