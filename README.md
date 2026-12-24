@@ -227,7 +227,8 @@ yalnız şunun için bağlanır:
 
 İsteğe bağlı **ajan bağlantısı** (⚙ › **Ajan bağlantısı**), bilgisayarınızdaki bir yapay zekâ asistanının (ör. Claude
 Desktop) projenizi okuyup kurmasını sağlar. Siz açana kadar **kapalıdır**, yalnız bu bilgisayarda (127.0.0.1) dinler
-ve gizli bir anahtar ister.
+ve gizli bir anahtar ister. Açarken bağlanan asistanın neler yapabileceğini söyler ve onayınızı ister; panel bunu her
+açılışta yeniden söyler.
 
 ### Sorunlar ve öneriler
 
