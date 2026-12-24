@@ -310,7 +310,8 @@ class MobilyaApp(QObject):
         if catalog_error:
             self._message(catalog_error, False, alert=True)
         from mobilya.ui import agent_bridge
-        agent_bridge.start(self)                       # November 2026: an assistant's commands, when turned on
+        if agent_bridge.start(self) is not None:       # November 2026: an assistant's commands, when turned on
+            self._message(tr("The assistant connection is on.") + " " + agent_bridge.warning(), False)
 
     # ------------------------------------------------------------------ layout
     def _teaching(self) -> None:

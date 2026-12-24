@@ -103,7 +103,8 @@ for this:
 
 The optional **assistant connection** (⚙ › **Assistant connection**) lets an AI assistant on your computer, such as
 Claude Desktop, read and build your project. It is **off** until you turn it on, listens only on this computer
-(127.0.0.1) and needs a secret key.
+(127.0.0.1) and needs a secret key. Turning it on first says what a connected assistant can do and asks you; the panel
+says so again at every start.
 
 ### Problems and ideas
 

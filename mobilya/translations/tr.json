@@ -8005,5 +8005,8 @@
  "Turquoise": "Turkuaz",
  "Show edge bands": "Bantları göster",
  "{band}: {count} edges": "{band}: {count} kenar",
- "Which edges are banded, on the model: the furniture becomes see-through and every banded edge is drawn in a strong colour, a colour per band; press again for their own look back (nothing of the model changes)": "Hangi kenarların bantlı olduğunu modelin üzerinde gösterir: mobilya şeffaflaşır, bantlı her kenar canlı bir renkle çizilir (her bant ayrı renk). Yeniden basınca eski görünüm geri gelir; modelde hiçbir şey değişmez"
+ "Which edges are banded, on the model: the furniture becomes see-through and every banded edge is drawn in a strong colour, a colour per band; press again for their own look back (nothing of the model changes)": "Hangi kenarların bantlı olduğunu modelin üzerinde gösterir: mobilya şeffaflaşır, bantlı her kenar canlı bir renkle çizilir (her bant ayrı renk). Yeniden basınca eski görünüm geri gelir; modelde hiçbir şey değişmez",
+ "A connected assistant runs Freeniture's commands in this FreeCAD with your user account's full rights. It can read your projects and, where you allow it, change the model and save or overwrite files. What it reads may be sent to the assistant's own service.": "Bağlanan ajan, Freeniture komutlarını bu FreeCAD'de sizin kullanıcı hesabınızın bütün yetkileriyle çalıştırır. Projelerinizi okuyabilir; izin verdiyseniz modeli değiştirebilir, dosya kaydedebilir ve var olan dosyaların üzerine yazabilir. Okudukları ajanın kendi hizmetine gönderilebilir.",
+ "The assistant connection is on.": "Ajan bağlantısı açık.",
+ "Allow this?": "İzin veriyor musunuz?"
 }

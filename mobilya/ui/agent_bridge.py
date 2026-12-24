@@ -37,6 +37,13 @@ def settings(prefs: Any) -> dict[str, bool]:
                                                                       ("export", False))}
 
 
+def warning() -> str:
+    """What a connected assistant can do, said before the connection is turned on and whenever it starts."""
+    return tr("A connected assistant runs Freeniture's commands in this FreeCAD with your user account's full rights. "
+              "It can read your projects and, where you allow it, change the model and save or overwrite files. What it "
+              "reads may be sent to the assistant's own service.")
+
+
 def _write_private(path: Path, text: str) -> None:
     """The key's file, readable by this user only. On Windows the user's own data folder already is; elsewhere a file
     left there is removed first, as it would keep its old permissions."""

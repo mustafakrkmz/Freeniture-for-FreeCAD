@@ -1449,7 +1449,21 @@ class SettingsCenter(QDialog):
             True)
         self._show_bridge()
 
-    def set_bridge(self) -> None:
+    def set_bridge(self, confirm: Callable[[str], bool] | None = None) -> None:
+        """Kept at once; turning the connection on, or letting it do more, is asked first (December 2026)."""
+        from mobilya.ui import agent_bridge
+        before = agent_bridge.settings(self.app.prefs)
+        boxes = {"enabled": self.bridge_on, "model": self.bridge_model, "export": self.bridge_export}
+        more = [key for key, box in boxes.items() if box.isChecked() and not (before["enabled"] and before[key])]
+        if self.bridge_on.isChecked() and more:
+            confirm = confirm or (lambda text: ask(self, tr("Assistant connection"), text, danger=True))
+            if not confirm(agent_bridge.warning() + "\n\n" + tr("Allow this?")):
+                for key, box in boxes.items():              # as it was: nothing starts
+                    box.blockSignals(True)
+                    box.setChecked(before[key])
+                    box.blockSignals(False)
+                self._show_bridge()
+                return
         self.bridge_model.setEnabled(self.bridge_on.isChecked())
         self.bridge_export.setEnabled(self.bridge_on.isChecked())
         self.app.set_agent_bridge(self.bridge_on.isChecked(), self.bridge_model.isChecked(),

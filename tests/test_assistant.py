@@ -321,3 +321,28 @@ def test_a_command_the_user_refused_is_not_tried_in_another_freecad(tmp_path, mo
     assert error and answer["code"] == "permission" and asked == ["new"]
     monkeypatch.setattr(bridge, "targets", lambda: [(1, "left"), (2, "old")])         # an old key: the next one is asked
     assert mcp.call(bridge, "cabinet_create", {}) == ({}, False)
+
+
+def test_turning_the_connection_on_is_asked_first_and_said_at_every_start(window):
+    from mobilya.ui import agent_bridge
+    from mobilya.ui.app import MobilyaApp
+    center, asked = window.open_settings("assistant", run=False), []
+
+    def answer(yes):
+        return lambda text: asked.append(text) or yes
+    center.bridge_on.blockSignals(True)
+    center.bridge_on.setChecked(True)
+    center.bridge_on.blockSignals(False)
+    center.set_bridge(answer(False))                                    # refused: off, and the box says so
+    assert agent_bridge.warning() in asked[0]
+    assert agent_bridge.current() is None and not center.bridge_on.isChecked()
+    center.bridge_on.blockSignals(True)
+    center.bridge_on.setChecked(True)
+    center.bridge_on.blockSignals(False)
+    center.set_bridge(answer(True))
+    assert agent_bridge.current() is not None and len(asked) == 2
+    center.set_bridge(answer(False))                                    # nothing more allowed: not asked again
+    assert agent_bridge.current() is not None and len(asked) == 2
+    again = MobilyaApp(window.settings, cad=ApiCad())                    # the next start: said in the panel
+    assert agent_bridge.warning() in again.message_label.text()
+    again.panel.close()
