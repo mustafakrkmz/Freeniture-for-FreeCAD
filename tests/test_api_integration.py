@@ -153,3 +153,17 @@ def test_the_panel_routes_its_changes_through_the_commands_in_freecad(cad, monke
     run_task("delete", {"document": result["document"], "name": result["selected"]}, cad)
     assert seen == ["cabinet_create", "cabinet_update", "cabinet_delete"]
     assert undo_names(result["document"])[:3] == [tr("Delete cabinet"), tr("Resize cabinet"), tr("Create cabinet")]
+
+
+def test_new_projects_get_a_readable_name():
+    import FreeCAD
+    from mobilya.cad.local import LocalCad
+    from mobilya.i18n import tr
+    cad = LocalCad()
+    named, first, second = cad.new_project("Mutfak"), cad.new_project(), cad.new_project()
+    try:
+        labels = [FreeCAD.getDocument(name).Label for name in (named, first, second)]
+        assert labels[0] == "Mutfak" and labels[1].startswith(tr("New project")) and len(set(labels)) == 3
+    finally:
+        for name in (named, first, second):
+            FreeCAD.closeDocument(name)

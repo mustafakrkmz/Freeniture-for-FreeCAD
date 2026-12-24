@@ -1,6 +1,6 @@
 """Document-level operations: projects are FreeCAD documents that contain cabinets."""
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 from uuid import uuid4
 
 from mobilya.i18n import tr
@@ -11,11 +11,20 @@ from . import fittings, holes, worktops
 PROJECT_KIND = "furniture_project"
 
 
+def unnamed_label(taken: Iterable[str]) -> str:
+    """What a project is called until it is saved: "New project", "New project 2"… beside the ones open."""
+    taken, name, number = set(taken), tr("New project"), 2
+    label = name
+    while label in taken:
+        label, number = f"{name} {number}", number + 1
+    return label
+
+
 def new_project(label: str = "") -> str:
     import FreeCAD
+    label = str(label)[:120] or unnamed_label(d.Label for d in FreeCAD.listDocuments().values())
     doc = FreeCAD.newDocument(f"Mobilya_{uuid4().hex[:8]}")
-    if label:
-        doc.Label = str(label)[:120]
+    doc.Label = label
     doc.UndoMode = 1
     return doc.Name
 

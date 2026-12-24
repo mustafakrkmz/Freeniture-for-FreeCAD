@@ -718,3 +718,11 @@ def test_the_panel_resets_a_part_through_the_command(monkeypatch, cad, settings)
                              "changes": [("door_1", "handle", None)], "title": "Reset part to the rule"}, cad)
     assert seen == [("cabinet_create", True), ("part_change", True)]
     assert cad.transactions == ["Create cabinet", "Reset part to the rule"]
+
+
+def test_a_project_without_a_name_is_called_new_project():
+    from mobilya.cad.project import unnamed_label
+    from mobilya.i18n import tr
+    name = tr("New project")
+    assert unnamed_label([]) == name and unnamed_label(["Kitchen"]) == name
+    assert unnamed_label([name, f"{name} 2"]) == f"{name} 3"
